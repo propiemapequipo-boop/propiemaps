@@ -12,7 +12,8 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 
 UA = "PropiedadesMapsBot/0.1 (+contacto en la bio de la cuenta)"
-PAUSA = 2.0          # segundos entre pedidos a un mismo sitio
+PAUSA = 2.0
+REPROCESAR = True   # volver a False después de una corrida          # segundos entre pedidos a un mismo sitio
 MAX_AVISOS = 300     # por inmobiliaria y por corrida
 CAMPOS = ["id", "titulo", "operacion", "tipo", "precio", "moneda", "dormitorios",
           "m2", "direccion", "zona", "ubicacion", "publica", "link", "destacada",
@@ -88,27 +89,46 @@ def extraer_aviso(url, html, inmo):
         if m: precio, moneda = NUM(m.group(2)), m.group(1)
     moneda = "US$" if moneda and moneda.upper().replace("S", "").startswith(("U", "US")) else ("$" if moneda else "")
     low = todo.lower()
-    op = "Alquiler" if re.search(r"\balquiler\b", low[:400]) else "Venta"
-    tipo = next((t for t in ["Departamento", "Casa", "PH", "Terreno", "Lote", "Local", "Oficina", "Cochera", "Galpón"]
-                 if t.lower() in low[:400]), "Propiedad")
-    dorm = re.search(r"(\d+)\s*dorm", low); m2 = re.search(r"(\d{2,5})\s*m(?:²|2)", low)
-    calle = re.search(r"([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ\.\s]{2,30}?\s(?:al\s)?\d{2,5})", titulo)
-    zona = inmo["localidad"]
-    for z in ZONAS:
-        if z.lower() in low[:600]: zona = z; break
+    # título + URL mandan; el resto de la página (menús, pie) confunde
+    cabeza = (titulo + " " + urlparse(url).path.replace("-", " ")).lower().replace(inmo["nombre"].lower(), " ")
+    def primero(opciones, *textos):
+        for t in textos:
+            for o in opciones:
+                if re.search(r"\b" + re.escape(o.lower()), t): return o
+        return None
+    op = {"venta": "Venta", "alquiler": "Alquiler"}.get((primero(["venta", "alquiler"], cabeza) or "venta").lower())
+    tipo = primero(["Departamento", "Monoambiente", "Depto", "Casa", "PH", "Terreno", "Lote", "Local", "Oficina",
+                    "Cochera", "Galpón", "Galpon", "Quinta"], cabeza, low[:600]) or "Propiedad"
+    tipo = {"Monoambiente": "Departamento", "Depto": "Departamento", "Galpon": "Galpón", "Lote": "Terreno"}.get(tipo, tipo)
+    # precio: si es venta, primero buscamos dólares
+    if op == "Venta":
+        m = re.search(r"(U\$S|USD|US\$|u\$s)\s?([\d\.\,]{4,})", todo)
+        if m: precio, moneda = NUM(m.group(2)), "US$"
+    dorm = re.search(r"(\d+)\s*(?:dorm|habitaci)", cabeza) or re.search(r"(\d+)\s*dorm", low)
+    if not dorm and "monoambiente" in cabeza: dorm = re.match(r"(0)", "0")
+    m2 = re.search(r"(\d{2,5})\s*m(?:²|2)", cabeza) or re.search(r"(\d{2,5})\s*m(?:²|2)", low)
+    calle = re.search(r"((?:\d{1,2}\s)?[A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ\.\s]{2,30}?\s(?:al\s)?\d{2,5})", titulo)
+    zona = primero(ZONAS, cabeza) or inmo["localidad"]
+    zona = {"Roldan": "Roldán", "Baigorria": "Granadero Baigorria", "Sexta": "República de la Sexta",
+            "Florida": "Alta Florida"}.get(zona, zona)
     direccion = calle.group(1).strip() if calle else ""
     return {
         "id": inmo["nombre"][:12] + "-" + re.sub(r"\W", "", urlparse(url).path)[-24:],
         "titulo": titulo[:140], "operacion": op, "tipo": tipo, "precio": precio, "moneda": moneda,
         "dormitorios": dorm.group(1) if dorm else "", "m2": m2.group(1) if m2 else "",
         "direccion": direccion, "zona": zona,
-        "ubicacion": f"{direccion}, {zona}, Santa Fe, Argentina" if direccion else f"{zona}, Santa Fe, Argentina",
+        "ubicacion": ", ".join(x for x in [direccion, CIUDAD.get(zona, zona), "Santa Fe, Argentina"] if x),
         "publica": inmo["nombre"], "link": url, "destacada": "", "foto": "",
     }
 
 ZONAS = ["Pichincha", "Puerto Norte", "Fisherton", "Echesortu", "Abasto", "Lourdes", "Arroyito", "Alberdi",
-         "Centro", "Barrio Martin", "Funes", "Roldán", "Roldan", "Granadero Baigorria", "Baigorria", "Pérez",
+         "Martin", "Sexta", "Luis Agote", "Florida", "Saenz Pena", "Alvear", "Macrocentro", "Centro", "Funes", "Roldán", "Roldan", "Granadero Baigorria", "Baigorria", "Pérez",
          "Villa Gobernador Gálvez", "Pueblo Esther", "Ibarlucea", "Capitán Bermúdez", "Rosario"]
+
+# barrios de Rosario: para ubicar en el mapa se usa la ciudad
+CIUDAD = {z: "Rosario" for z in ["Pichincha", "Puerto Norte", "Fisherton", "Echesortu", "Abasto", "Lourdes", "Arroyito",
+          "Alberdi", "Martin", "República de la Sexta", "Luis Agote", "Alta Florida", "Saenz Pena", "Alvear",
+          "Macrocentro", "Centro"]}
 
 def links_de_avisos(inmo):
     """Recorre las páginas de listado de la inmobiliaria y junta links a avisos."""
@@ -143,7 +163,7 @@ def main():
     for inmo in fuentes:
         print("==", inmo["nombre"])
         for url in links_de_avisos(inmo):
-            if url in previas:            # ya la conocíamos: no la volvemos a bajar
+            if url in previas and not REPROCESAR:            # ya la conocíamos: no la volvemos a bajar
                 r = dict(previas[url]); r["visto_ultima_vez"] = hoy; salida[url] = r; continue
             html = bajar(url)
             if not html: continue
@@ -160,10 +180,11 @@ def main():
     with open("propiedades.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=CAMPOS); w.writeheader(); w.writerows(filas)
     # Un CSV por zona, porque My Maps acepta hasta 2.000 filas por capa
-    grupos = {"centro": ["Centro", "Pichincha", "Puerto Norte", "Abasto", "Lourdes", "Echesortu", "Barrio Martin", "Rosario"],
+    grupos = {"centro": ["Centro", "Macrocentro", "Pichincha", "Puerto Norte", "Abasto", "Lourdes", "Echesortu", "Martin",
+                         "República de la Sexta", "Luis Agote", "Saenz Pena", "Rosario"],
               "oeste": ["Fisherton", "Funes", "Roldán", "Roldan", "Pérez"],
-              "norte": ["Arroyito", "Alberdi", "Granadero Baigorria", "Baigorria", "Ibarlucea", "Capitán Bermúdez"],
-              "sur": ["Villa Gobernador Gálvez", "Pueblo Esther"]}
+              "norte": ["Arroyito", "Alberdi", "Alta Florida", "Granadero Baigorria", "Baigorria", "Ibarlucea", "Capitán Bermúdez"],
+              "sur": ["Villa Gobernador Gálvez", "Pueblo Esther", "Alvear"]}
     for g, zs in grupos.items():
         with open(f"capa_{g}.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=CAMPOS); w.writeheader()
