@@ -104,7 +104,7 @@ def extraer_aviso(url, html, inmo):
     if op == "Venta":
         m = re.search(r"(U\$S|USD|US\$|u\$s)\s?([\d\.\,]{4,})", todo)
         if m: precio, moneda = NUM(m.group(2)), "US$"
-    dorm = re.search(r"(\d+)\s*(?:dorm|habitaci)", cabeza) or re.search(r"(\d+)\s*dorm", low)
+    dorm = re.search(r"(\d+)\s*(?:dorm|habitaci)", cabeza) or (re.search(r"(\d+)\s*dorm", low) if tipo in ("Departamento", "Casa", "PH") else None)
     if not dorm and "monoambiente" in cabeza: dorm = re.match(r"(0)", "0")
     m2 = re.search(r"(\d{2,5})\s*m(?:²|2)", cabeza) or re.search(r"(\d{2,5})\s*m(?:²|2)", low)
     calle = re.search(r"((?:\d{1,2}\s)?[A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ\.\s]{2,30}?\s(?:al\s)?\d{2,5})", titulo)
@@ -112,7 +112,7 @@ def extraer_aviso(url, html, inmo):
     zona = {"Roldan": "Roldán", "Baigorria": "Granadero Baigorria", "Sexta": "República de la Sexta",
             "Florida": "Alta Florida"}.get(zona, zona)
     direccion = calle.group(1).strip() if calle else ""
-    if not direccion: direccion = calle_de_datos(p) or calle_del_link(url)
+    if not direccion: direccion = calle_del_link(url)
     return {
         "id": inmo["nombre"][:12] + "-" + re.sub(r"\W", "", urlparse(url).path)[-24:],
         "titulo": titulo[:140], "operacion": op, "tipo": tipo, "precio": precio, "moneda": moneda,
@@ -250,7 +250,8 @@ def main():
         w.writerow(["nombre", "precio", "operacion", "tipo", "dormitorios", "m2", "direccion", "barrio",
                     "publica", "ver_aviso", "destacada", "ubicacion"])
         for r in filas:
-            d = r["dormitorios"]; dtxt = ("monoambiente" if str(d) == "0" else f"{d} dorm") if d != "" else ""
+            d = r["dormitorios"]
+            dtxt = ("monoambiente" if r["tipo"] == "Departamento" else "") if str(d) == "0" else (f"{d} dorm" if d != "" else "")
             nombre = " · ".join(x for x in [plata(r), r["tipo"], dtxt] if x)
             w.writerow([nombre, plata(r), r["operacion"], r["tipo"], d, f'{r["m2"]} m²' if r["m2"] else "",
                         r["direccion"], r["zona"], r["publica"], r["link"], r["destacada"], r["ubicacion"]])
