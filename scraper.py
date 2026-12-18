@@ -243,7 +243,8 @@ def main():
             w.writerows([r for r in filas if r["zona"] in zs][:2000])
     # capa_mapa.csv: solo lo que ve la gente en la ficha de My Maps
     def plata(r):
-        try: return f'{r["moneda"]} {int(float(r["precio"])):,}'.replace(",", ".")
+        # "AR$" y no "$": Google Sheets en español lee "$ 800.000" como el número 800
+        try: return f'{"AR$" if r["moneda"] == "$" else r["moneda"]} {int(float(r["precio"])):,}'.replace(",", ".")
         except Exception: return "Consultar"
     with open("capa_mapa.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
