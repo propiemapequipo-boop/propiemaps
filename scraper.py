@@ -189,6 +189,19 @@ def main():
         with open(f"capa_{g}.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=CAMPOS); w.writeheader()
             w.writerows([r for r in filas if r["zona"] in zs][:2000])
+    # capa_mapa.csv: solo lo que ve la gente en la ficha de My Maps
+    def plata(r):
+        try: return f'{r["moneda"]} {int(float(r["precio"])):,}'.replace(",", ".")
+        except Exception: return "Consultar"
+    with open("capa_mapa.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["nombre", "precio", "operacion", "tipo", "dormitorios", "m2", "direccion", "barrio",
+                    "publica", "ver_aviso", "destacada", "ubicacion"])
+        for r in filas:
+            d = r["dormitorios"]; dtxt = ("monoambiente" if str(d) == "0" else f"{d} dorm") if d != "" else ""
+            nombre = " · ".join(x for x in [plata(r), r["tipo"], dtxt] if x)
+            w.writerow([nombre, plata(r), r["operacion"], r["tipo"], d, f'{r["m2"]} m²' if r["m2"] else "",
+                        r["direccion"], r["zona"], r["publica"], r["link"], r["destacada"], r["ubicacion"]])
     nuevas = sum(1 for r in filas if r["visto_primera_vez"] == hoy)
     print(f"Total {len(filas)} avisos, {nuevas} nuevos hoy")
 

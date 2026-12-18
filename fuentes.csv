@@ -1,4 +1,10 @@
 nombre,localidad,listados,patron_aviso,paginacion,activa
 Paganini,Rosario,https://paganini.com.ar/propiedades,/propiedad/.+--\d+,https://paganini.com.ar/propiedades?page={n},si
 Funes Inmobiliaria,Funes,https://www.funesinmobiliaria.com.ar/venta|https://www.funesinmobiliaria.com.ar/alquiler,/propiedades/\d+,,si
+Giaganti,Rosario,https://giaganti.com.ar/propiedades/todas/venta|https://giaganti.com.ar/propiedades/todas/alquileres,/propiedad/.+--\d+,https://giaganti.com.ar/propiedades/todas/venta?page={n},si
+Ellena Propiedades,Rosario,https://ellenapropiedades.com.ar/propiedades,/propiedades/[\w-]+-\d{5,},https://ellenapropiedades.com.ar/propiedades?page={n},si
+Imperia Propiedades,Rosario,https://imperiapropiedades.com/propiedades?tipo_operacion=1|https://imperiapropiedades.com/propiedades?tipo_operacion=2,/propiedad-\d+-,https://imperiapropiedades.com/propiedades?page={n},si
+Zenklussen Propiedades,Rosario,https://www.zenklussenprop.com.ar/site/properties/sale|https://www.zenklussenprop.com.ar/site/properties/rental,/site/properties/\d+/,https://www.zenklussenprop.com.ar/site/properties?page={n},si
+Criscenti,Funes,https://www.criscenti.com.ar/Venta|https://www.criscenti.com.ar/Alquiler,/p/\d+,,si
+Gana Propiedades,Rosario,https://www.ganapropiedades.com.ar/Venta|https://www.ganapropiedades.com.ar/Alquiler,/p/\d+,,si
 Vanzini,Rosario,https://www.vanzini.com.ar/feed/departamentos|https://www.vanzini.com.ar/feed/casas|https://www.vanzini.com.ar/feed/terrenos,/propiedad/,,no
