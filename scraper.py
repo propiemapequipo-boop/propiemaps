@@ -112,6 +112,7 @@ def extraer_aviso(url, html, inmo):
     zona = {"Roldan": "Roldán", "Baigorria": "Granadero Baigorria", "Sexta": "República de la Sexta",
             "Florida": "Alta Florida"}.get(zona, zona)
     direccion = calle.group(1).strip() if calle else ""
+    if not direccion: direccion = calle_de_datos(p) or calle_del_link(url)
     return {
         "id": inmo["nombre"][:12] + "-" + re.sub(r"\W", "", urlparse(url).path)[-24:],
         "titulo": titulo[:140], "operacion": op, "tipo": tipo, "precio": precio, "moneda": moneda,
@@ -120,6 +121,35 @@ def extraer_aviso(url, html, inmo):
         "ubicacion": ", ".join(x for x in [direccion, CIUDAD.get(zona, zona), "Santa Fe, Argentina"] if x),
         "publica": inmo["nombre"], "link": url, "destacada": "", "foto": "",
     }
+
+NO_CALLE = set("""venta alquiler alquileres departamento departamentos depto casa casas ph terreno terrenos lote lotes
+local locales oficina cochera cocheras galpon quinta dormitorio dormitorios dorm ambientes monoambiente m2 mts metros con
+en de del la el los las y a al piso pb planta baja amoblado cochera amenities balcon patio rosario funes roldan fisherton
+centro norte sur oeste pichincha echesortu abasto lourdes martin sexta alberdi arroyito barrio cerrado propiedad
+propiedades inmobiliaria estrenar a-estrenar frente contrafrente vista rio pileta parque jardin u usd us""".split())
+
+def calle_de_datos(p):
+    for k in ("og:street-address", "place:location:street", "streetaddress"):
+        if p.meta.get(k): return p.meta[k].strip()[:60]
+    for bloque in p.ld:
+        m = re.search(r'"streetAddress"\s*:\s*"([^"]{4,60})"', bloque)
+        if m: return m.group(1).strip()
+    return ""
+
+def calle_del_link(url):
+    """'departamento-en-venta-1-de-mayo-1321-rosario--1007' -> '1 de Mayo 1321'"""
+    t = re.split(r"[-_/]+", urlparse(url).path.lower())
+    for i, tok in enumerate(t):
+        if re.fullmatch(r"\d{2,5}", tok) and i > 0:
+            palabras = []
+            j = i - 1
+            while j >= 0 and len(palabras) < 4 and (t[j] not in NO_CALLE or (palabras and t[j] in ("de", "del", "la"))):
+                if not re.fullmatch(r"[a-zñ]+|\d{1,2}", t[j]): break
+                palabras.insert(0, t[j]); j -= 1
+            while palabras and palabras[0] in ("de", "del", "la"): palabras.pop(0)
+            if palabras and any(len(w) > 2 for w in palabras):
+                return " ".join(w.capitalize() if w not in ("de", "del", "la") else w for w in palabras) + " " + tok
+    return ""
 
 ZONAS = ["Pichincha", "Puerto Norte", "Fisherton", "Echesortu", "Abasto", "Lourdes", "Arroyito", "Alberdi",
          "Martin", "Sexta", "Luis Agote", "Florida", "Saenz Pena", "Alvear", "Macrocentro", "Centro", "Funes", "Roldán", "Roldan", "Granadero Baigorria", "Baigorria", "Pérez",
