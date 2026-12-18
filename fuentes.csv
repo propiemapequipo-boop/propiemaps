@@ -1,0 +1,4 @@
+nombre,localidad,listados,patron_aviso,paginacion,activa
+Paganini,Rosario,https://paganini.com.ar/propiedades,/propiedad/.+--\d+,https://paganini.com.ar/propiedades?page={n},si
+Funes Inmobiliaria,Funes,https://www.funesinmobiliaria.com.ar/venta|https://www.funesinmobiliaria.com.ar/alquiler,/propiedades/\d+,,si
+Vanzini,Rosario,https://www.vanzini.com.ar/feed/departamentos|https://www.vanzini.com.ar/feed/casas|https://www.vanzini.com.ar/feed/terrenos,/propiedad/,,no
