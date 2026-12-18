@@ -1,10 +1,51 @@
-nombre,localidad,listados,patron_aviso,paginacion,activa
-Paganini,Rosario,https://paganini.com.ar/propiedades,/propiedad/.+--\d+,https://paganini.com.ar/propiedades?page={n},si
-Funes Inmobiliaria,Funes,https://www.funesinmobiliaria.com.ar/venta|https://www.funesinmobiliaria.com.ar/alquiler,/propiedades/\d+,,si
-Giaganti,Rosario,https://giaganti.com.ar/propiedades/todas/venta|https://giaganti.com.ar/propiedades/todas/alquileres,/propiedad/.+--\d+,https://giaganti.com.ar/propiedades/todas/venta?page={n},si
-Ellena Propiedades,Rosario,https://ellenapropiedades.com.ar/propiedades,/propiedades/[\w-]+-\d{5,},https://ellenapropiedades.com.ar/propiedades?page={n},si
-Imperia Propiedades,Rosario,https://imperiapropiedades.com/propiedades?tipo_operacion=1|https://imperiapropiedades.com/propiedades?tipo_operacion=2,/propiedad-\d+-,https://imperiapropiedades.com/propiedades?page={n},si
-Zenklussen Propiedades,Rosario,https://www.zenklussenprop.com.ar/site/properties/sale|https://www.zenklussenprop.com.ar/site/properties/rental,/site/properties/\d+/,https://www.zenklussenprop.com.ar/site/properties?page={n},si
-Criscenti,Funes,https://www.criscenti.com.ar/Venta|https://www.criscenti.com.ar/Alquiler,/p/\d+,,si
-Gana Propiedades,Rosario,https://www.ganapropiedades.com.ar/Venta|https://www.ganapropiedades.com.ar/Alquiler,/p/\d+,,si
-Vanzini,Rosario,https://www.vanzini.com.ar/feed/departamentos|https://www.vanzini.com.ar/feed/casas|https://www.vanzini.com.ar/feed/terrenos,/propiedad/,,no
+nombre,localidad,web,listados,patron_aviso,paginacion,activa
+Paganini,Rosario,,https://paganini.com.ar/propiedades,/propiedad/.+--\d+,https://paganini.com.ar/propiedades?page={n},si
+Funes Inmobiliaria,Funes,,https://www.funesinmobiliaria.com.ar/venta|https://www.funesinmobiliaria.com.ar/alquiler,/propiedades/\d+,,si
+Giaganti,Rosario,,https://giaganti.com.ar/propiedades/todas/venta|https://giaganti.com.ar/propiedades/todas/alquileres,/propiedad/.+--\d+,https://giaganti.com.ar/propiedades/todas/venta?page={n},si
+Ellena Propiedades,Rosario,,https://ellenapropiedades.com.ar/propiedades,/propiedades/[\w-]+-\d{5,},https://ellenapropiedades.com.ar/propiedades?page={n}
+Imperia Propiedades,Rosario,,https://imperiapropiedades.com/propiedades?tipo_operacion=1|https://imperiapropiedades.com/propiedades?tipo_operacion=2,/propiedad-\d+-,https://imperiapropiedades.com/propiedades?page={n},si
+Zenklussen Propiedades,Rosario,,https://www.zenklussenprop.com.ar/site/properties/sale|https://www.zenklussenprop.com.ar/site/properties/rental,/site/properties/\d+/,https://www.zenklussenprop.com.ar/site/properties?page={n},si
+Criscenti,Funes,,https://www.criscenti.com.ar/Venta|https://www.criscenti.com.ar/Alquiler,/p/\d+,,si
+Gana Propiedades,Rosario,,https://www.ganapropiedades.com.ar/Venta|https://www.ganapropiedades.com.ar/Alquiler,/p/\d+,,si
+Rosario Bienes Raíces,Rosario,https://www.rosariobienesraices.com.ar,,,,si
+Uno Propiedades,Rosario,https://www.uno-propiedades.com.ar,,,,si
+CoSa Propiedades,Rosario,https://www.cosapropiedades.com,,,,si
+Farina Inmobiliaria,Rosario,https://www.farinainmobiliaria.com.ar,,,,si
+Expertias,Rosario,https://www.expertias.com.ar,,,,si
+Ferrari Propiedades,Rosario,https://www.ferraripropiedades.com,,,,si
+Mario Puche,Rosario,https://mariopuche.com,,,,si
+CC Carlachiani,Rosario,https://www.cccarlachiani.com.ar,,,,si
+Dunod Propiedades,Rosario,https://www.dunod.com.ar,,,,si
+O'Feely,Rosario,https://www.ofeely.com.ar,,,,si
+MA Propiedades,Rosario,https://www.mapropiedades.com.ar,,,,si
+Prey Propiedades,Rosario,https://www.preypropiedades.com,,,,si
+Crestale Propiedades,Rosario,https://www.crestale.com,,,,si
+Furigo,Rosario,https://furigo.com,,,,si
+Gargarella,Rosario,https://www.waltergargarella.com,,,,si
+Fidentia,Rosario,https://www.fidentia.com.ar,,,,si
+Inmobiliaria Bianchi,Rosario,https://inmueblesbianchi.com.ar,,,,si
+Aldea Propiedades,Fisherton,https://www.aldeapropiedades.com,,,,si
+Grupo Northline,Fisherton,https://gruponorthline.com,,,,si
+Polimene,Fisherton,https://polimene.com.ar,,,,si
+SI Inmobiliaria,Funes,https://siinmobiliaria.com,,,,si
+Amaro Propiedades,Funes,https://www.amaropropiedades.com,,,,si
+Altos de Funes,Funes,https://www.altosdefunes.com.ar,,,,si
+Zona Inmobiliaria,Funes,https://www.inmobiliariazona.com,,,,si
+Comini Propiedades,Funes,https://www.cominipropiedades.com.ar,,,,si
+Bunino,Funes,https://www.bunino.com,,,,si
+Soldani Propiedades,Roldán,https://www.soldanipropiedades.com,,,,si
+Polaris,Roldán,https://www.polarisnegociosinmobiliarios.com.ar,,,,si
+Jumito,Roldán,https://www.jumitoinmobiliaria.com.ar,,,,si
+Fernández-Pool,Roldán,https://fernandezpool.com.ar,,,,si
+Sofía Cicchitti,Roldán,https://www.scpropiedades.com,,,,si
+MTM Inmobiliaria,Rosario,https://www.mtminmobiliaria.com.ar,,,,si
+Norte Inmobiliaria,Granadero Baigorria,https://www.norteinmobiliaria.com.ar,,,,si
+Kasperki,Granadero Baigorria,https://www.kasperki.com.ar,,,,si
+Fersi,Granadero Baigorria,https://fersipropiedades.ar,,,,si
+Almirón Propiedades,Capitán Bermúdez,https://www.almironpropiedades.com.ar,,,,si
+Lorena Rodríguez,Pueblo Esther,https://www.inmobiliarialorenarodriguez.com.ar,,,,si
+Espacio 56,Pueblo Esther,https://www.espacio56.com.ar,,,,si
+Nozzi,Pueblo Esther,https://www.nozziinmobiliaria.com.ar,,,,si
+Valderrama,Pueblo Esther,https://www.inmobiliariavalderrama.com.ar,,,,si
+Pinar Inmobiliaria,Villa Gobernador Gálvez,https://www.pinarinmobiliaria.com.ar,,,,si
+Vanzini,Rosario,https://www.vanzini.com.ar,,,,si

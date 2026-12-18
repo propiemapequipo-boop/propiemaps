@@ -12,9 +12,9 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 
 UA = "PropiedadesMapsBot/0.1 (+contacto en la bio de la cuenta)"
-PAUSA = 2.0
+PAUSA = 1.5
 REPROCESAR = True   # volver a False después de una corrida          # segundos entre pedidos a un mismo sitio
-MAX_AVISOS = 300     # por inmobiliaria y por corrida
+MAX_AVISOS = 250     # por inmobiliaria y por corrida
 CAMPOS = ["id", "titulo", "operacion", "tipo", "precio", "moneda", "dormitorios",
           "m2", "direccion", "zona", "ubicacion", "publica", "link", "destacada",
           "foto", "visto_primera_vez", "visto_ultima_vez"]
@@ -130,10 +130,21 @@ CIUDAD = {z: "Rosario" for z in ["Pichincha", "Puerto Norte", "Fisherton", "Eche
           "Alberdi", "Martin", "República de la Sexta", "Luis Agote", "Alta Florida", "Saenz Pena", "Alvear",
           "Macrocentro", "Centro"]}
 
+GENERICO = r"/(?:propiedad|propiedades|p|properties|site/properties|ficha|inmueble|inmuebles|detalle)[/-][^?#]*\d{4,}"
+LISTADOS_TIPICOS = ["", "/propiedades", "/venta", "/Venta", "/alquiler", "/Alquiler", "/propiedades/todas/venta",
+                    "/propiedades/todas/alquileres", "/site/properties", "/propiedades?operation=Venta",
+                    "/propiedades?operation=Alquiler"]
+
 def links_de_avisos(inmo):
     """Recorre las páginas de listado de la inmobiliaria y junta links a avisos."""
-    patron = re.compile(inmo["patron_aviso"])
-    vistos, cola = set(), [u.strip() for u in inmo["listados"].split("|") if u.strip()]
+    patron = re.compile(inmo.get("patron_aviso") or GENERICO)
+    listados = (inmo.get("listados") or "").strip()
+    if not listados:
+        base = inmo["web"].rstrip("/")
+        listados = "|".join(base + p for p in LISTADOS_TIPICOS)
+        if not inmo.get("paginacion"): inmo["paginacion"] = base + "/propiedades?page={n}"
+    host = urlparse(listados.split("|")[0]).netloc.replace("www.", "")
+    vistos, cola = set(), [u.strip() for u in listados.split("|") if u.strip()]
     for pagina in range(1, 30):
         if not cola: break
         url = cola.pop(0)
@@ -142,7 +153,7 @@ def links_de_avisos(inmo):
         nuevos = 0
         for h in leer(html).links:
             u = urljoin(url, h).split("#")[0]
-            if patron.search(u) and u not in vistos:
+            if patron.search(u) and u not in vistos and urlparse(u).netloc.replace("www.", "") == host:
                 vistos.add(u); nuevos += 1
         # paginación simple: ?page=N
         if nuevos and "{n}" in inmo.get("paginacion", ""):
@@ -160,16 +171,27 @@ def main():
     with open("fuentes.csv", encoding="utf-8") as f:
         fuentes = [r for r in csv.DictReader(f) if r.get("activa", "si") == "si"]
     salida = {}
-    for inmo in fuentes:
-        print("==", inmo["nombre"])
-        for url in links_de_avisos(inmo):
-            if url in previas and not REPROCESAR:            # ya la conocíamos: no la volvemos a bajar
-                r = dict(previas[url]); r["visto_ultima_vez"] = hoy; salida[url] = r; continue
+    from concurrent.futures import ThreadPoolExecutor
+    def una(inmo):
+        out = {}
+        try:
+            links = links_de_avisos(inmo)
+        except Exception as e:
+            print("!!", inmo["nombre"], e); return out
+        print("==", inmo["nombre"], len(links), "avisos")
+        for url in links:
+            if url in previas and not REPROCESAR:  # ya la conocíamos: no la volvemos a bajar
+                r = dict(previas[url]); r["visto_ultima_vez"] = hoy; out[url] = r; continue
             html = bajar(url)
             if not html: continue
-            r = extraer_aviso(url, html, inmo)
-            r["visto_primera_vez"] = r["visto_ultima_vez"] = hoy
-            salida[url] = r
+            try: r = extraer_aviso(url, html, inmo)
+            except Exception as e: print("  no se pudo leer", url, e); continue
+            r["visto_primera_vez"] = previas.get(url, {}).get("visto_primera_vez") or hoy
+            r["visto_ultima_vez"] = hoy
+            out[url] = r
+        return out
+    with ThreadPoolExecutor(10) as ex:
+        for out in ex.map(una, fuentes): salida.update(out)
     # Las destacadas las cargamos a mano en destacadas.csv (mismas columnas + foto)
     try:
         with open("destacadas.csv", encoding="utf-8") as f:
