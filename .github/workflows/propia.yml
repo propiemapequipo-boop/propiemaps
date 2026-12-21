@@ -1,0 +1,27 @@
+name: Propia
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 0 * * *'
+    - cron: '7 13 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: propia
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python propia.py
+      - run: |
+          git config user.name propiemaps-bot
+          git config user.email propiemap.equipo@gmail.com
+          git add capa_propia.csv capa_propia_resto.csv
+          git commit -m "Propia $(date +%F)" || echo nada
+          git pull --rebase
+          git push
