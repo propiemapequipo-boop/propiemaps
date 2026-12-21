@@ -61,6 +61,11 @@ def texto(d, xy, s, font, fill, maxw=None):
 def logo(d, x, y, size=46):
     d.text((x, y), "propiemaps", font=f(F_LOGO, size), fill=ROJO)
 
+def limpiar(ps):
+    for p in ps:
+        if re.match(r"(?i)\s*(usd|us\$|u\$s|\$)", p.get("direccion", "")): p["direccion"] = ""
+    return ps
+
 def datos(p):
     d = p["dormitorios"]
     dt = ("monoambiente" if p["tipo"] == "Departamento" else "") if d == "0" else (f"{d} dorm" if d else "")
@@ -200,7 +205,7 @@ def reel(props, hoy_txt):
 
 def main():
     with open("capa_mapa.csv", encoding="utf-8") as fh:
-        props = [p for p in csv.DictReader(fh)]
+        props = limpiar([p for p in csv.DictReader(fh)])
     con_foto = [p for p in props if p["foto"]]
     num = lambda p: float(p["precio_num"] or 0)
     random.seed(datetime.date.today().toordinal())

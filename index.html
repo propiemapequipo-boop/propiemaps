@@ -138,7 +138,7 @@ let ALL=[];
 const map=L.map("map",{zoomControl:true}).setView([-32.95,-60.68],12);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-const cluster=L.markerClusterGroup({maxClusterRadius:40,showCoverageOnHover:false,disableClusteringAtZoom:16});
+const cluster=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,showCoverageOnHover:false,disableClusteringAtZoom:16});
 map.addLayer(cluster);
 let marks={};
 
@@ -208,15 +208,21 @@ for(const [id,k] of [["fFoto","foto"],["fNueva","nueva"]])
 $("toggle").addEventListener("click",()=>{const l=document.body.classList.toggle("lista");$("toggle").textContent=l?"Ver mapa":"Ver lista";if(!l)map.invalidateSize()});
 
 function opts(id,vals){$(id).innerHTML=$(id).innerHTML+[...vals].sort((a,b)=>a.localeCompare(b,"es")).map(v=>`<option>${esc(v)}</option>`).join("")}
-Papa.parse("capa_mapa.csv?v="+new Date().toISOString().slice(0,10),{download:true,header:true,skipEmptyLines:true,complete:res=>{
+const V="?v="+new Date().toISOString().slice(0,10);
+const leer=u=>new Promise(ok=>Papa.parse(u+V,{download:true,header:true,skipEmptyLines:true,complete:r=>ok(r.data),error:()=>ok([])}));
+const base=s=>norm(s).replace(/\b(propiedades|inmobiliaria|negocios|servicios|inmobiliarios|bienes raices|grupo|estudio)\b/g,"").replace(/[^a-z0-9]/g,"");
+Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
+  const ya=new Set(pr.map(p=>base(p.publica)));
+  const data=pr.concat(ag.filter(p=>!ya.has(base(p.publica))));
+  if(!data.length){$("count").textContent="No se pudieron cargar las propiedades.";return}
   const seen={};
-  ALL=res.data.map((p,i)=>{p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si";
+  ALL=data.map((p,i)=>{p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si";
     if(p.lat&&!p.exacta){const k=p.lat+","+p.lng;const j=seen[k]=(seen[k]||0)+1;const a=j*2.4,r=.0012*Math.sqrt(j);p.lat+=r*Math.sin(a);p.lng+=r*Math.cos(a)}
     p.h=norm([p.nombre,p.operacion,p.tipo,p.direccion,p.barrio,p.publica,p.dormitorios+" dorm",p.dormitorios==="0"?"monoambiente":""].join(" "));return p});
   opts("fTipo",new Set(ALL.map(p=>p.tipo).filter(Boolean)));
   opts("fBarrio",new Set(ALL.map(p=>p.barrio).filter(Boolean)));
   opts("fInmo",new Set(ALL.map(p=>p.publica).filter(Boolean)));
-  render(true)},error:()=>{$("count").textContent="No se pudieron cargar las propiedades."}});
+  render(true)});
 }
 </script>
 </body>
