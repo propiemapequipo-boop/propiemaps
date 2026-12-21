@@ -106,7 +106,7 @@ def slide(p, foto, i, n):
 def cierre():
     im = Image.new("RGB", (W, H), NEGRO); d = ImageDraw.Draw(im)
     logo(d, 80, 90)
-    d.text((80, 420), "Estas y 900+\npropiedades más,\nen un mapa", font=f(F_BOLD, 88), fill=BLANCO, spacing=14)
+    d.text((80, 420), f"Estas y {TOTAL}\npropiedades más,\nen un mapa", font=f(F_BOLD, 88), fill=BLANCO, spacing=14)
     d.text((80, 840), "link en la bio", font=f(F_BOLD, 52), fill=ROJO)
     d.text((80, 930), WEB, font=f(F_REG, 34), fill=GRIS)
     d.text((80, H - 200), "¿Sos inmobiliaria o dueño?\nPublicá gratis.", font=f(F_REG, 40), fill=BLANCO, spacing=10)
@@ -172,40 +172,79 @@ def tarjeta_reel(arriba, abajo):
     d.text((60, 1200), abajo, font=f(F_BOLD, 56), fill=ROJO, spacing=12)
     return im
 
-def reel(props, hoy_txt):
-    carpeta = "ig/hoy/reel"; os.makedirs(carpeta, exist_ok=True)
+def clip(im, dur, ruta):
+    """Una placa fija con zoom suave, a 30 cuadros por segundo, sin acelerar."""
+    im.save(ruta + ".jpg", quality=92)
+    n = int(dur * 30)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ruta + ".jpg", "-vf",
+                    f"scale=2160:3840,zoompan=z='1+0.05*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=30,format=yuv420p",
+                    "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", ruta + ".mp4"], check=True)
+    os.remove(ruta + ".jpg")
+    return ruta + ".mp4"
+
+def reel_tema(nombre, ps, gancho, abajo, cierre_txt, caption, maximo=7):
+    carpeta = f"ig/hoy/{nombre}"; os.makedirs(carpeta, exist_ok=True)
     listos = []
-    for p in elegir([p for p in props if p["foto"] and p["operacion"] == "Venta"], 20):
-        foto = bajar_foto(p["foto"])
+    for p in ps:
+        foto = bajar_foto(p["foto"]) if p["foto"] else None
         if foto: listos.append((p, foto))
-        if len(listos) == 8: break
-    if len(listos) < 4: return None
-    cuadros = [(tarjeta_reel(f"{len(listos)} propiedades\nen venta\nen Rosario y zona", "hoy " + hoy_txt), 2.0)]
-    cuadros += [(frame_reel(p, foto), 2.2) for p, foto in listos]
-    cuadros.append((tarjeta_reel("Más de 900\nen un mapa", "link en la bio"), 2.5))
-    lista = []
-    for i, (im, dur) in enumerate(cuadros):
-        ruta = f"{carpeta}/c{i:02d}.jpg"; im.save(ruta, quality=92); lista.append((ruta, dur))
+        if len(listos) == maximo: break
+    if len(listos) < 4:
+        shutil.rmtree(carpeta, ignore_errors=True); return None
+    cuadros = [(tarjeta_reel(gancho, abajo), 2.6)] + [(frame_reel(p, foto), 3.0) for p, foto in listos]
+    cuadros.append((tarjeta_reel(cierre_txt, "link en la bio"), 2.6))
+    clips = [clip(im, d, f"{carpeta}/c{i:02d}") for i, (im, d) in enumerate(cuadros)]
     with open(f"{carpeta}/lista.txt", "w") as fh:
-        for ruta, dur in lista: fh.write(f"file '{os.path.basename(ruta)}'\nduration {dur}\n")
-        fh.write(f"file '{os.path.basename(lista[-1][0])}'\n")
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "lista.txt",
-                    "-vf", "zoompan=z='min(zoom+0.0006,1.06)':d=1:s=1080x1920:fps=30,format=yuv420p",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-r", "30", "reel.mp4"],
-                   cwd=carpeta, check=True)
-    for ruta, _ in lista: os.remove(ruta)
+        for c in clips: fh.write(f"file '{os.path.basename(c)}'\n")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "lista.txt",
+                    "-c", "copy", "-movflags", "+faststart", "reel.mp4"], cwd=carpeta, check=True)
+    for c in clips: os.remove(c)
     os.remove(f"{carpeta}/lista.txt")
-    lineas = ["lo nuevo en venta hoy en rosario y zona 👀", ""]
-    lineas += [f"{p['precio']} · {datos(p)} · {p['barrio']} → {handle(p)}" for p, _ in listos]
-    lineas += ["", "todas en el mapa, link en la bio", "", "#rosario #propiedades #inmobiliaria #funes #fisherton"]
+    lineas = [caption, ""]
+    lineas += [f"{p['precio']} · {datos(p)} · {p['direccion'] or p['barrio']} ({p['barrio']}) → {handle(p)}" for p, _ in listos]
+    lineas += ["", "todas en el mapa, link en la bio", "los avisos son de cada inmobiliaria, consultales directo 🙌", "",
+               "#rosario #propiedadesrosario #inmobiliariarosario #funes #fisherton"]
     open(f"{carpeta}/texto.txt", "w", encoding="utf-8").write("\n".join(lineas))
     open(f"{carpeta}/etiquetar.txt", "w", encoding="utf-8").write(
         "\n".join(sorted({handle(p) for p, _ in listos if p["publica"] in IG})))
     return carpeta
 
+def reels(props, num):
+    venta = [p for p in props if p["foto"] and p["operacion"] == "Venta" and p["moneda"] == "US$" and num(p) >= 8000]
+    hechos = []
+    # 1) Las más baratas (precio real, sin mentir)
+    viviendas = sorted([p for p in venta if p["tipo"] in ("Casa", "PH", "Departamento")], key=num)
+    if viviendas:
+        tope = num(viviendas[min(6, len(viviendas) - 1)])
+        tope = int(-(-tope // 5000) * 5000)
+        hechos.append(reel_tema("reel-baratas", sorted(elegir(viviendas[:25], 12), key=num),
+            f"Las casas y deptos\nmás baratos\nde Rosario y zona", f"por menos de US$ {miles_txt(tope)}",
+            "¿Cuál te\ncomprás?", f"las casas y deptos más baratos en venta hoy en rosario y zona 👀 todas por menos de US$ {miles_txt(tope)}"))
+    # 2) Flipping
+    flip = [p for p in venta if p["tipo"] in ("Casa", "PH") and num(p) <= 75000 and p["barrio"] in ROSARIO]
+    hechos.append(reel_tema("reel-flipping", elegir(flip, 12),
+        "¿Querés empezar\na hacer\nflipping?", "mirá estas", "Comprá, reciclá,\nvendé",
+        "casas y ph para reciclar en rosario por menos de 75 lucas 🔨 ideales para arrancar a hacer flipping"))
+    # 3) Lo nuevo
+    nuevas = [p for p in venta if p.get("nueva") == "si"] or venta
+    hechos.append(reel_tema("reel-nuevas", elegir(nuevas, 12),
+        "Lo que salió\nhoy a la venta\nen Rosario y zona", datetime.date.today().strftime("%d/%m"),
+        "Todo en\nun mapa", "lo nuevo en venta hoy en rosario y zona 👀"))
+    return [h for h in hechos if h]
+
+def miles_txt(n): return f"{int(n):,}".replace(",", ".")
+
+TOTAL = "miles de"
+
 def main():
-    with open("capa_mapa.csv", encoding="utf-8") as fh:
-        props = limpiar([p for p in csv.DictReader(fh)])
+    global TOTAL
+    props = []
+    for ruta in ("capa_propia.csv", "capa_mapa.csv"):
+        if os.path.exists(ruta):
+            with open(ruta, encoding="utf-8") as fh:
+                props += [p for p in csv.DictReader(fh)]
+    props = limpiar(props)
+    TOTAL = miles_txt(len(props)) if len(props) > 100 else "miles de"
     con_foto = [p for p in props if p["foto"]]
     num = lambda p: float(p["precio_num"] or 0)
     random.seed(datetime.date.today().toordinal())
@@ -235,8 +274,15 @@ def main():
         c = carrusel(nombre, titulo, elegir(ps, 12), gancho)
         print(nombre, "->", c, f"({len(ps)} candidatas)")
         if c: hechos.append(c)
-    r = reel(props, datetime.date.today().strftime("%d/%m"))
-    print("reel ->", r)
+    print("reels ->", reels(props, num))
+    import json
+    indice = {}
+    for d in sorted(os.listdir("ig/hoy")):
+        ruta = f"ig/hoy/{d}"
+        if not os.path.exists(f"{ruta}/texto.txt"):
+            shutil.rmtree(ruta, ignore_errors=True); continue
+        indice[d] = sorted(x for x in os.listdir(ruta) if x.endswith((".jpg", ".mp4")))
+    json.dump(indice, open("ig/hoy/indice.json", "w"), indent=1)
 
 if __name__ == "__main__":
     main()
