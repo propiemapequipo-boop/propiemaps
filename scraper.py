@@ -119,7 +119,8 @@ def extraer_aviso(url, html, inmo):
         "dormitorios": dorm.group(1) if dorm else "", "m2": m2.group(1) if m2 else "",
         "direccion": direccion, "zona": zona,
         "ubicacion": ", ".join(x for x in [direccion, CIUDAD.get(zona, zona), "Santa Fe, Argentina"] if x),
-        "publica": inmo["nombre"], "link": url, "destacada": "", "foto": "",
+        "publica": inmo["nombre"], "link": url, "destacada": "",
+        "foto": urljoin(url, p.meta.get("og:image", "")) if p.meta.get("og:image") else "",
     }
 
 NO_CALLE = set("""venta alquiler alquileres departamento departamentos depto casa casas ph terreno terrenos lote lotes
@@ -154,6 +155,39 @@ def calle_del_link(url):
 ZONAS = ["Pichincha", "Puerto Norte", "Fisherton", "Echesortu", "Abasto", "Lourdes", "Arroyito", "Alberdi",
          "Martin", "Sexta", "Luis Agote", "Florida", "Saenz Pena", "Alvear", "Macrocentro", "Centro", "Funes", "Roldán", "Roldan", "Granadero Baigorria", "Baigorria", "Pérez",
          "Villa Gobernador Gálvez", "Pueblo Esther", "Ibarlucea", "Capitán Bermúdez", "Rosario"]
+
+GEO_UA = "Propiemaps/0.1 (propiemap.equipo@gmail.com)"
+CAJA = "-61.05,-32.75,-60.50,-33.15"   # Rosario y alrededores
+
+def cargar_geo():
+    try:
+        with open("capa_geocache.csv", encoding="utf-8") as f:
+            return {r["q"]: (r["lat"], r["lng"]) for r in csv.DictReader(f)}
+    except FileNotFoundError:
+        return {}
+
+def guardar_geo(geo):
+    with open("capa_geocache.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f); w.writerow(["q", "lat", "lng"])
+        for q, (la, ln) in sorted(geo.items()): w.writerow([q, la, ln])
+
+def geocodificar(q, geo, limite):
+    if q in geo: return geo[q]
+    if limite[0] <= 0: return ("", "")
+    limite[0] -= 1
+    from urllib.parse import quote
+    url = (f"https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar"
+           f"&viewbox={CAJA}&bounded=1&q={quote(q)}")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": GEO_UA})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read().decode())
+        res = (d[0]["lat"], d[0]["lon"]) if d else ("", "")
+    except Exception as e:
+        print("  geo error", q, e); res = ("", "")
+    geo[q] = res
+    time.sleep(1.1)   # regla de uso de Nominatim: 1 pedido por segundo
+    return res
 
 # barrios de Rosario: para ubicar en el mapa se usa la ciudad
 CIUDAD = {z: "Rosario" for z in ["Pichincha", "Puerto Norte", "Fisherton", "Echesortu", "Abasto", "Lourdes", "Arroyito",
@@ -246,16 +280,25 @@ def main():
         # "AR$" y no "$": Google Sheets en español lee "$ 800.000" como el número 800
         try: return f'{"AR$" if r["moneda"] == "$" else r["moneda"]} {int(float(r["precio"])):,}'.replace(",", ".")
         except Exception: return "Consultar"
+    geo = cargar_geo(); limite = [2500]
     with open("capa_mapa.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["nombre", "precio", "operacion", "tipo", "dormitorios", "m2", "direccion", "barrio",
-                    "publica", "ver_aviso", "destacada", "ubicacion"])
+                    "publica", "ver_aviso", "destacada", "ubicacion", "lat", "lng", "exacta", "foto",
+                    "precio_num", "moneda", "nueva"])
         for r in filas:
+            q = r["ubicacion"]; exacta = "si" if r["direccion"] else ""
+            la, ln = geocodificar(q, geo, limite)
+            if not la and r["direccion"]:
+                exacta = ""; la, ln = geocodificar(", ".join([CIUDAD.get(r["zona"], r["zona"]), "Santa Fe, Argentina"]), geo, limite)
             d = r["dormitorios"]
             dtxt = ("monoambiente" if r["tipo"] == "Departamento" else "") if str(d) == "0" else (f"{d} dorm" if d != "" else "")
             nombre = " · ".join(x for x in [plata(r), r["tipo"], dtxt] if x)
             w.writerow([nombre, plata(r), r["operacion"], r["tipo"], d, f'{r["m2"]} m²' if r["m2"] else "",
-                        r["direccion"], r["zona"], r["publica"], r["link"], r["destacada"], r["ubicacion"]])
+                        r["direccion"], r["zona"], r["publica"], r["link"], r["destacada"], r["ubicacion"],
+                        la, ln, exacta, r.get("foto", ""), r["precio"], r["moneda"],
+                        "si" if r["visto_primera_vez"] == hoy else ""])
+    guardar_geo(geo)
     nuevas = sum(1 for r in filas if r["visto_primera_vez"] == hoy)
     print(f"Total {len(filas)} avisos, {nuevas} nuevos hoy")
 
