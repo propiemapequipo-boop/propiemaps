@@ -233,7 +233,7 @@ const OSMA='<a href="https://openfreemap.org" target="_blank" rel="noopener">Ope
 try{L.maplibreGL({style:"https://tiles.openfreemap.org/styles/dark",attribution:OSMA}).addTo(map)}
 catch(e){L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:OSMA,className:"osm-raster"}).addTo(map)}
 L.control.attribution({position:"bottomleft",prefix:false}).addTo(map);
-const cluster=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,showCoverageOnHover:false,disableClusteringAtZoom:16});
+const cluster=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,showCoverageOnHover:false,disableClusteringAtZoom:18});
 map.addLayer(cluster);
 let marks={};
 
@@ -287,7 +287,7 @@ function select(id,fly){
   st.sel=id;const p=ALL.find(x=>x.id===id);if(!p)return;
   document.querySelectorAll(".card.on").forEach(c=>c.classList.remove("on"));
   const c=document.querySelector(`.card[data-id="${id}"]`);if(c){c.classList.add("on");if(!fly)c.scrollIntoView({block:"nearest",behavior:"smooth"})}
-  const m=marks[id];if(m&&fly){document.body.classList.remove("lista");$("toggle").textContent="Ver lista";
+  const m=marks[id];if(m&&fly){document.body.classList.remove("lista");tgl();map.invalidateSize();
     cluster.zoomToShowLayer(m,()=>m.openPopup())}
 }
 $("list").addEventListener("click",e=>{if(e.target.closest("a"))return;
