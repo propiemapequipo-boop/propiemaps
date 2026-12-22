@@ -599,6 +599,7 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
     cb.disabled=!n;cb.parentElement.style.opacity=n?"":"0.4";cb.parentElement.insertAdjacentHTML("beforeend",` <small style="color:var(--mut)">(${n.toLocaleString("es-AR")})</small>`)}
   $("hsub").textContent=`${ALL.filter(p=>p.dupDe===undefined).length.toLocaleString("es-AR")} propiedades de ${new Set(ALL.map(p=>p.publica)).size} inmobiliarias de Rosario y zona, en un solo mapa. Gratis.`;
   armarCands();render(true);favChip();
+  {const uq=new URLSearchParams(location.search).get("q");if(uq){$("home").classList.add("fuera");map.invalidateSize();$("q").value=uq;$("q").dispatchEvent(new Event("input"))}}
   Papa.parse("capa_detalle.csv"+V,{download:true,header:true,skipEmptyLines:true,complete:r=>{if(!(r.meta.fields||[]).includes("fotos"))return;for(const d of r.data)if(d.ver_aviso)DET[d.ver_aviso]=d}});
   });
 }
