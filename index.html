@@ -98,7 +98,15 @@ footer a{color:var(--ink)}
  #list{padding-bottom:96px}
  footer{padding-bottom:84px}
  .leaflet-bottom{bottom:70px}
+ header{gap:8px 8px;padding:8px 12px}
+ .logo{font-size:21px;margin-right:auto}
+ .pub{height:34px;padding:0 11px;font-size:13px;border-radius:10px}
+ .qbox{order:9;flex:1 1 100%}
+ #q{height:42px}
+ .filters{padding:6px 12px}
+ body:not(.lista) footer{display:none}
 }
+.filters{scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
 </style>
 <style>
 #intro{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .7s cubic-bezier(.4,0,.2,1);cursor:pointer}
@@ -262,7 +270,7 @@ function render(fit){
     m.bindPopup(()=>popup(p),{maxWidth:280});m.on("click",()=>select(p.id,false));marks[p.id]=m;ms.push(m)}
   cluster.addLayers(ms);
   const txt=R.length.toLocaleString("es-AR")+(R.length===1?" propiedad":" propiedades");
-  $("count").textContent=txt;$("count2").textContent=txt;
+  $("count").textContent=txt;$("count2").textContent=txt;tgl();
   const show=R.slice(0,st.shown);
   $("list").innerHTML=R.length?show.map(p=>`<article class="card${st.sel===p.id?" on":""}" data-id="${p.id}">
     <div class="ph"><span class="ini">P</span>${photo(p)}</div>
@@ -297,7 +305,8 @@ for(const [id,k] of [["fMin","min"],["fMax","max"]])
   $(id).addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st[k]=e.target.value;st.shown=60;render(true)},300)});
 for(const [id,k] of [["fAutor","autor"],["fFoto","foto"],["fNueva","nueva"]])
   $(id).addEventListener("click",e=>{st[k]=!st[k];e.target.setAttribute("aria-pressed",st[k]);st.shown=60;render(true)});
-$("toggle").addEventListener("click",()=>{const l=document.body.classList.toggle("lista");$("toggle").textContent=l?"Ver mapa":"Ver lista";if(!l)map.invalidateSize()});
+let NR=0;function tgl(){$("toggle").textContent=document.body.classList.contains("lista")?"Ver mapa":"Ver lista · "+$("count").textContent.replace(" propiedades","").replace(" propiedad","")}
+$("toggle").addEventListener("click",()=>{const l=document.body.classList.toggle("lista");tgl();if(!l)map.invalidateSize()});
 
 function opts(id,vals){$(id).innerHTML=$(id).innerHTML+[...vals].sort((a,b)=>a.localeCompare(b,"es")).map(v=>`<option>${esc(v)}</option>`).join("")}
 const V="?v="+Math.floor(Date.now()/300000);
@@ -308,7 +317,14 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   const data=pr.concat(ag.filter(p=>!ya.has(base(p.publica))));
   if(!data.length){$("count").textContent="No se pudieron cargar las propiedades.";return}
   const seen={};
-  ALL=data.map((p,i)=>{p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si";
+  ALL=data.map((p,i)=>{for(const k in p)if(/^(undefined|null|nan)$/i.test(p[k]||""))p[k]="";
+    if(/^\s*(u\$s|us\$|usd|\$|\d+\s*(us|usd))/i.test(p.direccion||""))p.direccion="";
+    {const n=+p.precio_num||0,v=/venta|vendo/i.test(p.nombre);   // operación mal cargada por la inmobiliaria
+     if(p.operacion==="Alquiler"&&p.moneda==="US$"&&n>=20000)p.operacion="Venta";
+     else if(p.operacion==="Venta"&&p.moneda==="US$"&&n&&n<5000&&!v)p.operacion="Alquiler";
+     else if(p.operacion==="Venta"&&p.moneda!=="US$"&&n&&n<3e6&&!v)p.operacion="Alquiler";
+     if(!/^(Venta|Alquiler)$/.test(p.operacion))p.operacion=/alquil/i.test(p.operacion+p.nombre)?"Alquiler":"Venta"}
+    p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si";
     if(p.lat&&!p.exacta){const k=p.lat+","+p.lng;const j=seen[k]=(seen[k]||0)+1;const a=j*2.4,r=.0012*Math.sqrt(j);p.lat+=r*Math.sin(a);p.lng+=r*Math.cos(a)}
     p.h=norm([p.nombre,p.operacion,p.tipo,p.direccion,p.barrio,p.publica,p.dormitorios+" dorm",p.dormitorios==="0"?"monoambiente":"",p.claves].join(" "));return p});
   const AU=AUTOR.map(norm);

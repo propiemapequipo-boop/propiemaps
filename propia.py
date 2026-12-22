@@ -122,6 +122,11 @@ def leer(url, lastmod):
     except (TypeError, ValueError):
         pass
     precio = f"{moneda} {miles(precio_num)}" if precio_num else "Consultar"
+    n, tit = int(precio_num or 0), (g("title") or "").lower()
+    if op == "Alquiler" and moneda == "US$" and n >= 20000:
+        op = "Venta"
+    elif op == "Venta" and n and "venta" not in tit and ((moneda == "US$" and n < 5000) or (moneda != "US$" and n < 3000000)):
+        op = "Alquiler"
     dorm = g("bedrooms")
     dorm = str(int(dorm)) if isinstance(dorm, (int, float)) and tipo in ("Departamento", "Casa", "PH", "Dúplex", "Duplex") else ""
     m2 = g("area") or g("covered_area") or 0
