@@ -296,6 +296,95 @@ def historias(props):
 
 def miles_txt(n): return f"{int(n):,}".replace(",", ".")
 
+
+# ===== Estilo "tarjeta" (feed claro): marco blanco, tarjeta roja redondeada, título liviano + negrita =====
+FONDO = (247, 247, 245); OSCURO_TXT = (20, 22, 26)
+F_HEAVY = F_LOGO   # Archivo Black para los títulos fuertes
+
+def flecha(d, x, y, color, largo=90, grosor=12):
+    d.line((x, y, x + largo, y), fill=color, width=grosor)
+    d.polygon([(x + largo + 6, y), (x + largo - 30, y - 26), (x + largo - 30, y + 26)], fill=color)
+
+def icono_badge(d, cx, cy, r, nombre):
+    import fijos
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=BLANCO)
+    fijos.icono(d, nombre, cx, cy, int(r * 0.62), color=ROJO, w=max(5, r // 9))
+
+def titulo_tarjeta(d, x, y, titulo, ancho, color=BLANCO):
+    lineas = titulo.split("\n")
+    if len(lineas) > 1:
+        d.text((x, y), lineas[0], font=f(F_REG, 62), fill=color); y += 80
+        lineas = lineas[1:]
+    for l in lineas:
+        t = l.upper(); tam = 92
+        while d.textlength(t, font=f(F_HEAVY, tam)) > ancho and tam > 50: tam -= 4
+        d.text((x, y), t, font=f(F_HEAVY, tam), fill=color); y += int(tam * 1.08)
+    return y
+
+ICONO_TEMA = {"casas": "casa", "funes": "pin", "reciclar": "martillo", "flipping": "martillo", "cochera": "auto",
+              "alquiler": "llave", "depto": "casa", "premium": "estrella", "estrenar": "chispa"}
+
+def icono_de(titulo):
+    t = titulo.lower()
+    for k, v in ICONO_TEMA.items():
+        if k in t: return v
+    return "casa"
+
+def portada(titulo, sub, n):
+    im = Image.new("RGB", (W, H), FONDO); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((60, 120, W - 60, H - 200), radius=46, fill=ROJO)
+    d.text((110, 170), "PROPIEMAPS", font=f(F_BOLD, 34), fill=BLANCO)
+    icono_badge(d, W - 190, 250, 88, icono_de(titulo))
+    y = titulo_tarjeta(d, 110, 520, titulo, W - 240)
+    d.text((110, y + 40), sub, font=f(F_REG, 40), fill=(255, 225, 228))
+    d.text((110, H - 300), f"¡DESLIZÁ! · {n} PROPIEDADES", font=f(F_BOLD, 34), fill=BLANCO)
+    d.line((110, H - 258, 110 + d.textlength(f"¡DESLIZÁ! · {n} PROPIEDADES", font=f(F_BOLD, 34)), H - 258), fill=BLANCO, width=3)
+    flecha(d, W - 210, H - 110, ROJO)
+    return im
+
+def portada_foto(titulo, sub, foto, n):
+    im = cubrir(foto, W, H).convert("RGB"); d = ImageDraw.Draw(im)
+    lineas = [l.upper() for l in titulo.split("\n")]
+    tam = 76; f_t = f(F_HEAVY, tam)
+    ancho = max(d.textlength(l, font=f_t) for l in lineas)
+    alto = len(lineas) * int(tam * 1.12)
+    x0, y0 = 70, H - 170 - alto - 150
+    d.rounded_rectangle((x0, y0, x0 + ancho + 90, y0 + alto + 150), radius=40, fill=ROJO)
+    y = y0 + 40
+    for l in lineas:
+        d.text((x0 + 45, y), l, font=f_t, fill=BLANCO); y += int(tam * 1.12)
+    flecha(d, x0 + 45, y + 40, BLANCO, largo=80, grosor=10)
+    d.text((W - 330, H - 95), "propiemaps", font=f(F_LOGO, 40), fill=BLANCO, stroke_width=2, stroke_fill=(0, 0, 0))
+    return im
+
+def slide(p, foto, i, n):
+    im = Image.new("RGB", (W, H), FONDO); d = ImageDraw.Draw(im)
+    im.paste(cubrir(foto, W, 880), (0, 0))
+    col = ROJO if p["operacion"] == "Venta" else (31, 157, 113)
+    d.rounded_rectangle((40, 40, 40 + d.textlength(p["operacion"].upper(), font=f(F_BOLD, 30)) + 44, 96), radius=28, fill=col)
+    d.text((62, 48), p["operacion"].upper(), font=f(F_BOLD, 30), fill=BLANCO)
+    d.text((W - 150, 50), f"{i}/{n}", font=f(F_BOLD, 34), fill=BLANCO, stroke_width=2, stroke_fill=(0, 0, 0))
+    y = 920
+    texto(d, (70, y), p["precio"], f(F_HEAVY, 80), ROJO, W - 140); y += 110
+    texto(d, (70, y), datos(p), f(F_REG, 40), (90, 96, 104), W - 140); y += 62
+    texto(d, (70, y), p["direccion"] or "Dirección a consultar", f(F_BOLD, 44), OSCURO_TXT, W - 140); y += 58
+    texto(d, (70, y), p["barrio"], f(F_REG, 40), (90, 96, 104), W - 140)
+    d.line((70, H - 120, W - 70, H - 120), fill=(220, 222, 226), width=2)
+    texto(d, (70, H - 95), "Publica: " + p["publica"], f(F_BOLD, 34), OSCURO_TXT, W - 420)
+    logo(d, W - 330, H - 100, 40)
+    return im
+
+def cierre():
+    im = Image.new("RGB", (W, H), FONDO); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((60, 120, W - 60, H - 200), radius=46, fill=ROJO)
+    d.text((110, 170), "PROPIEMAPS", font=f(F_BOLD, 34), fill=BLANCO)
+    icono_badge(d, W - 190, 250, 88, "pin")
+    y = titulo_tarjeta(d, 110, 520, f"Estas y {TOTAL} más\nEN UN MAPA", W - 240)
+    d.text((110, y + 40), "link en la bio · propiemaps.com.ar", font=f(F_REG, 40), fill=(255, 225, 228))
+    d.text((110, H - 300), "¡ENTRÁ Y BUSCÁ LA TUYA!", font=f(F_BOLD, 34), fill=BLANCO)
+    flecha(d, W - 210, H - 110, ROJO)
+    return im
+
 TOTAL = "miles de"
 
 def main():

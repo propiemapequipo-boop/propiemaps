@@ -64,25 +64,30 @@ def tapa(nombre, archivo):
 
 
 def lamina(titulo_chico, titulo_grande, cuerpo, icon, n, total, cta=None):
-    im = Image.new("RGB", (W, H), NEGRO)
-    d = ImageDraw.Draw(im)
-    d.text((80, 80), "propiemaps", font=f(F_LOGO, 46), fill=ROJO)
-    d.ellipse((W - 240, 60, W - 80, 220), fill=OSCURO, outline=ROJO, width=8)
-    icono(d, icon, W - 160, 140, 48, w=8)
-    y = 380
+    FONDO = (247, 247, 245)
+    im = Image.new("RGB", (W, H), FONDO); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((60, 120, W - 60, H - 200), radius=46, fill=ROJO)
+    d.text((110, 170), "PROPIEMAPS", font=f(F_BOLD, 34), fill=BLANCO)
+    d.ellipse((W - 278, 162, W - 102, 338), fill=BLANCO)
+    icono(d, icon, W - 190, 250, 55, color=ROJO, w=9)
+    y = 470
     if titulo_chico:
-        d.text((80, y), titulo_chico, font=f(F_REG, 62), fill=BLANCO); y += 86
+        d.text((110, y), titulo_chico, font=f(F_REG, 62), fill=BLANCO); y += 80
     for linea in titulo_grande.split("\n"):
-        d.text((80, y), linea, font=f(F_BOLD, 92), fill=BLANCO); y += 106
-    d.rectangle((80, y + 24, 200, y + 34), fill=ROJO)
-    y += 90
+        t = linea.upper(); tam = 92
+        while d.textlength(t, font=f(F_LOGO, tam)) > W - 240 and tam > 50: tam -= 4
+        d.text((110, y), t, font=f(F_LOGO, tam), fill=BLANCO); y += int(tam * 1.08)
+    y += 40
     for linea in cuerpo.split("\n"):
-        d.text((80, y), linea, font=f(F_REG, 44), fill=GRIS); y += 62
+        d.text((110, y), linea, font=f(F_REG, 40), fill=(255, 225, 228)); y += 56
     if cta:
-        d.text((80, H - 210), cta, font=f(F_BOLD, 46), fill=ROJO)
-    d.text((80, H - 130), WEB, font=f(F_REG, 34), fill=GRIS)
+        d.text((110, H - 300), cta.upper(), font=f(F_BOLD, 34), fill=BLANCO)
+        d.line((110, H - 258, 110 + d.textlength(cta.upper(), font=f(F_BOLD, 34)), H - 258), fill=BLANCO, width=3)
     if total > 1:
-        d.text((W - 200, H - 130), f"{n}/{total}" + ("  →" if n < total else ""), font=f(F_BOLD, 38), fill=BLANCO)
+        d.text((110, H - 150), f"{n}/{total}", font=f(F_BOLD, 34), fill=(150, 150, 150))
+    if n < total or total == 1:
+        d.line((W - 210, H - 110, W - 120, H - 110), fill=ROJO, width=12)
+        d.polygon([(W - 114, H - 110), (W - 150, H - 136), (W - 150, H - 84)], fill=ROJO)
     return im
 
 
