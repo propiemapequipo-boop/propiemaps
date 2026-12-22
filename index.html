@@ -339,7 +339,7 @@ function barrioDe(txt){if(!txt)return null;const t=norm(txt);
   if(!b&&t.length>=5)b=BARRIOS.find(x=>lev(t,x.n,t.length>=8?2:1)<=(t.length>=8?2:1));return b?b.v:null}
 let Q=entender("");Q.zona=null;
 const dist=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)*Math.PI/360),y=c-a;return Math.sqrt(x*x+y*y)*111.2};
-function enZona(p,z){if(!z)return true;if(z.barrio&&norm(p.barrio)===z.barrio)return true;if(!p.lat||!p.exacta)return false;
+function enZona(p,z){if(!z)return true;if(z.barrio&&norm(p.barrio)===z.barrio)return true;if(z.alias&&norm(p.barrio)===z.alias)return true;if(!p.lat||!p.exacta)return false;
   if(z.bb){const pad=(z.pad||.05)/111;return p.lng>=z.bb[0]-pad&&p.lng<=z.bb[2]+pad&&p.lat<=z.bb[1]+pad&&p.lat>=z.bb[3]-pad}
   if(z.c)return dist(p.lat,p.lng,z.c[0],z.c[1])<=(z.r||.7);return false}
 let lugarPin=null;
@@ -414,9 +414,11 @@ function photo(p,cls){return p.foto?`<img ${cls||""} src="${esc(p.foto)}" alt=""
 let CANDS=[];
 function armarCands(){const c={},b={};for(const p of ALL)if(p.dupDe===undefined){c[p.ciudad]=(c[p.ciudad]||0)+1;if(p.ciudad==="Rosario"&&p.barrio)b[p.barrio]=(b[p.barrio]||0)+1}
   const L=[];const tit=z=>z.replace(/\b\w/g,x=>x.toUpperCase());
-  for(const z in ZONAS)L.push({t:tit(z),q:z,k:"Zona",n:0});
+  const AKA={"alberto olmedo":"Pichincha","nuestra sra. de lourdes":"Lourdes","republica la 6ta.":"La Sexta","las malvinas":"Refinería","barrio del abasto":"Abasto","espana y hospitales":"Hospitales"};
+  const zk=new Set(Object.keys(ZONAS));
+  for(const z in ZONAS){const zz=ZONAS[z],o={barrio:zz.b,bb:zz.bb,c:zz.c,r:zz.r,pad:zz.pad,alias:z};L.push({t:tit(z),q:z,k:"Zona",n:ALL.filter(p=>p.dupDe===undefined&&enZona(p,o)).length})}
   for(const k in c)L.push({t:k,q:k,k:"Ciudad",n:c[k]});
-  for(const k in b)L.push({t:k,q:k,k:"Barrio de Rosario",n:b[k]});
+  for(const k in b){const nk=norm(k);if(zk.has(nk))continue;L.push({t:k+(AKA[nk]?" ("+AKA[nk]+")":""),q:k,k:"Barrio de Rosario",n:b[k]})}
   for(const [g] of GRUPOS)L.push({t:g,q:g==="PH / Pasillo"?"pasillo":g.split(" ")[0].toLowerCase(),k:"Tipo",n:0});
   for(const cb of document.querySelectorAll("#fCars input"))if(!cb.disabled)L.push({t:cb.parentElement.firstChild.nextSibling.textContent.trim(),q:cb.value.replace("_","")==="cerrado"?"barrio cerrado":cb.value==="vista"?"vista al rio":cb.value.replace("_",""),k:"Característica",n:0});
   for(const x of L)x.nn=norm(x.t)+" "+norm(x.q);CANDS=L}
@@ -510,7 +512,7 @@ $("list").addEventListener("click",e=>{if(e.target.closest("a"))return;
   const c=e.target.closest(".card");if(c)select(+c.dataset.id,true)});
 $("q").addEventListener("input",e=>{if(e.isTrusted)pintarSug($("sug"),e.target.value,v=>{$("q").value=v;$("q").dispatchEvent(new Event("input"))})});
 let tq;$("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value;Q=entender(st.q);Q.zona=null;
-  if(Q.lugar){const z=ZONAS[Q.lugar];Q.zona={nombre:Q.lugar.replace(/\b\w/g,c=>c.toUpperCase()),barrio:z.b,bb:z.bb,c:z.c,r:z.r,pad:z.pad}}
+  if(Q.lugar){const z=ZONAS[Q.lugar];Q.zona={nombre:Q.lugar.replace(/\b\w/g,c=>c.toUpperCase()),barrio:z.b,bb:z.bb,c:z.c,r:z.r,pad:z.pad,alias:Q.lugar}}
   else if(Q.resto.length){   // ¿lo que queda es un barrio o ciudad?
     for(let k=Q.resto.length;k>=1&&!Q.zona;k--)for(let i=0;i+k<=Q.resto.length&&!Q.zona;i++){const t=Q.resto.slice(i,i+k).join(" "),b=barrioDe(t);
       if(b){Q.zona={nombre:b,barrio:norm(b)};Q.resto.splice(i,k)}}}
