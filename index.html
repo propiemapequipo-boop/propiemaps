@@ -79,9 +79,6 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .leaflet-container{font-family:Manrope,sans-serif;background:#0e1013}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink)}
 .leaflet-popup-content{margin:0;width:260px!important}
-.pop img{width:100%;height:150px;object-fit:cover;display:block;border-radius:12px 12px 0 0}
-.pop div{padding:10px 12px;display:grid;gap:2px}
-.pop a{color:#fff;background:var(--red);border-radius:8px;padding:7px 10px;text-align:center;font-weight:800;text-decoration:none;margin-top:6px}
 .marker-cluster div{background:var(--red)!important;color:#fff;font:800 12px Manrope,sans-serif}
 .marker-cluster{background:#e61e2855!important}
 
@@ -117,6 +114,21 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .hmapa{background:none;border:0;color:var(--ink);font-weight:800;text-decoration:underline;font-size:15px}
 .hcred{color:var(--mut);font-size:13px}
 @media(max-width:600px){.hbus{flex-wrap:wrap}.hbus select{flex:1 1 100%}.hbus button{flex:1 1 100%}}
+
+.pop{width:290px}.leaflet-popup-content{width:290px!important}
+.gal{position:relative;height:180px;background:#1a1d21;border-radius:12px 12px 0 0;overflow:hidden}
+.gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}.gal img.on{opacity:1}
+.gal .sinfoto{display:grid;place-items:center;height:100%;color:var(--mut);font-size:13px}
+.gp,.gn{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:22px;line-height:1;z-index:2}
+.gp{left:8px}.gn{right:8px}
+.gc{position:absolute;bottom:8px;left:10px;background:#000a;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;z-index:2}
+.fav{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:17px;line-height:1;z-index:3;cursor:pointer}
+.fav.si{color:var(--red);background:#fff}
+.pi{padding:10px 12px 12px;display:grid;gap:3px}.pp{font-size:18px}
+.pd{font-weight:600;font-size:14px}.px{font-size:12px;color:#c9ced4}
+.pr2{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:#c9ced4;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.va{color:#fff;background:var(--red);border-radius:9px;padding:9px 10px;text-align:center;font-weight:800;text-decoration:none;margin-top:6px}
+.pop .cred{font-size:11.5px;color:var(--mut);text-align:center}
 #toggle{display:none}
 #mas{display:contents}#btnFiltros{display:none}
 .lejos .pin{font-size:0;padding:0;width:11px;height:11px;border-width:0;background:var(--venta);box-shadow:0 0 0 2px #0b0c0e}
@@ -171,7 +183,7 @@ footer a{color:var(--ink)}
 <section id="home" aria-label="Inicio">
   <div class="hw">
     <div class="hlogo">propiemaps<sup>™</sup></div>
-    <h1>Nunca fue tan fácil encontrar una propiedad como ahora</h1>
+    <h1>Nunca fue tan fácil encontrar una propiedad</h1>
     <p class="hsub" id="hsub">Todas las propiedades de Rosario y zona, de todas las inmobiliarias, en un solo mapa. Gratis.</p>
     <div class="hops" role="group" aria-label="¿Qué estás buscando?">
       <button type="button" data-h="Venta" aria-pressed="true">Comprar</button>
@@ -190,7 +202,7 @@ footer a{color:var(--ink)}
 </section>
 <header>
   <a class="logo" href="./">propiemaps<sup>™</sup></a>
-  <div class="slogan">Nunca fue tan fácil encontrar una propiedad como ahora</div>
+  <div class="slogan">Nunca fue tan fácil encontrar una propiedad</div>
   <div class="qbox"><input id="q" type="search" placeholder="Buscá lo que quieras: Maui, depto 2 dorm Pichincha hasta 100k…" aria-label="Buscar" autocomplete="off"><div id="sug"></div></div>
   <a class="pub" id="credBtn" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_header" target="_blank" rel="noopener">Crédito<span class="xl">&nbsp;hipotecario</span></a>
   <a class="pub alt" href="mailto:propiemap.equipo@gmail.com?subject=Quiero%20publicar%20en%20Propiemaps">Publicá<span class="xl">&nbsp;gratis</span></a>
@@ -201,6 +213,7 @@ footer a{color:var(--ink)}
     <button type="button" data-op="Alquiler" aria-pressed="false">Alquiler</button>
     <button type="button" data-op="" aria-pressed="false">Todas</button>
   </div>
+  <button type="button" class="chip" id="fFav" aria-pressed="false" style="display:none">♥ Favoritos</button>
   <button type="button" class="chip" id="btnFiltros" aria-expanded="false">Filtros</button>
   <div id="mas">
   <select id="fTipo" aria-label="Tipo de propiedad"><option value="">Tipo de propiedad</option></select>
@@ -349,7 +362,13 @@ function nota(){if(Q.ciudad&&!Q.zona)Q.zona=null;const op=Q.op||st.op;document.q
 
 const map=L.map("map",{zoomControl:true,attributionControl:false,minZoom:9,maxZoom:19}).setView([-32.95,-60.68],12);
 const OSMA='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>';
-try{L.maplibreGL({style:"https://tiles.openfreemap.org/styles/dark",attribution:OSMA}).addTo(map)}
+try{const gl=L.maplibreGL({style:"https://tiles.openfreemap.org/styles/dark",attribution:OSMA}).addTo(map);
+  // calles más visibles (las principales más) y nombres más claros; manzanas y edificios quedan suaves
+  const ml=gl.getMaplibreMap();ml.on("load",()=>{for(const l of ml.getStyle().layers){const id=l.id;
+    try{if(l.type==="line"&&/road|highway|street|bridge|tunnel/.test(id)&&!/rail|path|ferry/.test(id))
+        ml.setPaintProperty(id,"line-color",/motorway|trunk|primary|secondary|major/.test(id)?"#7a808a":/tertiary|minor|street/.test(id)?"#4b5058":"#3d4249");
+      else if(l.type==="symbol"&&/road|highway|street/.test(id)){ml.setPaintProperty(id,"text-color","#c9ced5");ml.setPaintProperty(id,"text-halo-color","#0b0c0e")}
+      else if(l.type==="symbol"&&/place|label/.test(id)){ml.setPaintProperty(id,"text-color","#dfe3e8");ml.setPaintProperty(id,"text-halo-color","#0b0c0e")}}catch(e){}}})}
 catch(e){L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:OSMA,className:"osm-raster"}).addTo(map)}
 L.control.attribution({position:"bottomleft",prefix:false}).addTo(map);
 const cluster=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,showCoverageOnHover:false,disableClusteringAtZoom:18});
@@ -388,6 +407,7 @@ function filtered(){
     if(Q.ciudad&&p.ciudad!==Q.ciudad)return false;
     if(st.inmo&&p.publica!==st.inmo&&!(p.tambien||[]).includes(st.inmo))return false;
     if(st.autor&&!p.au)return false;
+    if(st.fav&&!esFav(p))return false;
     if(st.foto&&!p.foto)return false;
     if(st.nueva&&p.nueva!=="si")return false;
     if(z&&!enZona(p,z))return false;
@@ -399,20 +419,42 @@ function filtered(){
   else r.sort((a,b)=>(!!b.foto-!!a.foto)||(b.exacta-a.exacta)||((b.creado||"").localeCompare(a.creado||"")));
   return r;
 }
-function popup(p){return `<div class="pop">${photo(p)}<div><b style="font-size:17px">${esc(p.precio)}</b><span class="ft">${esc(feat(p))}</span><span>${esc(p.direccion||p.barrio)}</span><span class="ft">Publica: ${esc(p.publica)}${p.tambien?" · también: "+esc(p.tambien.join(", ")):""}</span><a href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso ↗</a>${p.operacion==="Venta"?`<a class="cred" style="background:none;color:var(--mut);padding:0;font-weight:600" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_ficha&prop=${encodeURIComponent(p.ver_aviso)}" target="_blank" rel="noopener">¿Necesitás crédito para comprarla? Asesorate gratis (asesor externo) →</a>`:""}</div></div>`}
+let DET={};   // fotos, resumen y datos de cada aviso (se carga aparte para que el mapa abra rápido)
+const fotosDe=p=>{const d=DET[p.ver_aviso];const f=d&&d.fotos?d.fotos.split("|"):[];if(p.foto&&!f.includes(p.foto))f.unshift(p.foto);return f.slice(0,6)};
+const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem("pm_fav")||"[]")}catch(e){return []}})());
+const esFav=p=>FAV.has(p.ver_aviso);
+function favToggle(u){FAV.has(u)?FAV.delete(u):FAV.add(u);try{localStorage.setItem("pm_fav",JSON.stringify([...FAV]))}catch(e){}
+  document.querySelectorAll(`[data-fav="${CSS.escape(u)}"]`).forEach(b=>{b.classList.toggle("si",FAV.has(u));b.setAttribute("aria-pressed",FAV.has(u))});favChip()}
+function favChip(){$("fFav").style.display=FAV.size?"":"none";$("fFav").textContent=`♥ Favoritos (${FAV.size})`;$("fFav").setAttribute("aria-pressed",!!st.fav);if(!FAV.size&&st.fav){st.fav=false;render(false)}}
+const corazon=p=>`<button type="button" class="fav${esFav(p)?" si":""}" data-fav="${esc(p.ver_aviso)}" aria-pressed="${esFav(p)}" aria-label="Guardar en favoritos">♥</button>`;
+function popup(p){const fs=fotosDe(p),d=DET[p.ver_aviso]||{};
+  const datos=[feat(p),d.banos?d.banos+(d.banos==="1"?" baño":" baños"):"",d.cocheras?d.cocheras+(d.cocheras==="1"?" cochera":" cocheras"):"",d.expensas&&+d.expensas>1000?"Expensas $"+(+d.expensas).toLocaleString("es-AR"):""].filter(Boolean).join(" · ");
+  return `<div class="pop" data-i="0">
+  <div class="gal">${fs.length?fs.map((u,i)=>`<img src="${esc(u)}" alt="" ${i?'loading="lazy"':""} referrerpolicy="no-referrer" class="${i?"":"on"}" onerror="this.remove()">`).join(""):'<div class="sinfoto">Sin fotos</div>'}
+   ${fs.length>1?`<button type="button" class="gp" data-d="-1" aria-label="Foto anterior">‹</button><button type="button" class="gn" data-d="1" aria-label="Foto siguiente">›</button><span class="gc">1/${fs.length}</span>`:""}${corazon(p)}</div>
+  <div class="pi"><b class="pp">${esc(p.precio)}</b><span class="ft">${esc(datos)}</span>
+   <span class="pd">${esc(p.direccion||"Dirección no informada")}${p.barrio?" · "+esc(p.barrio):""}</span>
+   ${d.extras?`<span class="px">${esc(d.extras)}</span>`:""}${d.resumen?`<p class="pr2">${esc(d.resumen)}</p>`:""}
+   <span class="ft">Publica: ${esc(p.publica)}${p.tambien?" · también: "+esc(p.tambien.join(", ")):""}</span>
+   <a class="va" href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso completo ↗</a>
+   ${p.operacion==="Venta"?`<a class="cred" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_ficha&prop=${encodeURIComponent(p.ver_aviso)}" target="_blank" rel="noopener">¿Necesitás crédito para comprarla? Asesorate gratis (asesor externo) →</a>`:""}</div></div>`}
+document.addEventListener("click",e=>{const f=e.target.closest(".fav");if(f){e.preventDefault();e.stopPropagation();favToggle(f.dataset.fav);return}
+  const g=e.target.closest(".gp,.gn");if(g){e.stopPropagation();const pop=g.closest(".pop"),ims=[...pop.querySelectorAll(".gal img")];if(!ims.length)return;
+    let i=(+pop.dataset.i+ +g.dataset.d+ims.length)%ims.length;pop.dataset.i=i;ims.forEach((im,j)=>im.classList.toggle("on",j===i));pop.querySelector(".gc").textContent=(i+1)+"/"+ims.length}},true);
+
 function render(fit){
   const R=filtered();
   cluster.clearLayers();marks={};
   const ms=[];
   let sinUb=0;for(const p of R){if(!p.exacta){sinUb++;continue}
     const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:"pw",html:`<span class="pin${p.operacion==="Alquiler"?" alq":""}${p.exacta?"":" aprox"}${p.au?" au":""}${st.sel===p.id?" on":""}">${esc(short(p))}</span>`,iconSize:null})});
-    m.bindPopup(()=>popup(p),{maxWidth:280});m.on("click",()=>select(p.id,false));marks[p.id]=m;ms.push(m)}
+    m.bindPopup(()=>popup(p),{maxWidth:300,minWidth:280,autoPanPadding:[20,60]});m.on("click",()=>select(p.id,false));marks[p.id]=m;ms.push(m)}
   cluster.addLayers(ms);
   const txt=R.length.toLocaleString("es-AR")+(R.length===1?" propiedad":" propiedades");
   $("count").textContent=txt;$("count2").textContent=txt+(sinUb?` · ${sinUb.toLocaleString("es-AR")} sin ubicación exacta (solo en lista)`:"");tgl();
   const show=R.slice(0,st.shown);
   $("list").innerHTML=R.length?show.map(p=>`<article class="card${st.sel===p.id?" on":""}" data-id="${p.id}">
-    <div class="ph"><span class="ini">P</span>${photo(p)}</div>
+    <div class="ph"><span class="ini">P</span>${photo(p)}${corazon(p)}</div>
     <div class="info"><span><span class="pr">${esc(p.precio)}</span><span class="tag${p.operacion==="Alquiler"?" alq":""}">${esc(p.operacion)}</span>${p.au?'<span class="tag au">De autor</span>':""}${p.nueva==="si"?'<span class="tag new">Nueva</span>':""}</span>
     <span class="ft">${esc(feat(p))}</span><span class="dir">${esc(p.direccion||"Dirección no informada")}${p.exacta?"":" · sin ubicación exacta"}</span><span class="ft">${esc(p.barrio)}</span>
     <span class="by"><span>${esc(p.publica)}</span><a href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso ↗</a></span></div></article>`).join("")
@@ -465,6 +507,7 @@ function marcar(){const n=st.cars.length+(st.foto?1:0)+(st.nueva?1:0)+(st.autor?
   $("bMas").textContent=n?`Más filtros (${n})`:"Más filtros";$("bMas").classList.toggle("on",!!n);
   const pr=st.min||st.max;$("bPrecio").textContent=pr?(st.min?"desde "+(+st.min).toLocaleString("es-AR"):"")+(st.min&&st.max?" ":"")+(st.max?"hasta "+(+st.max).toLocaleString("es-AR"):""):"Precio";$("bPrecio").classList.toggle("on",!!pr)}
 $("limpiar").addEventListener("click",()=>{st.cars=[];st.foto=st.nueva=st.autor=false;st.barrio=st.inmo="";document.querySelectorAll("#pMas input[type=checkbox]").forEach(i=>i.checked=false);$("fBarrio").value="";$("fInmo").value="";marcar();st.shown=60;render(true)});
+$("fFav").addEventListener("click",()=>{st.fav=!st.fav;favChip();st.shown=60;render(true)});
 $("btnFiltros").addEventListener("click",()=>{const r=$("btnFiltros").getBoundingClientRect();document.body.style.setProperty("--mtop",(r.bottom+8)+"px");
   const o=document.body.classList.toggle("filtros");$("btnFiltros").setAttribute("aria-expanded",o)});
 map.on("click",()=>document.body.classList.remove("filtros"));
@@ -512,7 +555,9 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
      '</optgroup><optgroup label="Barrios de Rosario">'+bar.map(([k,n])=>`<option value="b:${esc(k)}">${esc(k)} (${n.toLocaleString("es-AR")})</option>`).join("")+'</optgroup>'}
   opts("fInmo",new Set(ALL.map(p=>p.publica).filter(Boolean)));
   $("hsub").textContent=`${ALL.filter(p=>p.dupDe===undefined).length.toLocaleString("es-AR")} propiedades de ${new Set(ALL.map(p=>p.publica)).size} inmobiliarias de Rosario y zona, en un solo mapa. Gratis.`;
-  render(true)});
+  render(true);favChip();
+  Papa.parse("capa_detalle.csv"+V,{download:true,header:true,skipEmptyLines:true,complete:r=>{if(!(r.meta.fields||[]).includes("fotos"))return;for(const d of r.data)if(d.ver_aviso)DET[d.ver_aviso]=d}});
+  });
 }
 </script>
 </body>

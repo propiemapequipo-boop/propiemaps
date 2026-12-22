@@ -16,7 +16,8 @@ UA = "PropiemapsBot/0.2 (+https://propiemapequipo-boop.github.io/propiemaps; pro
 PAUSA = 1.2
 TIEMPO_MAX = 5 * 3600 + 15 * 60      # GitHub corta a las 6 h
 ZONA = (-33.40, -32.60, -61.30, -60.30)   # lat_min, lat_max, lng_min, lng_max
-SALIDA, RESTO = "capa_propia.csv", "capa_propia_resto.csv"
+SALIDA, RESTO, DETALLE = "capa_propia.csv", "capa_propia_resto.csv", "capa_detalle.csv"
+DET = ["ver_aviso", "fotos", "resumen", "banos", "cocheras", "cubierta", "expensas", "extras"]
 CAMPOS = ["nombre", "precio", "operacion", "tipo", "dormitorios", "m2", "direccion", "barrio", "publica",
           "ver_aviso", "destacada", "ubicacion", "lat", "lng", "exacta", "foto", "precio_num", "moneda",
           "nueva", "lastmod", "creado", "claves", "autor", "tags", "ciudad", "v"]
@@ -63,17 +64,17 @@ def nuxt(html):
     return a, None
 
 
-def val(a, i, prof=0):
+def val(a, i, prof=0, lim=40):
     """Resuelve un valor del formato 'devalue' que usa Nuxt."""
     if not isinstance(i, int) or i < 0 or i >= len(a) or prof > 4:
         return None
     v = a[i]
     if isinstance(v, list):
         if v and isinstance(v[0], str) and v[0] in ("Reactive", "ShallowReactive", "Ref", "ShallowRef"):
-            return val(a, v[1], prof + 1)
-        return [val(a, x, prof + 1) for x in v[:3]]
+            return val(a, v[1], prof + 1, lim)
+        return [val(a, x, prof + 1, lim) for x in v[:lim]]
     if isinstance(v, dict):
-        return {k: val(a, x, prof + 1) for k, x in v.items()}
+        return {k: val(a, x, prof + 1, lim) for k, x in v.items()}
     return v
 
 
@@ -156,7 +157,7 @@ def leer(url, lastmod):
     claves = " ".join(dict.fromkeys(n.strip() for n in nombres))[:80]
     texto = (g("title") or "") + " " + desc
     extra = ""
-    for k in ("conforts", "services", "extra_attributes", "amenities", "features"):
+    for k in ("conforts", "services", "extra_attributes", "amenities", "features", "environments"):
         try:
             extra += " " + json.dumps(val(a, o.get(k)), ensure_ascii=False, default=str)
         except Exception:
@@ -171,8 +172,27 @@ def leer(url, lastmod):
             "reciclado": r"reciclad", "luminoso": r"luminos", "al frente": r"al frente", "amoblado": r"amoblad|amueblad"}
     tags = " ".join(k for k, rx in TAGS.items() if re.search(rx, t))
     autor = "si" if re.search(r"(?i)(de autor(?!es)|dise[ñn]o de arquitect|estudio de arquitectura|proyectad[oa] por|dise[ñn]ad[oa] por (el |la )?(arq|estudio)|obra (del|de la) arq|firmad[oa] por|arquitectura contempor[aá]nea|premiad[oa]|arq\. [A-ZÁÉÍÓÚ][a-zá-ú]+ [A-ZÁÉÍÓÚ])", texto) else ""
+    # ficha corta para ver sin salir de la página: hasta 6 fotos, resumen y datos clave
+    fotos = []
+    for im in sorted([x for x in (val(a, o.get("images"), lim=12) or []) if isinstance(x, dict)], key=lambda x: x.get("order") or 99):
+        u = im.get("url_external") or im.get("url_do") or ""
+        if u.startswith("http") and u not in fotos:
+            fotos.append(u)
+    resumen = re.sub(r"\s+", " ", desc).strip()
+    if len(resumen) > 320:
+        resumen = resumen[:320].rsplit(" ", 1)[0] + "…"
+    nombres = []
+    for k, sub in (("environments", "environment_id"), ("conforts", "confort_id"), ("extra_attributes", None)):
+        for x in (val(a, o.get(k)) or []):
+            nm = (x.get(sub) or {}).get("name") if sub and isinstance(x, dict) and isinstance(x.get(sub), dict) else (x.get("name") if isinstance(x, dict) else None)
+            if isinstance(nm, str) and nm not in nombres:
+                nombres.append(nm)
+    num = lambda v: (str(int(float(v))) if str(v).replace(".", "", 1).isdigit() and float(v) > 0 else "")
+    det = {"fotos": "|".join(fotos[:6]), "resumen": resumen, "banos": num(g("bathrooms") or 0), "cocheras": num(g("garages") or 0),
+           "cubierta": num(g("covered_area") or 0), "expensas": num(g("expenses") or 0), "extras": " · ".join(nombres[:12])}
     return "ok", {
-        "claves": claves, "autor": autor, "tags": tags, "ciudad": ciudad or "", "v": "2",
+        **det,
+        "claves": claves, "autor": autor, "tags": tags, "ciudad": ciudad or "", "v": "3",
         "nombre": titulo_lindo(g("title") or "")[:90], "precio": precio, "operacion": op, "tipo": tipo,
         "dormitorios": dorm, "m2": m2, "direccion": titulo_lindo(g("address_to_show") or "")[:60],
         "barrio": barrio, "publica": publica, "ver_aviso": url, "destacada": "", "ubicacion": "",
@@ -208,6 +228,9 @@ def main():
         print("Sitemap vacío o caído, no toco nada:", len(urls))
         return
     hechos, resto = cargar(SALIDA), cargar(RESTO)
+    for u, d in cargar(DETALLE).items():   # la ficha corta vive en otro archivo (se carga aparte en la web)
+        if u in hechos:
+            hechos[u].update({k: d.get(k, "") for k in DET[1:]})
     # Lo que ya no está en el sitemap se dio de baja: sale del mapa.
     bajas = [u for u in hechos if u not in urls]
     for u in bajas:
@@ -222,7 +245,7 @@ def main():
             r["nueva"] = ""
     pend = [(u, lm) for u, lm in urls.items()
             if (hechos.get(u) or resto.get(u) or {}).get("lastmod") != lm
-            or (u in hechos and hechos[u].get("v") != "2")]   # una vez: re-lee los viejos para sumar descripción/autor
+            or (u in hechos and hechos[u].get("v") != "3")]   # una vez: re-lee los viejos para sumar descripción/autor
     pend.sort(key=lambda x: x[1], reverse=True)   # primero lo más reciente
     print(f"sitemap {len(urls)} · en mapa {len(hechos)} · bajas {len(bajas)} · pendientes {len(pend)}")
     n = errores = 0
@@ -247,9 +270,11 @@ def main():
         if n % 500 == 0:
             print(n, "leídos", len(hechos), "en mapa")
             guardar(SALIDA, hechos.values(), CAMPOS)
+            guardar(DETALLE, hechos.values(), DET)
             guardar(RESTO, resto.values(), ["ver_aviso", "lastmod"])
         time.sleep(PAUSA)
     guardar(SALIDA, hechos.values(), CAMPOS)
+    guardar(DETALLE, hechos.values(), DET)
     guardar(RESTO, resto.values(), ["ver_aviso", "lastmod"])
     print(f"listo: leídos {n}, errores {errores}, en mapa {len(hechos)}, quedan {len(pend) - n}")
 
