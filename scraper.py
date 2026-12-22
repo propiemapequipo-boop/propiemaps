@@ -119,7 +119,7 @@ def extraer_aviso(url, html, inmo):
     if not dorm and "monoambiente" in cabeza: dorm = re.match(r"(0)", "0")
     m2 = re.search(r"(\d{2,5})\s*m(?:²|2)", cabeza) or re.search(r"(\d{2,5})\s*m(?:²|2)", low)
     calle = re.search(r"((?:\d{1,2}\s)?[A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ\.\s]{2,30}?\s(?:al\s)?\d{2,5})", titulo)
-    zona = primero(ZONAS, cabeza) or inmo["localidad"]
+    zona = zona_de(cabeza) or inmo["localidad"]
     zona = {"Roldan": "Roldán", "Baigorria": "Granadero Baigorria", "Sexta": "República de la Sexta",
             "Florida": "Alta Florida"}.get(zona, zona)
     direccion = calle.group(1).strip() if calle else ""
@@ -182,13 +182,17 @@ def guardar_geo(geo):
         w = csv.writer(f); w.writerow(["q", "lat", "lng"])
         for q, (la, ln) in sorted(geo.items()): w.writerow([q, la, ln])
 
-def geocodificar(q, geo, limite):
+def geocodificar(q, geo, limite, centro=None):
     if q in geo: return geo[q]
     if limite[0] <= 0: return ("", "")
     limite[0] -= 1
     from urllib.parse import quote
+    caja = CAJA
+    if centro:
+        dd = max(0.03, centro[2] / 90)
+        caja = f"{centro[1]-dd:.4f},{centro[0]+dd:.4f},{centro[1]+dd:.4f},{centro[0]-dd:.4f}"
     url = (f"https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar"
-           f"&viewbox={CAJA}&bounded=1&q={quote(q)}")
+           f"&viewbox={caja}&bounded=1&q={quote(q)}")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": GEO_UA})
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -199,6 +203,66 @@ def geocodificar(q, geo, limite):
     geo[q] = res
     time.sleep(1.1)   # regla de uso de Nominatim: 1 pedido por segundo
     return res
+
+
+import unicodedata
+def sin_tildes(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t or "") if unicodedata.category(c) != "Mn").lower()
+
+LOCALIDADES = ["Capitán Bermúdez", "Granadero Baigorria", "Baigorria", "Fray Luis Beltrán", "San Lorenzo", "Funes",
+               "Roldán", "Pérez", "Villa Gobernador Gálvez", "Pueblo Esther", "Ibarlucea", "Arroyo Seco", "Soldini",
+               "Zavalla", "Alvear"]
+BARRIOS = ["Puerto Norte", "Pichincha", "Fisherton", "Echesortu", "Abasto", "Lourdes", "Arroyito", "Alberdi",
+           "Martin", "Sexta", "Luis Agote", "Florida", "Saenz Pena", "Macrocentro", "Centro"]
+
+def zona_de(texto):
+    t = " " + sin_tildes(texto) + " "
+    # calles que se llaman como barrios o pueblos
+    t = re.sub(r"(san martin|bv\.? oro[nñ]o|cordoba|santa fe|alvear al|calle \w+|pje\.? \w+)", " ", t)
+    for o in LOCALIDADES + BARRIOS:
+        if re.search(r"\b" + re.escape(sin_tildes(o)) + r"\b", t):
+            return {"Baigorria": "Granadero Baigorria"}.get(o, o)
+    return None
+
+# centro aproximado y radio (km) de cada localidad/barrio, para validar la geolocalización
+CENTROS = {
+    "Rosario": (-32.9468, -60.6393, 11), "Funes": (-32.9167, -60.8100, 7), "Roldán": (-32.8987, -60.9067, 6),
+    "Granadero Baigorria": (-32.8567, -60.7068, 5), "Capitán Bermúdez": (-32.8266, -60.7184, 5),
+    "Fray Luis Beltrán": (-32.7900, -60.7290, 5), "San Lorenzo": (-32.7450, -60.7360, 6), "Pérez": (-32.9983, -60.7686, 5),
+    "Villa Gobernador Gálvez": (-33.0300, -60.6333, 6), "Pueblo Esther": (-33.0725, -60.5786, 5),
+    "Ibarlucea": (-32.8530, -60.7870, 5), "Arroyo Seco": (-33.1550, -60.5100, 5), "Soldini": (-33.0230, -60.7560, 4),
+    "Zavalla": (-33.0200, -60.8800, 4), "Alvear": (-33.0590, -60.6170, 4),
+    # barrios de Rosario (centro aproximado)
+    "Centro": (-32.9470, -60.6370, 2.5), "Macrocentro": (-32.9470, -60.6420, 3.5), "Pichincha": (-32.9380, -60.6460, 2),
+    "Puerto Norte": (-32.9300, -60.6560, 2), "Fisherton": (-32.9270, -60.7370, 4), "Echesortu": (-32.9520, -60.6640, 2.5),
+    "Abasto": (-32.9570, -60.6430, 2), "Lourdes": (-32.9430, -60.6520, 2), "Arroyito": (-32.9150, -60.6720, 3),
+    "Alberdi": (-32.8960, -60.6890, 3), "Martin": (-32.9530, -60.6260, 2), "República de la Sexta": (-32.9610, -60.6280, 2),
+    "Luis Agote": (-32.9400, -60.6630, 2), "Alta Florida": (-32.8890, -60.6960, 3), "Saenz Pena": (-32.9900, -60.6600, 3),
+}
+
+def km(a, b, c, d):
+    import math
+    R = 6371; p = math.pi / 180
+    x = math.sin((c - a) * p / 2) ** 2 + math.cos(a * p) * math.cos(c * p) * math.sin((d - b) * p / 2) ** 2
+    return 2 * R * math.asin(math.sqrt(x))
+
+def ubicar(r, geo, limite):
+    """Devuelve (lat, lng, exacta). Solo acepta la dirección si cae dentro de su localidad/barrio."""
+    zona = r["zona"]; ciudad = CIUDAD.get(zona, zona)
+    centro = CENTROS.get(zona) or CENTROS.get(ciudad) or CENTROS["Rosario"]
+    cc = CENTROS.get(ciudad) or centro
+    if r["direccion"]:
+        calle = re.sub(r"\s+al\s+", " ", r["direccion"], flags=re.I)
+        q = f"{calle}, {ciudad}, Santa Fe, Argentina"
+        la, ln = geocodificar(q, geo, limite, cc)
+        try:
+            la, ln = float(la), float(ln)
+            ref, radio = (centro, centro[2] * 1.6) if zona in CENTROS and zona != ciudad else (cc, cc[2])
+            if km(ref[0], ref[1], la, ln) <= radio:
+                return f"{la:.6f}", f"{ln:.6f}", "si"
+        except (TypeError, ValueError):
+            pass
+    return f"{centro[0]:.6f}", f"{centro[1]:.6f}", ""
 
 # barrios de Rosario: para ubicar en el mapa se usa la ciudad
 CIUDAD = {z: "Rosario" for z in ["Pichincha", "Puerto Norte", "Fisherton", "Echesortu", "Abasto", "Lourdes", "Arroyito",
@@ -298,10 +362,7 @@ def main():
                     "publica", "ver_aviso", "destacada", "ubicacion", "lat", "lng", "exacta", "foto",
                     "precio_num", "moneda", "nueva"])
         for r in filas:
-            q = r["ubicacion"]; exacta = "si" if r["direccion"] else ""
-            la, ln = geocodificar(q, geo, limite)
-            if not la and r["direccion"]:
-                exacta = ""; la, ln = geocodificar(", ".join([CIUDAD.get(r["zona"], r["zona"]), "Santa Fe, Argentina"]), geo, limite)
+            la, ln, exacta = ubicar(r, geo, limite)
             d = r["dormitorios"]
             dtxt = ("monoambiente" if r["tipo"] == "Departamento" else "") if str(d) == "0" else (f"{d} dorm" if d != "" else "")
             nombre = " · ".join(x for x in [plata(r), r["tipo"], dtxt] if x)
