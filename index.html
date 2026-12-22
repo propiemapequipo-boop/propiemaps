@@ -159,7 +159,7 @@ const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 const st={op:"Venta",tipo:"",dorm:"",min:"",max:"",barrio:"",inmo:"",foto:false,nueva:false,q:"",orden:"rec",sel:null,shown:60};
 let ALL=[];
 
-const map=L.map("map",{zoomControl:true,attributionControl:false}).setView([-32.95,-60.68],12);
+const map=L.map("map",{zoomControl:true,attributionControl:false,minZoom:9,maxZoom:19}).setView([-32.95,-60.68],12);
 const OSMA='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>';
 try{L.maplibreGL({style:"https://tiles.openfreemap.org/styles/dark",attribution:OSMA}).addTo(map)}
 catch(e){L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:OSMA,className:"osm-raster"}).addTo(map)}
