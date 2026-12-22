@@ -27,6 +27,11 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px
 .slogan{font-size:12px;color:var(--mut);max-width:260px;line-height:1.25}
 #q{flex:1 1 260px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 #q::placeholder{color:#6f7780}
+.qbox{position:relative;flex:1 1 260px;display:flex}.qbox #q{flex:1}
+#sug{position:absolute;top:48px;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:12px;z-index:1200;overflow:hidden;display:none}
+#sug button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:11px 14px;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer}
+#sug button:last-child{border-bottom:0}#sug button small{color:var(--mut)}#sug button:hover{background:rgba(255,255,255,.05)}
+#cerca{display:none;align-items:center;gap:6px;background:#e31e2a;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;flex:none;cursor:pointer}
 .pub.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .cred{display:block;font-size:12px;color:var(--mut);text-decoration:underline;margin-top:4px}
 .pub{height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
@@ -111,7 +116,7 @@ footer a{color:var(--ink)}
 <header>
   <a class="logo" href="./">propiemaps<sup>™</sup></a>
   <div class="slogan">Nunca fue tan fácil encontrar una propiedad como ahora</div>
-  <input id="q" type="search" placeholder="Buscá barrio, calle o tipo: Pichincha 2 dorm, casa Funes…" aria-label="Buscar" autocomplete="off">
+  <div class="qbox"><input id="q" type="search" placeholder="Buscá lo que quieras: Maui, depto 2 dorm Pichincha hasta 100k…" aria-label="Buscar" autocomplete="off"><div id="sug"></div></div>
   <a class="pub" id="credBtn" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_header" target="_blank" rel="noopener">Crédito hipotecario</a>
   <a class="pub alt" href="mailto:propiemap.equipo@gmail.com?subject=Quiero%20publicar%20en%20Propiemaps">Publicá gratis</a>
 </header>
@@ -129,7 +134,7 @@ footer a{color:var(--ink)}
   <select id="fInmo" aria-label="Inmobiliaria"><option value="">Inmobiliaria</option></select>
   <button type="button" class="chip" id="fFoto" aria-pressed="false">Con foto</button>
   <button type="button" class="chip" id="fNueva" aria-pressed="false">Nuevas hoy</button>
-  <span id="count">Cargando propiedades…</span>
+  <button id="cerca" type="button"></button><span id="count">Cargando propiedades…</span>
 </div>
 <main>
   <div id="map" aria-label="Mapa de propiedades"></div>
@@ -157,7 +162,53 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const st={op:"Venta",tipo:"",dorm:"",min:"",max:"",barrio:"",inmo:"",foto:false,nueva:false,q:"",orden:"rec",sel:null,shown:60};
-let ALL=[];
+let ALL=[];st.near=null;st.radio=0.7;
+// ===== Buscador inteligente (gratis: entiende la frase + corrige errores + busca lugares en el mapa) =====
+const SIN={depto:"departamento",deptos:"departamento",dpto:"departamento",dptos:"departamento",dto:"departamento",departamentos:"departamento",mono:"monoambiente",monoamb:"monoambiente",terreno:"lote",terrenos:"lote",lotes:"lote",garage:"cochera",garaje:"cochera",cocheras:"cochera",casas:"casa",locales:"local",oficinas:"oficina",galpones:"galpon",duplex:"duplex",quinta:"casa",chalet:"casa"};
+const STOP=new Set("de del la las el los en con y a al para un una unos unas por cerca zona barrio quiero busco necesito que sea me algo tipo o propiedad propiedades inmueble".split(" "));
+function entender(q){
+  let s=" "+norm(q)+" ";const o={toks:[],op:"",dorm:"",max:"",min:""};
+  if(/[^a-z](alquil\w*|renta|alq)[^a-z]/.test(s)){o.op="Alquiler";s=s.replace(/(en )?(alquil\w*|renta|alq)(?=[^a-z])/g," ")}
+  else if(/[^a-z](venta|vendo|vende\w*|compr\w*)[^a-z]/.test(s)){o.op="Venta";s=s.replace(/(en )?(venta|vendo|vende\w*|compr\w*)(?=[^a-z])/g," ")}
+  s=s.replace(/(\d)\s*(dorm\w*|hab\w*|cuartos?|piezas?|d)(?=[^a-z])/g,(m,n)=>{o.dorm=n;return" "});
+  s=s.replace(/(\d)\s*amb\w*/g,(m,n)=>{o.dorm=String(Math.max(0,n-1));return" "});
+  const num=(n,k)=>{n=+String(n).replace(/\./g,"").replace(",",".");k=k||"";if(/^(k|mil)$/.test(k))n*=1e3;else if(/^(m|millon\w*|palos?|mill)$/.test(k))n*=1e6;return Math.round(n)};
+  const P="\\s*(?:u\\$s|us\\$|usd|u\\$d|\\$)?\\s*([\\d.,]+)\\s*(k|mil|millon\\w*|palos?|m)?(?=[^a-z])";
+  s=s.replace(new RegExp("(hasta|menos de|maximo|max|por debajo de|tope)"+P,"g"),(m,a,n,k)=>{o.max=num(n,k);return" "});
+  s=s.replace(new RegExp("(desde|mas de|minimo|min)"+P,"g"),(m,a,n,k)=>{o.min=num(n,k);return" "});
+  s=s.replace(/u\$s|us\$|usd|dolares|pesos/g," ");
+  o.toks=s.split(/[^a-z0-9ñ]+/).filter(t=>t&&!STOP.has(t)).map(t=>SIN[t]||(t.length>4&&t.endsWith("s")?t.slice(0,-1):t));
+  return o}
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<m)m=c[j]}if(m>max)return max+1;p=c}return p[b.length]}
+let VOC=[];const altCache={};
+function alternativas(t){if(altCache[t])return altCache[t];let r=[t];
+  if(t.length>=4&&!VOC.some(w=>w.includes(t))){const max=t.length>=7?2:1;r=VOC.filter(w=>w.length>=t.length-1&&lev(t,w.slice(0,t.length+max),max)<=max).slice(0,8);if(!r.length)r=[t]}
+  return altCache[t]=r}
+let Q=entender("");
+const dist=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)*Math.PI/360),y=c-a;return Math.sqrt(x*x+y*y)*111.2};
+let lugarPin=null;
+function irA(l){st.near=l;$("sug").style.display="none";
+  $("cerca").textContent="Cerca de "+l.name+"  ✕";$("cerca").style.display="inline-flex";
+  if(lugarPin)map.removeLayer(lugarPin);
+  lugarPin=L.circle([l.lat,l.lng],{radius:st.radio*1000,color:"#e31e2a",weight:1.5,fillOpacity:.06}).addTo(map);
+  st.shown=60;render(false);map.flyTo([l.lat,l.lng],16,{duration:.8})}
+$("cerca").addEventListener("click",()=>{st.near=null;$("cerca").style.display="none";if(lugarPin){map.removeLayer(lugarPin);lugarPin=null}st.shown=60;render(true)});
+let tl,lugares=[];
+function buscarLugar(txt,auto){clearTimeout(tl);if(txt.length<3){$("sug").style.display="none";return}
+  tl=setTimeout(()=>fetch("https://photon.komoot.io/api/?q="+encodeURIComponent(txt)+"&lat=-32.95&lon=-60.68&limit=6&bbox=-61.3,-33.4,-60.3,-32.6").then(r=>r.json()).then(j=>{
+    if(norm($("q").value)!==norm(st.q))return;
+    const vis=new Set();lugares=(j.features||[]).map(f=>{const p=f.properties,c=f.geometry.coordinates;
+      const name=p.name||(p.street?p.street+(p.housenumber?" "+p.housenumber:""):"");
+      return {name,zona:[p.locality||p.district,p.city].filter(Boolean).join(", "),lat:c[1],lng:c[0]}})
+      .filter(l=>l.name&&!vis.has(l.name+l.zona)&&vis.add(l.name+l.zona)).slice(0,4);
+    if(!lugares.length){$("sug").style.display="none";return}
+    if(auto&&!st.near){irA(lugares[0]);return}
+    $("sug").innerHTML=lugares.map((l,i)=>`<button type="button" data-i="${i}">📍 ${esc(l.name)} <small>${esc(l.zona)}</small></button>`).join("");
+    $("sug").style.display="block"}).catch(()=>{}),550)}
+$("sug").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=lugares[+b.dataset.i];$("q").value="";st.q="";Q=entender("");irA(l)});
+document.addEventListener("click",e=>{if(!e.target.closest(".qbox"))$("sug").style.display="none"});
+
 
 const map=L.map("map",{zoomControl:true,attributionControl:false,minZoom:9,maxZoom:19}).setView([-32.95,-60.68],12);
 const OSMA='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>';
@@ -173,18 +224,20 @@ function feat(p){const d=p.dormitorios||"";return [p.tipo,d===""?"":(d==="0"?(p.
 function photo(p,cls){return p.foto?`<img ${cls||""} src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
 
 function filtered(){
-  const toks=norm(st.q).split(/\s+/).filter(Boolean);
+  const toks=st.near?[]:Q.toks.map(alternativas);
+  const op=Q.op||st.op,dorm=Q.dorm!==""?Q.dorm:st.dorm,mn=Q.min||st.min,mx=Q.max||st.max;
   const r=ALL.filter(p=>{
-    if(st.op&&p.operacion!==st.op)return false;
+    if(op&&p.operacion!==op)return false;
+    if(st.near&&(!p.lat||dist(p.lat,p.lng,st.near.lat,st.near.lng)>st.radio))return false;
     if(st.tipo&&p.tipo!==st.tipo)return false;
-    if(st.dorm!==""){const d=+p.dormitorios;if(p.dormitorios===""||(st.dorm==="0"?d!==0:d<+st.dorm))return false}
-    if(st.min&&(!p.n||p.n<+st.min))return false;
-    if(st.max&&(!p.n||p.n>+st.max))return false;
+    if(dorm!==""){const d=+p.dormitorios;if(p.dormitorios===""||(dorm==="0"?d!==0:d<+dorm))return false}
+    if(mn&&(!p.n||p.n<+mn))return false;
+    if(mx&&(!p.n||p.n>+mx))return false;
     if(st.barrio&&p.barrio!==st.barrio)return false;
     if(st.inmo&&p.publica!==st.inmo)return false;
     if(st.foto&&!p.foto)return false;
     if(st.nueva&&p.nueva!=="si")return false;
-    if(toks.length){const h=p.h;if(!toks.every(t=>h.includes(t.replace(/s$/,""))))return false}
+    if(toks.length){const h=p.h;if(!toks.every(al=>al.some(t=>h.includes(t))))return false}
     return true});
   if(st.orden==="pa")r.sort((a,b)=>(a.n||9e15)-(b.n||9e15));
   else if(st.orden==="pd")r.sort((a,b)=>(b.n||0)-(a.n||0));
@@ -221,7 +274,11 @@ function select(id,fly){
 $("list").addEventListener("click",e=>{if(e.target.closest("a"))return;
   if(e.target.id==="more"){st.shown+=60;render(false);return}
   const c=e.target.closest(".card");if(c)select(+c.dataset.id,true)});
-let tq;$("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value;st.shown=60;render(true)},150)});
+let tq;$("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value;Q=entender(st.q);
+  if(st.near){st.near=null;$("cerca").style.display="none";if(lugarPin){map.removeLayer(lugarPin);lugarPin=null}}
+  st.shown=60;const n=filtered().length;render(true);
+  const libre=Q.toks.filter(t=>!SIN[t]&&!/^(casa|departamento|ph|lote|cochera|local|oficina|galpon|monoambiente|duplex|\d+)$/.test(t)).join(" ");
+  buscarLugar(libre,n===0)},200)});
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));st.op=b.dataset.op;
   $("fMin").placeholder=st.op==="Alquiler"?"$ desde":"US$ desde";$("fMax").placeholder=st.op==="Alquiler"?"$ hasta":"US$ hasta";st.shown=60;render(true)}));
@@ -244,7 +301,8 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   const seen={};
   ALL=data.map((p,i)=>{p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si";
     if(p.lat&&!p.exacta){const k=p.lat+","+p.lng;const j=seen[k]=(seen[k]||0)+1;const a=j*2.4,r=.0012*Math.sqrt(j);p.lat+=r*Math.sin(a);p.lng+=r*Math.cos(a)}
-    p.h=norm([p.nombre,p.operacion,p.tipo,p.direccion,p.barrio,p.publica,p.dormitorios+" dorm",p.dormitorios==="0"?"monoambiente":""].join(" "));return p});
+    p.h=norm([p.nombre,p.operacion,p.tipo,p.direccion,p.barrio,p.publica,p.dormitorios+" dorm",p.dormitorios==="0"?"monoambiente":"",p.claves].join(" "));return p});
+  VOC=[...new Set(ALL.flatMap(p=>p.h.split(/[^a-z0-9ñ]+/)).filter(w=>w.length>=3))];
   opts("fTipo",new Set(ALL.map(p=>p.tipo).filter(Boolean)));
   opts("fBarrio",new Set(ALL.map(p=>p.barrio).filter(Boolean)));
   opts("fInmo",new Set(ALL.map(p=>p.publica).filter(Boolean)));
