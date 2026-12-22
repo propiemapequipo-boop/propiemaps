@@ -218,8 +218,8 @@ def reels(props, num):
         tope = num(viviendas[min(6, len(viviendas) - 1)])
         tope = int(-(-tope // 5000) * 5000)
         hechos.append(reel_tema("reel-baratas", sorted(elegir(viviendas[:25], 12), key=num),
-            f"Las casas y deptos\nmás baratos\nde Rosario y zona", f"por menos de US$ {miles_txt(tope)}",
-            "¿Cuál te\ncomprás?", f"las casas y deptos más baratos en venta hoy en rosario y zona 👀 todas por menos de US$ {miles_txt(tope)}"))
+            f"Las casas y deptos\nmás baratos\nde Rosario y zona", f"desde US$ {miles_txt(num(viviendas[0]))}",
+            "¿Cuál te\ncomprás?", f"las casas y deptos más baratos en venta hoy en rosario y zona 👀 desde US$ {miles_txt(num(viviendas[0]))}"))
     # 2) Flipping
     flip = [p for p in venta if p["tipo"] in ("Casa", "PH") and num(p) <= 75000 and p["barrio"] in ROSARIO]
     hechos.append(reel_tema("reel-flipping", elegir(flip, 12),
