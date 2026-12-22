@@ -84,6 +84,39 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .pop a{color:#fff;background:var(--red);border-radius:8px;padding:7px 10px;text-align:center;font-weight:800;text-decoration:none;margin-top:6px}
 .marker-cluster div{background:var(--red)!important;color:#fff;font:800 12px Manrope,sans-serif}
 .marker-cluster{background:#e61e2855!important}
+
+.pop-w{position:relative;flex:none}
+.dd{height:38px;padding:0 30px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23aaa' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center;font-size:14px;white-space:nowrap}
+.dd.on{border-color:var(--red);color:#fff}
+.panel{display:none;position:fixed;z-index:1300;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 12px 30px #000c;min-width:260px;max-height:70vh;overflow:auto}
+.panel.open{display:grid;gap:8px}
+.panel b{font-size:13px;color:var(--mut);font-weight:700;margin-top:4px}
+.panel .fila{display:flex;gap:8px}.panel input[type=number],.panel select{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;width:100%}
+.panel small{color:var(--mut);font-size:12px}
+.panel.ancho{width:min(520px,94vw)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px}
+.checks label{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 0;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--red)}
+.limpiar{justify-self:start;background:none;border:0;color:var(--red);font-weight:800;padding:6px 0}
+
+#home{position:fixed;inset:0;z-index:5000;background:#000 radial-gradient(ellipse at 50% 0%,#2a0a0d 0%,#000 60%);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+#home.fuera{display:none}
+.hw{width:min(720px,100%);display:grid;gap:18px;justify-items:center;text-align:center}
+.hlogo{font:clamp(30px,7vw,48px)/1 'Archivo Black',sans-serif;color:var(--red);letter-spacing:-.02em}.hlogo sup{font-size:.3em}
+#home h1{font-size:clamp(24px,5.4vw,40px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
+.hsub{margin:0;color:var(--mut);font-size:15px;max-width:520px}
+.hops{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hops button,.hops a{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.hops button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.hbus{display:flex;gap:8px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px}
+.hbus select,.hbus input{height:48px;border-radius:11px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.hbus select{flex:0 0 190px}.hbus input{flex:1}
+.hbus button{height:48px;padding:0 22px;border-radius:11px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:16px}
+.hzonas{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:13px;color:var(--mut);align-items:center}
+.hzonas button{height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:13px;font-weight:700}
+.hmapa{background:none;border:0;color:var(--ink);font-weight:800;text-decoration:underline;font-size:15px}
+.hcred{color:var(--mut);font-size:13px}
+@media(max-width:600px){.hbus{flex-wrap:wrap}.hbus select{flex:1 1 100%}.hbus button{flex:1 1 100%}}
 #toggle{display:none}
 #mas{display:contents}#btnFiltros{display:none}
 .lejos .pin{font-size:0;padding:0;width:11px;height:11px;border-width:0;background:var(--venta);box-shadow:0 0 0 2px #0b0c0e}
@@ -113,7 +146,8 @@ footer a{color:var(--ink)}
  #btnFiltros{display:inline-flex;align-items:center}
  #mas{display:none}
  body.filtros #mas{display:flex;flex-wrap:wrap;gap:8px;position:fixed;left:0;right:0;top:var(--mtop,150px);z-index:1100;background:var(--bg);padding:12px;border-bottom:1px solid var(--line);box-shadow:0 8px 20px #000a}
- body.filtros #mas select,body.filtros #mas input{flex:1 1 45%}
+ body.filtros #mas>select,body.filtros #mas>.pop-w{flex:1 1 45%}
+ body.filtros .dd{width:100%;text-align:left}
  .xl{display:none}
  #cerca{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:1001;box-shadow:0 4px 14px #000a;padding:9px 14px}
 }
@@ -134,6 +168,26 @@ footer a{color:var(--ink)}
 <body>
 <div id="intro" role="img" aria-label="Propiemaps"><div class="lg"><span style="animation-delay:0.15s">p</span><span style="animation-delay:0.21s">r</span><span style="animation-delay:0.27s">o</span><span style="animation-delay:0.33s">p</span><span style="animation-delay:0.39s">i</span><span style="animation-delay:0.45s">e</span><span style="animation-delay:0.51s">m</span><span style="animation-delay:0.57s">a</span><span style="animation-delay:0.63s">p</span><span style="animation-delay:0.69s">s</span><sup>™</sup></div></div>
 <script>(function(){var i=document.getElementById("intro");function f(){if(!i.classList.contains("out")){i.classList.add("out");setTimeout(function(){i.remove()},750)}}i.addEventListener("click",f);setTimeout(f,2300)})();</script>
+<section id="home" aria-label="Inicio">
+  <div class="hw">
+    <div class="hlogo">propiemaps<sup>™</sup></div>
+    <h1>Nunca fue tan fácil encontrar una propiedad como ahora</h1>
+    <p class="hsub" id="hsub">Todas las propiedades de Rosario y zona, de todas las inmobiliarias, en un solo mapa. Gratis.</p>
+    <div class="hops" role="group" aria-label="¿Qué estás buscando?">
+      <button type="button" data-h="Venta" aria-pressed="true">Comprar</button>
+      <button type="button" data-h="Alquiler" aria-pressed="false">Alquilar</button>
+      <a href="mailto:propiemap.equipo@gmail.com?subject=Quiero%20publicar%20mi%20propiedad%20en%20Propiemaps">Publicar mi propiedad</a>
+    </div>
+    <form class="hbus" id="hform">
+      <select id="hTipo" aria-label="Tipo de propiedad"><option value="">Tipo de propiedad</option></select>
+      <input id="hq" type="search" placeholder="Barrio, ciudad o lo que buscás" aria-label="Buscar" autocomplete="off">
+      <button type="submit">Buscar</button>
+    </form>
+    <div class="hzonas" id="hzonas"><span>Populares:</span></div>
+    <button type="button" class="hmapa" id="hmapa">Ver todo en el mapa →</button>
+    <a class="hcred" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_home" target="_blank" rel="noopener">¿Necesitás crédito hipotecario? Asesorate gratis →</a>
+  </div>
+</section>
 <header>
   <a class="logo" href="./">propiemaps<sup>™</sup></a>
   <div class="slogan">Nunca fue tan fácil encontrar una propiedad como ahora</div>
@@ -149,16 +203,26 @@ footer a{color:var(--ink)}
   </div>
   <button type="button" class="chip" id="btnFiltros" aria-expanded="false">Filtros</button>
   <div id="mas">
-  <select id="fTipo" aria-label="Tipo"><option value="">Tipo</option></select>
-  <select id="fDorm" aria-label="Dormitorios"><option value="">Dormitorios</option><option value="0">Monoambiente</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select>
-  <input id="fMin" type="number" inputmode="numeric" placeholder="Precio desde" aria-label="Precio desde">
-  <input id="fMax" type="number" inputmode="numeric" placeholder="Precio hasta" aria-label="Precio hasta">
-  <select id="fCar" aria-label="Características"><option value="">Características</option><option value="pileta">Pileta</option><option value="cochera_">Cochera</option><option value="patio">Patio / jardín</option><option value="terraza">Terraza</option><option value="balcon">Balcón</option><option value="parrilla">Parrilla / quincho</option><option value="amenities">Amenities</option><option value="cerrado">Barrio cerrado / condominio</option><option value="estrenar">A estrenar</option><option value="pozo">En pozo</option><option value="credito">Apto crédito</option><option value="mascotas">Acepta mascotas</option><option value="vista">Vista al río</option><option value="reciclar">Para reciclar</option></select>
-  <select id="fBarrio" aria-label="Barrio"><option value="">Barrio / ciudad</option></select>
-  <select id="fInmo" aria-label="Inmobiliaria"><option value="">Inmobiliaria</option></select>
-  <button type="button" class="chip" id="fAutor" aria-pressed="false">✦ De autor</button>
-  <button type="button" class="chip" id="fFoto" aria-pressed="false">Con foto</button>
-  <button type="button" class="chip" id="fNueva" aria-pressed="false">Nuevas hoy</button>
+  <select id="fTipo" aria-label="Tipo de propiedad"><option value="">Tipo de propiedad</option></select>
+  <div class="pop-w"><button type="button" class="dd" id="bPrecio" aria-expanded="false">Precio</button>
+    <div class="panel" id="pPrecio"><b>Precio</b><div class="fila"><input id="fMin" type="number" inputmode="numeric" placeholder="Desde" aria-label="Precio desde"><input id="fMax" type="number" inputmode="numeric" placeholder="Hasta" aria-label="Precio hasta"></div><small id="mon">Venta en US$ · alquiler en $</small></div></div>
+  <select id="fDorm" aria-label="Dormitorios"><option value="">Dorm. | Amb.</option><option value="0">Monoambiente</option><option value="1">1+ dorm. (2+ amb.)</option><option value="2">2+ dorm. (3+ amb.)</option><option value="3">3+ dorm. (4+ amb.)</option><option value="4">4+ dorm. (5+ amb.)</option></select>
+  <div class="pop-w"><button type="button" class="dd" id="bMas" aria-expanded="false">Más filtros</button>
+    <div class="panel ancho" id="pMas">
+      <b>Características</b>
+      <div class="checks" id="fCars">
+        <label><input type="checkbox" value="pileta">Pileta</label><label><input type="checkbox" value="cochera_">Cochera</label><label><input type="checkbox" value="patio">Patio / jardín</label>
+        <label><input type="checkbox" value="terraza">Terraza</label><label><input type="checkbox" value="balcon">Balcón</label><label><input type="checkbox" value="parrilla">Parrilla / quincho</label>
+        <label><input type="checkbox" value="amenities">Amenities</label><label><input type="checkbox" value="cerrado">Barrio cerrado / condominio</label><label><input type="checkbox" value="mascotas">Acepta mascotas</label>
+        <label><input type="checkbox" value="estrenar">A estrenar</label><label><input type="checkbox" value="pozo">En pozo</label><label><input type="checkbox" value="credito">Apto crédito</label>
+        <label><input type="checkbox" value="vista">Vista al río</label><label><input type="checkbox" value="reciclar">Para reciclar</label><label><input type="checkbox" value="amoblado">Amoblado</label>
+      </div>
+      <b>Publicación</b>
+      <div class="checks"><label><input type="checkbox" id="fFoto">Con fotos</label><label><input type="checkbox" id="fNueva">Publicadas hoy</label><label id="lAutor"><input type="checkbox" id="fAutor">✦ De autor</label></div>
+      <b>Barrio / ciudad</b><select id="fBarrio" aria-label="Barrio"><option value="">Todos</option></select>
+      <b>Inmobiliaria</b><select id="fInmo" aria-label="Inmobiliaria"><option value="">Todas</option></select>
+      <button type="button" class="limpiar" id="limpiar">Limpiar filtros</button>
+    </div></div>
   </div>
   <button id="cerca" type="button"></button><span id="count">Cargando propiedades…</span>
 </div>
@@ -189,10 +253,12 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const st={op:"Venta",tipo:"",dorm:"",min:"",max:"",barrio:"",inmo:"",foto:false,nueva:false,q:"",orden:"rec",sel:null,shown:60};
-let ALL=[],VOC=[];st.autor=false;st.car="";
+let ALL=[],VOC=[];st.autor=false;st.cars=[];
 // Viviendas y edificios de autor: lista curada (nombre de edificio/estudio o link del aviso) + lo que detecta el robot en la descripción
 const AUTOR=[];
 // ===== Buscador (modelo Argenprop/Zonaprop): entiende operación, tipo, zona, características, dormitorios y precio =====
+const LOCALIDADES=new Set(["funes","roldan","san lorenzo","granadero baigorria","pueblo esther","ibarlucea","villa gobernador galvez","perez","capitan bermudez","fray luis beltran","arroyo seco","alvarez","soldini","zavalla","ricardone","puerto general san martin","timbues","oliveros","andino","carcarana","acebal","coronel dominguez","pinero","fighiera","general lagos","alvear","villa constitucion","empalme villa constitucion","granadero baigorria","pueblo andino","jesus maria","rio tala","san jeronimo sud","campo pereyra","coronel arnold","uranga","arminda","lucio v. lopez","totoras","serodino","maciel","puerto san martin","baigorria","cañada de gomez","canada de gomez","casilda","villa amelia","alvear"]);
+const ciudadDe=p=>{const b=norm(p.barrio);if(LOCALIDADES.has(b))return p.barrio;return "Rosario"};
 const GRUPOS=[["Departamento",/^(departamento|duplex|monoambiente|loft|triplex)$/],["PH / Pasillo",/^(ph|departamento de pasillo)$/],["Casa",/^(casa|quinta|chalet)$/],
   ["Terreno",/^(terreno|terreno o lote|terrenos industriales|lote|campo)$/],["Cochera",/^(cochera|cama nautica|baulera)$/],["Local",/^(local|local comercial|negocio o fondo de comercio|edificio comercial)$/],
   ["Oficina",/^(oficina|consultorio)$/],["Galpón / Depósito",/^(galpon|nave industrial|deposito|bodega)$/]];
@@ -214,7 +280,7 @@ const ZONAS={"puerto norte":{bb:[-60.6723,-32.9204,-60.6491,-32.9314]},"pichinch
   "macrocentro":{b:"centro"},"microcentro":{b:"centro"},"hospitales":{b:"espana y hospitales"},"barrio martin":{c:[-32.9533,-60.6293],r:.45},
   "zona rio":{bb:[-60.6560,-32.9200,-60.6250,-32.9560]},"costanera":{bb:[-60.6560,-32.9200,-60.6250,-32.9560]},"echesortu":{bb:[-60.6929,-32.9366,-60.6669,-32.9521]},
   "fisherton":{b:"fisherton",bb:[-60.7827,-32.9134,-60.7232,-32.9311]},"parque independencia":{bb:[-60.6666,-32.9532,-60.6536,-32.9653],pad:.4},"parque espana":{c:[-32.9416,-60.6346],r:.6}};
-const STOP=new Set("de del la las el los en con y a al para un una unos unas por cerca zona barrio quiero busco necesito que sea me algo tipo o propiedad propiedades inmueble inmuebles dormitorio dormitorios ambiente ambientes rosario".split(" "));
+const STOP=new Set("de del la las el los en con y a al para un una unos unas por cerca zona barrio quiero busco necesito que sea me algo tipo o propiedad propiedades inmueble inmuebles dormitorio dormitorios ambiente ambientes".split(" "));
 function entender(q){
   let s=" "+norm(q).replace(/[,.;]/g," ")+" ";const o={op:"",dorm:"",max:"",min:"",tipo:"",car:[],lugar:"",resto:[],dice:[]};
   if(/[^a-z](alquil\w*|renta|alq)[^a-z]/.test(s)){o.op="Alquiler";s=s.replace(/(en )?(alquil\w*|renta|alq)(?=[^a-z])/g," ")}
@@ -229,6 +295,7 @@ function entender(q){
   s=s.replace(/u\$s|us\$|usd|dolares|pesos/g," ");
   for(const ph of ["barrio cerrado","barrio privado","a estrenar","vista al rio","apto credito","pet friendly"])if(s.includes(" "+ph+" ")){o.car.push(ph.split(" ").pop()==="cerrado"||ph.endsWith("privado")?"cerrado":ph.split(" ").pop()==="rio"?"vista":ph.endsWith("credito")?"credito":ph.endsWith("friendly")?"mascotas":"estrenar");s=s.replace(" "+ph+" "," ")}
   for(const z of Object.keys(ZONAS).sort((a,b)=>b.length-a.length))if(s.includes(" "+z+" ")){o.lugar=z;s=s.replace(" "+z+" "," ");break}
+  if(/ rosario /.test(s)){o.ciudad="Rosario";s=s.replace(/ rosario /g," ")}
   const ws=s.split(/[^a-z0-9ñ]+/).filter(t=>t&&!STOP.has(t));
   // zona con error de tipeo ("pichinca", "echesorto")
   if(!o.lugar)for(let k=Math.min(3,ws.length);k>=1&&!o.lugar;k--)for(let i=0;i+k<=ws.length&&!o.lugar;i++){const t=ws.slice(i,i+k).join(" ");if(t.length<5)continue;
@@ -274,9 +341,9 @@ $("sug").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   Q.zona={nombre:l.nombre,bb:l.bb,c:l.c,r:l.r,punto:l.punto};Q.resto=[];aplicarZona()});
 function aplicarZona(){chipZona();dibujarZona(Q.zona);st.shown=60;render(true)}
 document.addEventListener("click",e=>{if(!e.target.closest(".qbox"))$("sug").style.display="none"});
-function nota(){const op=Q.op||st.op;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.op===op));const n=[];if(Q.zona)n.push("Zona: "+Q.zona.nombre);if(Q.tipo)n.push(Q.tipo);if(Q.car.length)n.push(Q.car.map(c=>c.replace("_","")).join(", "));
+function nota(){if(Q.ciudad&&!Q.zona)Q.zona=null;const op=Q.op||st.op;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.op===op));const n=[];if(Q.zona)n.push("Zona: "+Q.zona.nombre);if(Q.tipo)n.push(Q.tipo);if(Q.car.length)n.push(Q.car.map(c=>c.replace("_","")).join(", "));
   if(Q.dorm!=="")n.push(Q.dorm==="0"?"monoambiente":Q.dorm+"+ dorm");if(Q.max)n.push("hasta "+Q.max.toLocaleString("es-AR"));if(Q.min)n.push("desde "+Q.min.toLocaleString("es-AR"));
-  if(Q.op)n.push(Q.op);if(Q.resto.length)n.push('"'+Q.resto.join(" ")+'"');$("entendi").textContent=n.length?"Buscando: "+n.join(" · "):""}
+  if(Q.op)n.push(Q.op);if(Q.ciudad)n.push("Ciudad: "+Q.ciudad);if(Q.resto.length)n.push('"'+Q.resto.join(" ")+'"');$("entendi").textContent=n.length?"Buscando: "+n.join(" · "):""}
 
 
 
@@ -293,9 +360,23 @@ function short(p){if(!p.n)return"Consultar";const n=p.n;const m=p.moneda==="US$"
 function feat(p){const d=p.dormitorios||"";return [p.tipo,d===""?"":(d==="0"?(p.tipo==="Departamento"?"monoambiente":""):d+" dorm"),p.m2].filter(Boolean).join(" · ")}
 function photo(p,cls){return p.foto?`<img ${cls||""} src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
 
+
+// ===== Pantalla de inicio: primero qué buscás, después el mapa =====
+{let hop="Venta";
+ document.querySelectorAll(".hops button").forEach(b=>b.addEventListener("click",()=>{hop=b.dataset.h;document.querySelectorAll(".hops button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+ const ir=(texto)=>{st.op=hop;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.op===hop));
+   $("fMin").placeholder=hop==="Alquiler"?"Desde $":"Desde US$";$("fMax").placeholder=hop==="Alquiler"?"Hasta $":"Hasta US$";
+   st.tipo=$("hTipo").value;$("fTipo").value=st.tipo;$("home").classList.add("fuera");map.invalidateSize();
+   $("q").value=texto||"";$("q").dispatchEvent(new Event("input"));if(!texto){st.shown=60;render(true)}};
+ $("hform").addEventListener("submit",e=>{e.preventDefault();ir($("hq").value.trim())});
+ $("hmapa").addEventListener("click",()=>ir(""));
+ for(const z of ["Centro","Pichincha","Puerto Norte","Fisherton","Echesortu","Funes","Roldán"]){const b=document.createElement("button");b.type="button";b.textContent=z;b.addEventListener("click",()=>ir(z));$("hzonas").appendChild(b)}
+ $("hTipo").innerHTML+=GRUPOS.map(g=>`<option>${esc(g[0])}</option>`).join("");
+ document.querySelector(".logo").addEventListener("click",e=>{e.preventDefault();$("home").classList.remove("fuera")});
+}
 function filtered(){
   const op=Q.op||st.op,dorm=Q.dorm!==""?Q.dorm:st.dorm,mn=Q.min||st.min,mx=Q.max||st.max,tipo=Q.tipo||st.tipo,z=Q.zona,
-    car=Q.car.concat(st.car?[st.car]:[]).map(c=>CAR[c]),resto=Q.resto;
+    car=Q.car.concat(st.cars).map(c=>CAR[c]),resto=Q.resto;
   const r=ALL.filter(p=>{
     if(p.dupDe!==undefined)return false;
     if(op&&p.operacion!==op)return false;
@@ -303,7 +384,8 @@ function filtered(){
     if(dorm!==""){const d=+p.dormitorios;if(p.dormitorios===""||(dorm==="0"?d!==0:d<+dorm))return false}
     if(mn&&(!p.n||p.n<+mn))return false;
     if(mx&&(!p.n||p.n>+mx))return false;
-    if(st.barrio&&p.barrio!==st.barrio)return false;
+    if(st.barrio&&(st.barrio.startsWith("c:")?p.ciudad!==st.barrio.slice(2):p.barrio!==st.barrio.slice(2)||p.ciudad!=="Rosario"))return false;
+    if(Q.ciudad&&p.ciudad!==Q.ciudad)return false;
     if(st.inmo&&p.publica!==st.inmo&&!(p.tambien||[]).includes(st.inmo))return false;
     if(st.autor&&!p.au)return false;
     if(st.foto&&!p.foto)return false;
@@ -365,13 +447,24 @@ let tq;$("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{s
     else mostrarSug(ls)})},250)});
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));st.op=b.dataset.op;
-  $("fMin").placeholder=st.op==="Alquiler"?"$ desde":"US$ desde";$("fMax").placeholder=st.op==="Alquiler"?"$ hasta":"US$ hasta";st.shown=60;render(true)}));
-for(const [id,k] of [["fTipo","tipo"],["fCar","car"],["fDorm","dorm"],["fBarrio","barrio"],["fInmo","inmo"],["orden","orden"]])
-  $(id).addEventListener("change",e=>{st[k]=e.target.value;st.shown=60;render(k!=="orden")});
+  $("fMin").placeholder=st.op==="Alquiler"?"Desde $":"Desde US$";$("fMax").placeholder=st.op==="Alquiler"?"Hasta $":"Hasta US$";st.shown=60;render(true)}));
+for(const [id,k] of [["fTipo","tipo"],["fDorm","dorm"],["fBarrio","barrio"],["fInmo","inmo"],["orden","orden"]])
+  $(id).addEventListener("change",e=>{st[k]=e.target.value;marcar();st.shown=60;render(k!=="orden")});
 for(const [id,k] of [["fMin","min"],["fMax","max"]])
-  $(id).addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st[k]=e.target.value;st.shown=60;render(true)},300)});
+  $(id).addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st[k]=e.target.value;marcar();st.shown=60;render(true)},300)});
 for(const [id,k] of [["fAutor","autor"],["fFoto","foto"],["fNueva","nueva"]])
-  $(id).addEventListener("click",e=>{st[k]=!st[k];e.target.setAttribute("aria-pressed",st[k]);st.shown=60;render(true)});
+  $(id).addEventListener("change",e=>{st[k]=e.target.checked;marcar();st.shown=60;render(true)});
+$("fCars").addEventListener("change",()=>{st.cars=[...$("fCars").querySelectorAll("input:checked")].map(i=>i.value);marcar();st.shown=60;render(true)});
+// desplegables tipo Argenprop
+function cerrarPaneles(){document.querySelectorAll(".panel.open").forEach(p=>p.classList.remove("open"));document.querySelectorAll(".dd").forEach(b=>b.setAttribute("aria-expanded","false"))}
+for(const [b,pn] of [["bPrecio","pPrecio"],["bMas","pMas"]])$(b).addEventListener("click",e=>{e.stopPropagation();const ab=$(pn).classList.contains("open");cerrarPaneles();if(ab)return;
+  const r=$(b).getBoundingClientRect(),P=$(pn);P.classList.add("open");$(b).setAttribute("aria-expanded","true");
+  const w=P.offsetWidth;P.style.top=(r.bottom+6)+"px";P.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px"});
+document.addEventListener("click",e=>{if(!e.target.closest(".panel,.dd"))cerrarPaneles()});
+function marcar(){const n=st.cars.length+(st.foto?1:0)+(st.nueva?1:0)+(st.autor?1:0)+(st.barrio?1:0)+(st.inmo?1:0);
+  $("bMas").textContent=n?`Más filtros (${n})`:"Más filtros";$("bMas").classList.toggle("on",!!n);
+  const pr=st.min||st.max;$("bPrecio").textContent=pr?(st.min?"desde "+(+st.min).toLocaleString("es-AR"):"")+(st.min&&st.max?" ":"")+(st.max?"hasta "+(+st.max).toLocaleString("es-AR"):""):"Precio";$("bPrecio").classList.toggle("on",!!pr)}
+$("limpiar").addEventListener("click",()=>{st.cars=[];st.foto=st.nueva=st.autor=false;st.barrio=st.inmo="";document.querySelectorAll("#pMas input[type=checkbox]").forEach(i=>i.checked=false);$("fBarrio").value="";$("fInmo").value="";marcar();st.shown=60;render(true)});
 $("btnFiltros").addEventListener("click",()=>{const r=$("btnFiltros").getBoundingClientRect();document.body.style.setProperty("--mtop",(r.bottom+8)+"px");
   const o=document.body.classList.toggle("filtros");$("btnFiltros").setAttribute("aria-expanded",o)});
 map.on("click",()=>document.body.classList.remove("filtros"));
@@ -395,7 +488,7 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
      else if(p.operacion==="Venta"&&p.moneda==="US$"&&n&&n<5000&&!v)p.operacion="Alquiler";
      else if(p.operacion==="Venta"&&p.moneda!=="US$"&&n&&n<3e6&&!v)p.operacion="Alquiler";
      if(!/^(Venta|Alquiler)$/.test(p.operacion))p.operacion=/alquil/i.test(p.operacion+p.nombre)?"Alquiler":"Venta"}
-    p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si"&&!!p.lat;p.grupo=grupo(p.tipo);
+    p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si"&&!!p.lat;p.grupo=grupo(p.tipo);p.ciudad=p.ciudad||ciudadDe(p);if(norm(p.barrio)==="rosario")p.barrio="";
     p.h=" "+norm([p.nombre,p.operacion,p.tipo,p.grupo,p.direccion,p.barrio,p.publica,p.dormitorios+" dorm",p.dormitorios==="0"?"monoambiente":"",p.claves,p.tags,p.tipo==="Departamento de Pasillo"?"pasillo interno":""].join(" "))+" ";return p});
   // coordenadas "por defecto": muchos avisos de calles distintas en el mismo punto = no es la ubicación real
   {const g={};const calle=d=>norm(d).replace(/\b(av|avda|avenida|bv|bvard|boulevard|calle|pje|pasaje|al|y|esq|esquina|de|del|la|el|gral|general)\b/g," ").replace(/[^a-z ]/g," ").trim().split(/\s+/)[0]||"";
@@ -408,12 +501,17 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
      p.dupDe=o;(q.tambien=q.tambien||[]).push(p.publica)}}
   const AU=AUTOR.map(norm);
   for(const p of ALL){p.au=p.autor==="si"||AU.some(k=>k&&(p.h.includes(k)||norm(p.ver_aviso)===k));if(p.au)p.h+=" de autor arquitectura "}
-  $("fAutor").style.display=ALL.some(p=>p.au)?"":"none";   // se muestra recién cuando hay alguna
+  $("lAutor").style.display=ALL.some(p=>p.au)?"":"none";   // se muestra recién cuando hay alguna
   VOC=[...new Set(ALL.flatMap(p=>p.h.split(/[^a-z0-9ñ]+/)).filter(w=>w.length>=3))];
   $("fTipo").innerHTML+=GRUPOS.map(g=>g[0]).concat(["Otros"]).map(g=>`<option>${esc(g)}</option>`).join("");
   BARRIOS=[...new Set(ALL.map(p=>p.barrio).filter(Boolean))].map(v=>({v,n:norm(v)})).sort((a,b)=>b.n.length-a.n.length);
-  opts("fBarrio",new Set(ALL.map(p=>p.barrio).filter(Boolean)));
+  {const cnt=(f)=>{const c={};for(const p of ALL)if(p.dupDe===undefined){const k=f(p);if(k)c[k]=(c[k]||0)+1}return Object.entries(c)};
+   const ciu=cnt(p=>p.ciudad).sort((a,b)=>a[0]==="Rosario"?-1:b[0]==="Rosario"?1:b[1]-a[1]);
+   const bar=cnt(p=>p.ciudad==="Rosario"?p.barrio:"").sort((a,b)=>a[0].localeCompare(b[0],"es"));
+   $("fBarrio").innerHTML='<option value="">Todas las zonas</option><optgroup label="Ciudades">'+ciu.map(([k,n])=>`<option value="c:${esc(k)}">${esc(k)} (${n.toLocaleString("es-AR")})</option>`).join("")+
+     '</optgroup><optgroup label="Barrios de Rosario">'+bar.map(([k,n])=>`<option value="b:${esc(k)}">${esc(k)} (${n.toLocaleString("es-AR")})</option>`).join("")+'</optgroup>'}
   opts("fInmo",new Set(ALL.map(p=>p.publica).filter(Boolean)));
+  $("hsub").textContent=`${ALL.filter(p=>p.dupDe===undefined).length.toLocaleString("es-AR")} propiedades de ${new Set(ALL.map(p=>p.publica)).size} inmobiliarias de Rosario y zona, en un solo mapa. Gratis.`;
   render(true)});
 }
 </script>

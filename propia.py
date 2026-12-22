@@ -19,7 +19,7 @@ ZONA = (-33.40, -32.60, -61.30, -60.30)   # lat_min, lat_max, lng_min, lng_max
 SALIDA, RESTO = "capa_propia.csv", "capa_propia_resto.csv"
 CAMPOS = ["nombre", "precio", "operacion", "tipo", "dormitorios", "m2", "direccion", "barrio", "publica",
           "ver_aviso", "destacada", "ubicacion", "lat", "lng", "exacta", "foto", "precio_num", "moneda",
-          "nueva", "lastmod", "creado", "claves", "autor", "tags", "v"]
+          "nueva", "lastmod", "creado", "claves", "autor", "tags", "ciudad", "v"]
 INICIO = time.time()
 
 
@@ -172,7 +172,7 @@ def leer(url, lastmod):
     tags = " ".join(k for k, rx in TAGS.items() if re.search(rx, t))
     autor = "si" if re.search(r"(?i)(de autor(?!es)|dise[ñn]o de arquitect|estudio de arquitectura|proyectad[oa] por|dise[ñn]ad[oa] por (el |la )?(arq|estudio)|obra (del|de la) arq|firmad[oa] por|arquitectura contempor[aá]nea|premiad[oa]|arq\. [A-ZÁÉÍÓÚ][a-zá-ú]+ [A-ZÁÉÍÓÚ])", texto) else ""
     return "ok", {
-        "claves": claves, "autor": autor, "tags": tags, "v": "2",
+        "claves": claves, "autor": autor, "tags": tags, "ciudad": ciudad or "", "v": "2",
         "nombre": titulo_lindo(g("title") or "")[:90], "precio": precio, "operacion": op, "tipo": tipo,
         "dormitorios": dorm, "m2": m2, "direccion": titulo_lindo(g("address_to_show") or "")[:60],
         "barrio": barrio, "publica": publica, "ver_aviso": url, "destacada": "", "ubicacion": "",
