@@ -138,8 +138,8 @@ footer a{color:var(--ink)}
   <a class="logo" href="./">propiemaps<sup>™</sup></a>
   <div class="slogan">Nunca fue tan fácil encontrar una propiedad como ahora</div>
   <div class="qbox"><input id="q" type="search" placeholder="Buscá lo que quieras: Maui, depto 2 dorm Pichincha hasta 100k…" aria-label="Buscar" autocomplete="off"><div id="sug"></div></div>
-  <a class="pub" id="credBtn" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_header" target="_blank" rel="noopener">Crédito<span class="xl"> hipotecario</span></a>
-  <a class="pub alt" href="mailto:propiemap.equipo@gmail.com?subject=Quiero%20publicar%20en%20Propiemaps">Publicá<span class="xl"> gratis</span></a>
+  <a class="pub" id="credBtn" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_header" target="_blank" rel="noopener">Crédito<span class="xl">&nbsp;hipotecario</span></a>
+  <a class="pub alt" href="mailto:propiemap.equipo@gmail.com?subject=Quiero%20publicar%20en%20Propiemaps">Publicá<span class="xl">&nbsp;gratis</span></a>
 </header>
 <div class="filters">
   <div class="seg" role="group" aria-label="Operación">
@@ -249,7 +249,7 @@ function barrioDe(txt){if(!txt)return null;const t=norm(txt);
 let Q=entender("");Q.zona=null;
 const dist=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)*Math.PI/360),y=c-a;return Math.sqrt(x*x+y*y)*111.2};
 function enZona(p,z){if(!z)return true;if(z.barrio&&norm(p.barrio)===z.barrio)return true;if(!p.lat||!p.exacta)return false;
-  if(z.bb){const pad=(z.pad||.15)/111;return p.lng>=z.bb[0]-pad&&p.lng<=z.bb[2]+pad&&p.lat<=z.bb[1]+pad&&p.lat>=z.bb[3]-pad}
+  if(z.bb){const pad=(z.pad||.05)/111;return p.lng>=z.bb[0]-pad&&p.lng<=z.bb[2]+pad&&p.lat<=z.bb[1]+pad&&p.lat>=z.bb[3]-pad}
   if(z.c)return dist(p.lat,p.lng,z.c[0],z.c[1])<=(z.r||.7);return false}
 let lugarPin=null;
 function dibujarZona(z){if(lugarPin){map.removeLayer(lugarPin);lugarPin=null}if(!z)return;
