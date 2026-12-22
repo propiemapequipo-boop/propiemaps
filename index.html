@@ -234,7 +234,7 @@ for(const [id,k] of [["fFoto","foto"],["fNueva","nueva"]])
 $("toggle").addEventListener("click",()=>{const l=document.body.classList.toggle("lista");$("toggle").textContent=l?"Ver mapa":"Ver lista";if(!l)map.invalidateSize()});
 
 function opts(id,vals){$(id).innerHTML=$(id).innerHTML+[...vals].sort((a,b)=>a.localeCompare(b,"es")).map(v=>`<option>${esc(v)}</option>`).join("")}
-const V="?v="+new Date().toISOString().slice(0,10);
+const V="?v="+Math.floor(Date.now()/300000);
 const leer=u=>new Promise(ok=>Papa.parse(u+V,{download:true,header:true,skipEmptyLines:true,complete:r=>ok((r.meta.fields||[]).includes("ver_aviso")?r.data.filter(p=>p.ver_aviso&&p.lat):[]),error:()=>ok([])}));
 const base=s=>norm(s).replace(/\b(propiedades|inmobiliaria|negocios|servicios|inmobiliarios|bienes raices|grupo|estudio)\b/g,"").replace(/[^a-z0-9]/g,"");
 Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
