@@ -491,7 +491,7 @@ document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",(
   document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));st.op=b.dataset.op;
   $("fMin").placeholder=st.op==="Alquiler"?"Desde $":"Desde US$";$("fMax").placeholder=st.op==="Alquiler"?"Hasta $":"Hasta US$";st.shown=60;render(true)}));
 for(const [id,k] of [["fTipo","tipo"],["fDorm","dorm"],["fBarrio","barrio"],["fInmo","inmo"],["orden","orden"]])
-  $(id).addEventListener("change",e=>{st[k]=e.target.value;marcar();st.shown=60;render(k!=="orden")});
+  $(id).addEventListener("change",e=>{st[k]=e.target.value;if(k==="inmo"&&st.inmo){st.op="";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.op===""))}marcar();st.shown=60;render(k!=="orden")});
 for(const [id,k] of [["fMin","min"],["fMax","max"]])
   $(id).addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st[k]=e.target.value;marcar();st.shown=60;render(true)},300)});
 for(const [id,k] of [["fAutor","autor"],["fFoto","foto"],["fNueva","nueva"]])
@@ -553,7 +553,11 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
    const bar=cnt(p=>p.ciudad==="Rosario"?p.barrio:"").sort((a,b)=>a[0].localeCompare(b[0],"es"));
    $("fBarrio").innerHTML='<option value="">Todas las zonas</option><optgroup label="Ciudades">'+ciu.map(([k,n])=>`<option value="c:${esc(k)}">${esc(k)} (${n.toLocaleString("es-AR")})</option>`).join("")+
      '</optgroup><optgroup label="Barrios de Rosario">'+bar.map(([k,n])=>`<option value="b:${esc(k)}">${esc(k)} (${n.toLocaleString("es-AR")})</option>`).join("")+'</optgroup>'}
-  opts("fInmo",new Set(ALL.map(p=>p.publica).filter(Boolean)));
+  {const c={};for(const p of ALL)if(p.dupDe===undefined&&p.publica)c[p.publica]=(c[p.publica]||0)+1;
+   $("fInmo").innerHTML='<option value="">Todas</option>'+Object.keys(c).sort((a,b)=>a.localeCompare(b,"es")).map(k=>`<option value="${esc(k)}">${esc(k)} (${c[k]})</option>`).join("")}
+  // cuántas propiedades tiene cada característica; las que no tienen ninguna quedan apagadas
+  for(const cb of document.querySelectorAll("#fCars input")){const al=CAR[cb.value];const n=ALL.filter(p=>p.dupDe===undefined&&al.some(t=>p.h.includes(t))).length;
+    cb.disabled=!n;cb.parentElement.style.opacity=n?"":"0.4";cb.parentElement.insertAdjacentHTML("beforeend",` <small style="color:var(--mut)">(${n.toLocaleString("es-AR")})</small>`)}
   $("hsub").textContent=`${ALL.filter(p=>p.dupDe===undefined).length.toLocaleString("es-AR")} propiedades de ${new Set(ALL.map(p=>p.publica)).size} inmobiliarias de Rosario y zona, en un solo mapa. Gratis.`;
   render(true);favChip();
   Papa.parse("capa_detalle.csv"+V,{download:true,header:true,skipEmptyLines:true,complete:r=>{if(!(r.meta.fields||[]).includes("fotos"))return;for(const d of r.data)if(d.ver_aviso)DET[d.ver_aviso]=d}});
