@@ -331,6 +331,7 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
     p.h=norm([p.nombre,p.operacion,p.tipo,p.direccion,p.barrio,p.publica,p.dormitorios+" dorm",p.dormitorios==="0"?"monoambiente":"",p.claves].join(" "));return p});
   const AU=AUTOR.map(norm);
   for(const p of ALL){p.au=p.autor==="si"||AU.some(k=>k&&(p.h.includes(k)||norm(p.ver_aviso)===k));if(p.au)p.h+=" de autor arquitectura"}
+  $("fAutor").style.display=ALL.some(p=>p.au)?"":"none";   // se muestra recién cuando hay alguna
   VOC=[...new Set(ALL.flatMap(p=>p.h.split(/[^a-z0-9ñ]+/)).filter(w=>w.length>=3))];
   opts("fTipo",new Set(ALL.map(p=>p.tipo).filter(Boolean)));
   opts("fBarrio",new Set(ALL.map(p=>p.barrio).filter(Boolean)));
