@@ -6,7 +6,7 @@ Salida en ig/hoy/:
 Corre en GitHub Actions (instagram.yml). Necesita Pillow y ffmpeg.
 """
 import csv, os, io, re, shutil, random, subprocess, urllib.request, datetime
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter, ImageStat
 
 W, H = 1080, 1350
 RW, RH = 1080, 1920
@@ -128,7 +128,31 @@ def plata_min(ps):
     us = [int(float(p["precio_num"])) for p in ps if p["moneda"] == "US$" and p["precio_num"]]
     return f"desde US$ {min(us):,}".replace(",", ".") if us else ""
 
-def carrusel(nombre, titulo, ps, gancho):
+def calidad(foto):
+    """Puntaje simple de 'foto linda': resolución, nitidez, contraste y luz pareja."""
+    g = foto.convert("L").resize((400, int(400 * foto.height / foto.width)))
+    nitidez = ImageStat.Stat(g.filter(ImageFilter.FIND_EDGES)).var[0] ** 0.5
+    st = ImageStat.Stat(g)
+    luz = 1 - abs(st.mean[0] - 135) / 135
+    return min(foto.width, 1600) / 1600 * 2 + min(nitidez, 60) / 60 * 2 + min(st.stddev[0], 70) / 70 + luz * 1.5
+
+def portada_foto(titulo, sub, foto, n):
+    """Portada para la 'tira de fotos': foto a sangre, título chico abajo."""
+    im = cubrir(foto, W, H).convert("RGB")
+    sombra = Image.new("L", (1, H), 0)
+    for y in range(H):
+        sombra.putpixel((0, y), int(max(0, (y - H * 0.55) / (H * 0.45)) * 215))
+    negro = Image.new("RGB", (W, H), NEGRO)
+    im = Image.composite(negro, im, sombra.resize((W, H)))
+    d = ImageDraw.Draw(im)
+    d.text((70, 60), "propiemaps", font=f(F_LOGO, 44), fill=BLANCO)
+    y = H - 330
+    for linea in titulo.split("\n"):
+        d.text((70, y), linea, font=f(F_BOLD, 70), fill=BLANCO); y += 82
+    d.text((70, H - 110), f"{sub}  ·  {n} propiedades →", font=f(F_REG, 36), fill=(225, 228, 232))
+    return im
+
+def carrusel(nombre, titulo, ps, gancho, con_foto=False):
     carpeta = f"ig/hoy/{nombre}"; os.makedirs(carpeta, exist_ok=True)
     listos = []
     for p in ps:
@@ -137,7 +161,12 @@ def carrusel(nombre, titulo, ps, gancho):
         if len(listos) == 6: break
     if len(listos) < 3: return None
     n = len(listos)
-    portada(titulo, plata_min([p for p, _ in listos]) or "actualizado hoy", n).save(f"{carpeta}/01.jpg", quality=90)
+    sub = plata_min([p for p, _ in listos]) or "actualizado hoy"
+    if con_foto:
+        listos.sort(key=lambda x: calidad(x[1]), reverse=True)   # la mejor foto va primero y es la portada
+        portada_foto(titulo, sub, listos[0][1], n).save(f"{carpeta}/01.jpg", quality=92)
+    else:
+        portada(titulo, sub, n).save(f"{carpeta}/01.jpg", quality=90)
     for i, (p, foto) in enumerate(listos, 1):
         slide(p, foto, i, n).save(f"{carpeta}/{i + 1:02d}.jpg", quality=90)
     cierre().save(f"{carpeta}/{n + 2:02d}.jpg", quality=90)
@@ -303,6 +332,16 @@ def main():
          "departamentos de 1 dormitorio en alquiler en rosario 🔑"),
     ]
     hechos = []
+    caros = lambda tipo: sorted([p for p in con_foto if p["operacion"] == "Venta" and p["moneda"] == "US$" and p["tipo"] in tipo],
+                                key=num, reverse=True)[:40]
+    estrenar = [p for p in con_foto if p["operacion"] == "Venta" and re.search(r"(?i)estrenar|reciclad|nueva|premium|amenities", p.get("nombre", ""))]
+    for nombre, titulo, ps, gancho in [
+        ("foto-casas-premium", "Casas premium\nen venta", caros(("Casa",)), "las casas más lindas en venta hoy en rosario y zona ✨"),
+        ("foto-deptos-premium", "Deptos premium\nen venta", caros(("Departamento", "PH")), "deptos premium en venta en rosario 🏙️"),
+        ("foto-a-estrenar", "A estrenar\ny recicladas", estrenar, "a estrenar y recicladas: listas para entrar a vivir 🔑"),
+    ]:
+        c = carrusel(nombre, titulo, elegir(ps, 18), gancho, con_foto=True)
+        print(nombre, "->", c, f"({len(ps)} candidatas)")
     for nombre, titulo, ps, gancho in temas:
         c = carrusel(nombre, titulo, elegir(ps, 12), gancho)
         print(nombre, "->", c, f"({len(ps)} candidatas)")
