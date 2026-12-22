@@ -66,7 +66,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .pin.aprox{border-style:dashed;opacity:.8}
 .pin.on{background:var(--red);border-color:#fff}
 .leaflet-div-icon.pw{background:none;border:0}
-.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.95) saturate(.4)}
+.osm-raster{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.95) saturate(.4)}
 .leaflet-control-attribution{background:transparent!important;font-size:9px!important;opacity:.45;padding:0 4px!important}
 .leaflet-control-attribution a{color:#9aa3ad!important}
 .leaflet-container{font-family:Manrope,sans-serif;background:#0e1013}
@@ -147,6 +147,9 @@ footer a{color:var(--ink)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script>
 {
@@ -157,8 +160,9 @@ const st={op:"Venta",tipo:"",dorm:"",min:"",max:"",barrio:"",inmo:"",foto:false,
 let ALL=[];
 
 const map=L.map("map",{zoomControl:true,attributionControl:false}).setView([-32.95,-60.68],12);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
-  attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>'}).addTo(map);
+const OSMA='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>';
+try{L.maplibreGL({style:"https://tiles.openfreemap.org/styles/dark",attribution:OSMA}).addTo(map)}
+catch(e){L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:OSMA,className:"osm-raster"}).addTo(map)}
 L.control.attribution({position:"bottomleft",prefix:false}).addTo(map);
 const cluster=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,showCoverageOnHover:false,disableClusteringAtZoom:16});
 map.addLayer(cluster);
