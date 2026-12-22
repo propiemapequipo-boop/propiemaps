@@ -187,8 +187,9 @@ function entender(q){
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];
   for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<m)m=c[j]}if(m>max)return max+1;p=c}return p[b.length]}
 let VOC=[];const altCache={};
-function alternativas(t){if(altCache[t])return altCache[t];let r=[t];
-  if(t.length>=4&&!VOC.some(w=>w.includes(t))){const max=t.length>=7?2:1;r=VOC.filter(w=>w.length>=t.length-1&&lev(t,w.slice(0,t.length+max),max)<=max).slice(0,8);if(!r.length)r=[t]}
+const ALT={pasillo:["pasillo","interno","al fondo"],pileta:["pileta","piscina"],piscina:["pileta","piscina"],cochera:["cochera","garage","garaje"],patio:["patio","jardin"],jardin:["patio","jardin"],balcon:["balcon","terraza"],estrenar:["estrenar","nuevo","nueva","pozo"],reciclar:["reciclar","refaccionar","antigua"]};
+function alternativas(t){if(altCache[t])return altCache[t];let r=ALT[t]||[t];
+  if(!ALT[t]&&t.length>=5&&!VOC.some(w=>w.includes(t))){const max=t.length>=8?2:1;r=VOC.filter(w=>w.length>=t.length-1&&lev(t,w.slice(0,t.length+max),max)<=max).slice(0,8);if(!r.length)r=[t]}
   return altCache[t]=r}
 let Q=entender("");
 const dist=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)*Math.PI/360),y=c-a;return Math.sqrt(x*x+y*y)*111.2};
@@ -199,14 +200,16 @@ function irA(l){st.near=l;$("sug").style.display="none";
   lugarPin=L.circle([l.lat,l.lng],{radius:st.radio*1000,color:"#e31e2a",weight:1.5,fillOpacity:.06}).addTo(map);
   st.shown=60;render(false);map.flyTo([l.lat,l.lng],16,{duration:.8})}
 $("cerca").addEventListener("click",()=>{st.near=null;$("cerca").style.display="none";if(lugarPin){map.removeLayer(lugarPin);lugarPin=null}st.shown=60;render(true)});
-let tl,lugares=[];
-function buscarLugar(txt,auto){clearTimeout(tl);if(txt.length<3){$("sug").style.display="none";return}
+let tl,lugares=[],seq=0;
+function parecido(txt,nombre){const n=norm(nombre),ws=n.split(/[^a-z0-9ñ]+/);
+  return txt.split(" ").filter(w=>w.length>=3).every(w=>n.includes(w)||(w.length>=5&&ws.some(x=>lev(w,x,1)<=1)))}
+function buscarLugar(txt,auto){clearTimeout(tl);const mio=++seq;$("sug").style.display="none";if(txt.length<3)return;
   tl=setTimeout(()=>fetch("https://photon.komoot.io/api/?q="+encodeURIComponent(txt)+"&lat=-32.95&lon=-60.68&limit=6&bbox=-61.3,-33.4,-60.3,-32.6").then(r=>r.json()).then(j=>{
-    if(norm($("q").value)!==norm(st.q))return;
+    if(mio!==seq)return;   // llegó tarde: ya escribieron otra cosa
     const vis=new Set();lugares=(j.features||[]).map(f=>{const p=f.properties,c=f.geometry.coordinates;
       const name=p.name||(p.street?p.street+(p.housenumber?" "+p.housenumber:""):"");
       return {name,zona:[p.locality||p.district,p.city].filter(Boolean).join(", "),lat:c[1],lng:c[0]}})
-      .filter(l=>l.name&&!vis.has(l.name+l.zona)&&vis.add(l.name+l.zona)).slice(0,4);
+      .filter(l=>l.name&&parecido(txt,l.name)&&!vis.has(l.name+l.zona)&&vis.add(l.name+l.zona)).slice(0,4);
     if(!lugares.length){$("sug").style.display="none";return}
     if(auto&&!st.near){irA(lugares[0]);return}
     $("sug").innerHTML=lugares.map((l,i)=>`<button type="button" data-i="${i}">📍 ${esc(l.name)} <small>${esc(l.zona)}</small></button>`).join("");
