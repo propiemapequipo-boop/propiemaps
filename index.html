@@ -69,6 +69,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .pin{background:#0b0c0e;color:#fff;border:2px solid var(--venta);border-radius:99px;font:800 12px/1 Manrope,sans-serif;padding:5px 8px;white-space:nowrap;transform:translate(-50%,-50%);display:inline-block;box-shadow:0 2px 6px #0008}
 .pin.alq{border-color:var(--alq)}
 .pin.aprox{border-style:dashed;opacity:.8}
+.pin.au{border-color:#d9b76a;color:#f3dfae}.pin.au::before{content:"✦ "}
+.tag.au{background:#d9b76a;color:#111}
 .pin.on{background:var(--red);border-color:#fff}
 .leaflet-div-icon.pw{background:none;border:0}
 .osm-raster{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.95) saturate(.4)}
@@ -132,6 +134,7 @@ footer a{color:var(--ink)}
   <input id="fMax" type="number" inputmode="numeric" placeholder="Precio hasta" aria-label="Precio hasta">
   <select id="fBarrio" aria-label="Barrio"><option value="">Barrio / ciudad</option></select>
   <select id="fInmo" aria-label="Inmobiliaria"><option value="">Inmobiliaria</option></select>
+  <button type="button" class="chip" id="fAutor" aria-pressed="false">✦ De autor</button>
   <button type="button" class="chip" id="fFoto" aria-pressed="false">Con foto</button>
   <button type="button" class="chip" id="fNueva" aria-pressed="false">Nuevas hoy</button>
   <button id="cerca" type="button"></button><span id="count">Cargando propiedades…</span>
@@ -162,7 +165,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const st={op:"Venta",tipo:"",dorm:"",min:"",max:"",barrio:"",inmo:"",foto:false,nueva:false,q:"",orden:"rec",sel:null,shown:60};
-let ALL=[];st.near=null;st.radio=0.7;
+let ALL=[];st.near=null;st.autor=false;
+// Viviendas y edificios de autor: lista curada (nombre de edificio/estudio o link del aviso) + lo que detecta el robot en la descripción
+const AUTOR=[];st.radio=0.7;
 // ===== Buscador inteligente (gratis: entiende la frase + corrige errores + busca lugares en el mapa) =====
 const SIN={depto:"departamento",deptos:"departamento",dpto:"departamento",dptos:"departamento",dto:"departamento",departamentos:"departamento",mono:"monoambiente",monoamb:"monoambiente",terreno:"lote",terrenos:"lote",lotes:"lote",garage:"cochera",garaje:"cochera",cocheras:"cochera",casas:"casa",locales:"local",oficinas:"oficina",galpones:"galpon",duplex:"duplex",quinta:"casa",chalet:"casa"};
 const STOP=new Set("de del la las el los en con y a al para un una unos unas por cerca zona barrio quiero busco necesito que sea me algo tipo o propiedad propiedades inmueble".split(" "));
@@ -235,6 +240,7 @@ function filtered(){
     if(mx&&(!p.n||p.n>+mx))return false;
     if(st.barrio&&p.barrio!==st.barrio)return false;
     if(st.inmo&&p.publica!==st.inmo)return false;
+    if(st.autor&&!p.au)return false;
     if(st.foto&&!p.foto)return false;
     if(st.nueva&&p.nueva!=="si")return false;
     if(toks.length){const h=p.h;if(!toks.every(al=>al.some(t=>h.includes(t))))return false}
@@ -249,7 +255,7 @@ function render(fit){
   cluster.clearLayers();marks={};
   const ms=[];
   for(const p of R){if(!p.lat)continue;
-    const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:"pw",html:`<span class="pin${p.operacion==="Alquiler"?" alq":""}${p.exacta?"":" aprox"}${st.sel===p.id?" on":""}">${esc(short(p))}</span>`,iconSize:null})});
+    const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:"pw",html:`<span class="pin${p.operacion==="Alquiler"?" alq":""}${p.exacta?"":" aprox"}${p.au?" au":""}${st.sel===p.id?" on":""}">${esc(short(p))}</span>`,iconSize:null})});
     m.bindPopup(()=>popup(p),{maxWidth:280});m.on("click",()=>select(p.id,false));marks[p.id]=m;ms.push(m)}
   cluster.addLayers(ms);
   const txt=R.length.toLocaleString("es-AR")+(R.length===1?" propiedad":" propiedades");
@@ -257,7 +263,7 @@ function render(fit){
   const show=R.slice(0,st.shown);
   $("list").innerHTML=R.length?show.map(p=>`<article class="card${st.sel===p.id?" on":""}" data-id="${p.id}">
     <div class="ph"><span class="ini">P</span>${photo(p)}</div>
-    <div class="info"><span><span class="pr">${esc(p.precio)}</span><span class="tag${p.operacion==="Alquiler"?" alq":""}">${esc(p.operacion)}</span>${p.nueva==="si"?'<span class="tag new">Nueva</span>':""}</span>
+    <div class="info"><span><span class="pr">${esc(p.precio)}</span><span class="tag${p.operacion==="Alquiler"?" alq":""}">${esc(p.operacion)}</span>${p.au?'<span class="tag au">De autor</span>':""}${p.nueva==="si"?'<span class="tag new">Nueva</span>':""}</span>
     <span class="ft">${esc(feat(p))}</span><span class="dir">${esc(p.direccion||"Sin dirección exacta")}</span><span class="ft">${esc(p.barrio)}</span>
     <span class="by"><span>${esc(p.publica)}</span><a href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso ↗</a></span></div></article>`).join("")
     +(R.length>st.shown?`<button class="more" type="button" id="more">Ver ${Math.min(60,R.length-st.shown)} más</button>`:""):
@@ -286,7 +292,7 @@ for(const [id,k] of [["fTipo","tipo"],["fDorm","dorm"],["fBarrio","barrio"],["fI
   $(id).addEventListener("change",e=>{st[k]=e.target.value;st.shown=60;render(k!=="orden")});
 for(const [id,k] of [["fMin","min"],["fMax","max"]])
   $(id).addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st[k]=e.target.value;st.shown=60;render(true)},300)});
-for(const [id,k] of [["fFoto","foto"],["fNueva","nueva"]])
+for(const [id,k] of [["fAutor","autor"],["fFoto","foto"],["fNueva","nueva"]])
   $(id).addEventListener("click",e=>{st[k]=!st[k];e.target.setAttribute("aria-pressed",st[k]);st.shown=60;render(true)});
 $("toggle").addEventListener("click",()=>{const l=document.body.classList.toggle("lista");$("toggle").textContent=l?"Ver mapa":"Ver lista";if(!l)map.invalidateSize()});
 
@@ -302,6 +308,8 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   ALL=data.map((p,i)=>{p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si";
     if(p.lat&&!p.exacta){const k=p.lat+","+p.lng;const j=seen[k]=(seen[k]||0)+1;const a=j*2.4,r=.0012*Math.sqrt(j);p.lat+=r*Math.sin(a);p.lng+=r*Math.cos(a)}
     p.h=norm([p.nombre,p.operacion,p.tipo,p.direccion,p.barrio,p.publica,p.dormitorios+" dorm",p.dormitorios==="0"?"monoambiente":"",p.claves].join(" "));return p});
+  const AU=AUTOR.map(norm);
+  for(const p of ALL){p.au=p.autor==="si"||AU.some(k=>k&&(p.h.includes(k)||norm(p.ver_aviso)===k));if(p.au)p.h+=" de autor arquitectura"}
   VOC=[...new Set(ALL.flatMap(p=>p.h.split(/[^a-z0-9ñ]+/)).filter(w=>w.length>=3))];
   opts("fTipo",new Set(ALL.map(p=>p.tipo).filter(Boolean)));
   opts("fBarrio",new Set(ALL.map(p=>p.barrio).filter(Boolean)));

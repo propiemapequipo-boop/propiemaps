@@ -19,7 +19,7 @@ ZONA = (-33.40, -32.60, -61.30, -60.30)   # lat_min, lat_max, lng_min, lng_max
 SALIDA, RESTO = "capa_propia.csv", "capa_propia_resto.csv"
 CAMPOS = ["nombre", "precio", "operacion", "tipo", "dormitorios", "m2", "direccion", "barrio", "publica",
           "ver_aviso", "destacada", "ubicacion", "lat", "lng", "exacta", "foto", "precio_num", "moneda",
-          "nueva", "lastmod", "creado", "claves"]
+          "nueva", "lastmod", "creado", "claves", "autor"]
 INICIO = time.time()
 
 
@@ -149,8 +149,10 @@ def leer(url, lastmod):
     desc = re.sub(r"<[^>]+>", " ", H.unescape(desc))
     nombres = re.findall(r"(?i:edificio|torres?|complejo|condominio|barrio cerrado|barrio privado|country|emprendimiento|desarrollo)\s+((?:[A-ZÁÉÍÓÚÑ][\wáéíóúñ'-]+\s?){1,3})", desc)
     claves = " ".join(dict.fromkeys(n.strip() for n in nombres))[:80]
+    texto = (g("title") or "") + " " + desc
+    autor = "si" if re.search(r"(?i)(de autor|dise[ñn]o de arquitect|estudio de arquitectura|proyectad[oa] por|dise[ñn]ad[oa] por (el |la )?(arq|estudio)|obra (del|de la) arq|firmad[oa] por|arquitectura contempor[aá]nea|premiad[oa]|arq\. [A-ZÁÉÍÓÚ][a-zá-ú]+ [A-ZÁÉÍÓÚ])", texto) else ""
     return "ok", {
-        "claves": claves,
+        "claves": claves, "autor": autor,
         "nombre": titulo_lindo(g("title") or "")[:90], "precio": precio, "operacion": op, "tipo": tipo,
         "dormitorios": dorm, "m2": m2, "direccion": titulo_lindo(g("address_to_show") or "")[:60],
         "barrio": barrio, "publica": publica, "ver_aviso": url, "destacada": "", "ubicacion": "",
