@@ -1,6 +1,5 @@
-@funesinmobiliaria
+@gana.propiedades
 @giaganti.inmobiliaria
 @mtminmobiliaria
-@norteinmobiliariagb
-@propiedadesaldea
+@paganini.inmobiliaria
 @zenklussen.propiedades

@@ -1,4 +1,3 @@
-@funesinmobiliaria
 @gana.propiedades
 @giaganti.inmobiliaria
 @mtminmobiliaria

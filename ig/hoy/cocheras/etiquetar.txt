@@ -2,5 +2,5 @@
 @giaganti.inmobiliaria
 @gruponorthline
 @inmobiliaria.si
-@nozzi_inmobiliaria
+@inmobiliaria_kasperki
 @paganini.inmobiliaria
