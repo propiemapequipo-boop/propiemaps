@@ -1,6 +1,1 @@
-@gana.propiedades
-@giaganti.inmobiliaria
-@gruponorthline
-@inmobiliaria.si
-@inmobiliaria_kasperki
 @paganini.inmobiliaria

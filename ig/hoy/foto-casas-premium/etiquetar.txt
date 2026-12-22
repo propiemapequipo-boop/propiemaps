@@ -1,5 +1,1 @@
-@gruponorthline
-@inmobiliaria.si
 @mtminmobiliaria
-@preypropiedades
-@soldanipropiedades
