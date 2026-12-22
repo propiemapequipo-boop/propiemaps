@@ -1,8 +1,0 @@
-@expertias.propiedades
-@gruponorthline
-@mapropiedades
-@mariopuchepropiedades
-@mtminmobiliaria
-@nozzi_inmobiliaria
-@polaris_negociosinmobiliarios
-@preypropiedades
