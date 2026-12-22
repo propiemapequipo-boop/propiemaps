@@ -208,6 +208,23 @@ def sin_tildes(x):
     return "".join(c for c in unicodedata.normalize("NFD", x) if unicodedata.category(c) != "Mn")
 
 
+def subir_parcial(n):
+    """En GitHub Actions: guarda y sube lo hecho hasta ahora, para que la web lo vea sin esperar al final."""
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return
+    import subprocess
+    g = ["git", "-c", "user.name=propiemaps-bot", "-c", "user.email=propiemap.equipo@gmail.com"]
+    try:
+        subprocess.run(g + ["add", SALIDA, RESTO, DETALLE], check=True)
+        if subprocess.run(g + ["commit", "-m", f"Propia parcial ({n})"]).returncode == 0:
+            subprocess.run(g + ["pull", "--rebase", "-X", "theirs"], check=True)
+            subprocess.run(g + ["push"], check=True)
+            print("subido parcial", n)
+    except Exception as e:
+        print("no se pudo subir parcial:", e)
+        subprocess.run(["git", "rebase", "--abort"])
+
+
 def cargar(ruta):
     if not os.path.exists(ruta):
         return {}
@@ -272,6 +289,8 @@ def main():
             guardar(SALIDA, hechos.values(), CAMPOS)
             guardar(DETALLE, hechos.values(), DET)
             guardar(RESTO, resto.values(), ["ver_aviso", "lastmod"])
+            if n % 1500 == 0:
+                subir_parcial(n)
         time.sleep(PAUSA)
     guardar(SALIDA, hechos.values(), CAMPOS)
     guardar(DETALLE, hechos.values(), DET)
