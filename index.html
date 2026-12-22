@@ -85,6 +85,10 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .marker-cluster div{background:var(--red)!important;color:#fff;font:800 12px Manrope,sans-serif}
 .marker-cluster{background:#e61e2855!important}
 #toggle{display:none}
+#mas{display:contents}#btnFiltros{display:none}
+.lejos .pin{font-size:0;padding:0;width:11px;height:11px;border-width:0;background:var(--venta);box-shadow:0 0 0 2px #0b0c0e}
+.lejos .pin.alq{background:var(--alq)}.lejos .pin.au{background:#d9b76a}.lejos .pin.au::before{content:none}
+.lejos .pin.on{width:auto;height:auto;font-size:12px;padding:5px 8px;border:2px solid #fff}
 #entendi{font-size:12px;color:var(--mut);padding:5px 16px;border-bottom:1px solid var(--line)}#entendi:empty{display:none}
 footer{padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px}
 footer a{color:var(--ink)}
@@ -106,6 +110,10 @@ footer a{color:var(--ink)}
  #q{height:42px}
  .filters{padding:6px 12px}
  footer{display:none}
+ #btnFiltros{display:inline-flex;align-items:center}
+ #mas{display:none}
+ body.filtros #mas{display:flex;flex-wrap:wrap;gap:8px;position:fixed;left:0;right:0;top:var(--mtop,150px);z-index:1100;background:var(--bg);padding:12px;border-bottom:1px solid var(--line);box-shadow:0 8px 20px #000a}
+ body.filtros #mas select,body.filtros #mas input{flex:1 1 45%}
  .xl{display:none}
  #cerca{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:1001;box-shadow:0 4px 14px #000a;padding:9px 14px}
 }
@@ -139,6 +147,8 @@ footer a{color:var(--ink)}
     <button type="button" data-op="Alquiler" aria-pressed="false">Alquiler</button>
     <button type="button" data-op="" aria-pressed="false">Todas</button>
   </div>
+  <button type="button" class="chip" id="btnFiltros" aria-expanded="false">Filtros</button>
+  <div id="mas">
   <select id="fTipo" aria-label="Tipo"><option value="">Tipo</option></select>
   <select id="fDorm" aria-label="Dormitorios"><option value="">Dormitorios</option><option value="0">Monoambiente</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select>
   <input id="fMin" type="number" inputmode="numeric" placeholder="Precio desde" aria-label="Precio desde">
@@ -149,6 +159,7 @@ footer a{color:var(--ink)}
   <button type="button" class="chip" id="fAutor" aria-pressed="false">✦ De autor</button>
   <button type="button" class="chip" id="fFoto" aria-pressed="false">Con foto</button>
   <button type="button" class="chip" id="fNueva" aria-pressed="false">Nuevas hoy</button>
+  </div>
   <button id="cerca" type="button"></button><span id="count">Cargando propiedades…</span>
 </div>
 <div id="entendi" aria-live="polite"></div>
@@ -200,7 +211,7 @@ const CAR={pileta:["pileta","piscina"],piscina:["pileta","piscina"],patio:["pati
 // nombres populares -> barrio de los datos o zona del mapa (bbox oeste,norte,este,sur)
 const ZONAS={"puerto norte":{bb:[-60.6723,-32.9204,-60.6491,-32.9314]},"pichincha":{b:"alberto olmedo",bb:[-60.6669,-32.9309,-60.6502,-32.9437]},
   "refineria":{b:"las malvinas"},"lourdes":{b:"nuestra sra. de lourdes"},"la sexta":{b:"republica la 6ta."},"sexta":{b:"republica la 6ta."},"abasto":{b:"barrio del abasto"},
-  "macrocentro":{b:"centro"},"microcentro":{b:"centro"},"hospitales":{b:"espana y hospitales"},"barrio martin":{c:[-32.9533,-60.6293],r:.7},"martin":{c:[-32.9533,-60.6293],r:.7},
+  "macrocentro":{b:"centro"},"microcentro":{b:"centro"},"hospitales":{b:"espana y hospitales"},"barrio martin":{c:[-32.9533,-60.6293],r:.45},
   "zona rio":{bb:[-60.6560,-32.9200,-60.6250,-32.9560]},"costanera":{bb:[-60.6560,-32.9200,-60.6250,-32.9560]},"echesortu":{bb:[-60.6929,-32.9366,-60.6669,-32.9521]},
   "fisherton":{b:"fisherton",bb:[-60.7827,-32.9134,-60.7232,-32.9311]},"parque independencia":{bb:[-60.6666,-32.9532,-60.6536,-32.9653],pad:.4},"parque espana":{c:[-32.9416,-60.6346],r:.6}};
 const STOP=new Set("de del la las el los en con y a al para un una unos unas por cerca zona barrio quiero busco necesito que sea me algo tipo o propiedad propiedades inmueble inmuebles dormitorio dormitorios ambiente ambientes rosario".split(" "));
@@ -219,10 +230,13 @@ function entender(q){
   for(const ph of ["barrio cerrado","barrio privado","a estrenar","vista al rio","apto credito","pet friendly"])if(s.includes(" "+ph+" ")){o.car.push(ph.split(" ").pop()==="cerrado"||ph.endsWith("privado")?"cerrado":ph.split(" ").pop()==="rio"?"vista":ph.endsWith("credito")?"credito":ph.endsWith("friendly")?"mascotas":"estrenar");s=s.replace(" "+ph+" "," ")}
   for(const z of Object.keys(ZONAS).sort((a,b)=>b.length-a.length))if(s.includes(" "+z+" ")){o.lugar=z;s=s.replace(" "+z+" "," ");break}
   const ws=s.split(/[^a-z0-9ñ]+/).filter(t=>t&&!STOP.has(t));
-  for(let t of ws){const t1=t.length>4&&t.endsWith("s")&&!TIPOW[t]&&!CAR[t]?t.slice(0,-1):t;
+  // zona con error de tipeo ("pichinca", "echesorto")
+  if(!o.lugar)for(let k=Math.min(3,ws.length);k>=1&&!o.lugar;k--)for(let i=0;i+k<=ws.length&&!o.lugar;i++){const t=ws.slice(i,i+k).join(" ");if(t.length<5)continue;
+    const z=Object.keys(ZONAS).find(z=>lev(t,z,t.length>=8?2:1)<=(t.length>=8?2:1));if(z){o.lugar=z;ws.splice(i,k)}}
+  for(let t of ws){const t1=CAR[t]||TIPOW[t]?t:(t.length>4&&t.endsWith("s")&&CAR[t.slice(0,-1)]?t.slice(0,-1):t);
     if(TIPOW[t]){const g=TIPOW[t];if(g==="PH / Pasillo"||!o.tipo||o.tipo==="Casa"&&g!=="Departamento")o.tipo=g;
       if(t==="cochera"&&o.tipo&&o.tipo!=="Cochera")o.car.push("cochera_")}
-    else if(CAR[t1])o.car.push(t1);else if(!/^\d+$/.test(t))o.resto.push(t1)}
+    else if(CAR[t1])o.car.push(t1);else if(!/^\d+$/.test(t))o.resto.push(t)}
   if(o.tipo==="Cochera"&&ws.some(t=>TIPOW[t]&&TIPOW[t]!=="Cochera")){o.tipo=ws.map(t=>TIPOW[t]).find(g=>g&&g!=="Cochera");o.car.push("cochera_")}
   return o}
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];
@@ -260,7 +274,7 @@ $("sug").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   Q.zona={nombre:l.nombre,bb:l.bb,c:l.c,r:l.r,punto:l.punto};Q.resto=[];aplicarZona()});
 function aplicarZona(){chipZona();dibujarZona(Q.zona);st.shown=60;render(true)}
 document.addEventListener("click",e=>{if(!e.target.closest(".qbox"))$("sug").style.display="none"});
-function nota(){const n=[];if(Q.zona)n.push("Zona: "+Q.zona.nombre);if(Q.tipo)n.push(Q.tipo);if(Q.car.length)n.push(Q.car.map(c=>c.replace("_","")).join(", "));
+function nota(){const op=Q.op||st.op;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.op===op));const n=[];if(Q.zona)n.push("Zona: "+Q.zona.nombre);if(Q.tipo)n.push(Q.tipo);if(Q.car.length)n.push(Q.car.map(c=>c.replace("_","")).join(", "));
   if(Q.dorm!=="")n.push(Q.dorm==="0"?"monoambiente":Q.dorm+"+ dorm");if(Q.max)n.push("hasta "+Q.max.toLocaleString("es-AR"));if(Q.min)n.push("desde "+Q.min.toLocaleString("es-AR"));
   if(Q.op)n.push(Q.op);if(Q.resto.length)n.push('"'+Q.resto.join(" ")+'"');$("entendi").textContent=n.length?"Buscando: "+n.join(" · "):""}
 
@@ -296,7 +310,7 @@ function filtered(){
     if(st.nueva&&p.nueva!=="si")return false;
     if(z&&!enZona(p,z))return false;
     if(car.length&&!car.every(al=>al.some(t=>p.h.includes(t))))return false;
-    if(resto.length&&!resto.every(t=>p.h.includes(t)))return false;
+    if(resto.length&&!resto.every(t=>p.h.includes(t)||(t.length>4&&t.endsWith("s")&&p.h.includes(t.slice(0,-1)))))return false;
     return true});
   if(st.orden==="pa")r.sort((a,b)=>(a.n||9e15)-(b.n||9e15));
   else if(st.orden==="pd")r.sort((a,b)=>(b.n||0)-(a.n||0));
@@ -340,7 +354,7 @@ let tq;$("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{s
     for(let k=Q.resto.length;k>=1&&!Q.zona;k--)for(let i=0;i+k<=Q.resto.length&&!Q.zona;i++){const t=Q.resto.slice(i,i+k).join(" "),b=barrioDe(t);
       if(b){Q.zona={nombre:b,barrio:norm(b)};Q.resto.splice(i,k)}}}
   // palabras sueltas: si ningún aviso las tiene, se corrigen (errores de tipeo) o se buscan como lugar del mapa
-  {const quedan=[],libre=[];for(const t of Q.resto){if(t.length<3||VOC.some(w=>w.includes(t))){quedan.push(t);continue}
+  {const quedan=[],libre=[];for(const t of Q.resto){const ts=t.length>4&&t.endsWith("s")?t.slice(0,-1):t;if(t.length<3||VOC.some(w=>w.includes(ts))){quedan.push(t);continue}
      const c=t.length>=5&&VOC.find(w=>w.length>=t.length-1&&lev(t,w.slice(0,t.length),t.length>=8?2:1)<=(t.length>=8?2:1));
      if(c)quedan.push(c.slice(0,Math.min(c.length,t.length)));else libre.push(t)}
    Q.resto=quedan;Q.libre=libre.join(" ")}
@@ -358,6 +372,10 @@ for(const [id,k] of [["fMin","min"],["fMax","max"]])
   $(id).addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st[k]=e.target.value;st.shown=60;render(true)},300)});
 for(const [id,k] of [["fAutor","autor"],["fFoto","foto"],["fNueva","nueva"]])
   $(id).addEventListener("click",e=>{st[k]=!st[k];e.target.setAttribute("aria-pressed",st[k]);st.shown=60;render(true)});
+$("btnFiltros").addEventListener("click",()=>{const r=$("btnFiltros").getBoundingClientRect();document.body.style.setProperty("--mtop",(r.bottom+8)+"px");
+  const o=document.body.classList.toggle("filtros");$("btnFiltros").setAttribute("aria-expanded",o)});
+map.on("click",()=>document.body.classList.remove("filtros"));
+const lejos=()=>$("map").classList.toggle("lejos",map.getZoom()<15);map.on("zoomend",lejos);lejos();
 let NR=0;function tgl(){$("toggle").textContent=document.body.classList.contains("lista")?"Ver mapa":"Ver lista · "+$("count").textContent.replace(" propiedades","").replace(" propiedad","")}
 $("toggle").addEventListener("click",()=>{const l=document.body.classList.toggle("lista");tgl();if(!l)map.invalidateSize()});
 
