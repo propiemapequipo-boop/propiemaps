@@ -232,6 +232,39 @@ def reels(props, num):
         "Todo en\nun mapa", "lo nuevo en venta hoy en rosario y zona 👀"))
     return [h for h in hechos if h]
 
+def historia_img(p, foto):
+    im = Image.new("RGB", (RW, RH), NEGRO); d = ImageDraw.Draw(im)
+    logo(d, 60, 70, 52)
+    d.rounded_rectangle((RW - 330, 70, RW - 60, 130), radius=30, fill=ROJO)
+    d.text((RW - 305, 80), "NUEVA HOY", font=f(F_BOLD, 34), fill=BLANCO)
+    im.paste(cubrir(foto, RW - 120, 1000), (60, 190))
+    y = 1240
+    texto(d, (60, y), p["precio"], f(F_BOLD, 100), BLANCO, RW - 120); y += 125
+    texto(d, (60, y), datos(p), f(F_REG, 44), GRIS, RW - 120); y += 68
+    texto(d, (60, y), (p["direccion"] + " · " if p["direccion"] else "") + p["barrio"], f(F_BOLD, 46), BLANCO, RW - 120); y += 72
+    texto(d, (60, y), "Publica: " + p["publica"], f(F_REG, 40), GRIS, RW - 120)
+    # abajo queda libre para el sticker de link y la mención
+    return im
+
+def historias(props):
+    import json
+    carpeta = "ig/hoy/historias"; os.makedirs(carpeta, exist_ok=True)
+    nuevas = [p for p in props if p.get("nueva") == "si" and p["foto"] and p["precio_num"]]
+    salida = []
+    for p in elegir(nuevas, 20):
+        foto = bajar_foto(p["foto"])
+        if not foto: continue
+        n = len(salida) + 1
+        historia_img(p, foto).save(f"{carpeta}/{n:02d}.jpg", quality=90)
+        salida.append({"archivo": f"{n:02d}.jpg", "link": p["ver_aviso"], "mencion": handle(p) if p["publica"] in IG else "",
+                       "publica": p["publica"], "operacion": p["operacion"], "precio": p["precio"], "barrio": p["barrio"]})
+        if len(salida) == 8: break
+    if not salida:
+        shutil.rmtree(carpeta, ignore_errors=True); return None
+    json.dump(salida, open(f"{carpeta}/historias.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(f"{carpeta}/texto.txt", "w", encoding="utf-8").write("historias del día: una por propiedad nueva")
+    return carpeta
+
 def miles_txt(n): return f"{int(n):,}".replace(",", ".")
 
 TOTAL = "miles de"
@@ -275,6 +308,8 @@ def main():
         print(nombre, "->", c, f"({len(ps)} candidatas)")
         if c: hechos.append(c)
     print("reels ->", reels(props, num))
+    print("historias ->", historias(props))
+    import fijos; fijos.generar()
     import json
     indice = {}
     for d in sorted(os.listdir("ig/hoy")):
