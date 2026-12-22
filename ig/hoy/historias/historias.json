@@ -1,0 +1,74 @@
+[
+ {
+  "archivo": "01.jpg",
+  "link": "https://www.expertias.com.ar/propiedad/departamento-2-dormitorios-amenities-centro-7264564",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
+  "operacion": "Venta",
+  "precio": "US$ 191.900",
+  "barrio": "Centro"
+ },
+ {
+  "archivo": "02.jpg",
+  "link": "https://www.cominipropiedades.com.ar/p/7363783-Casa-en-Venta-en-Funes-Alsina--al-2165",
+  "mencion": "",
+  "publica": "Comini Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 30.000",
+  "barrio": "Funes"
+ },
+ {
+  "archivo": "03.jpg",
+  "link": "https://dunod.com.ar/inmueble/italia-1924-34-01-05/",
+  "mencion": "@dunodpropiedades",
+  "publica": "Dunod Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 650.000",
+  "barrio": "Rosario"
+ },
+ {
+  "archivo": "04.jpg",
+  "link": "https://www.norteinmobiliaria.com.ar/p/7836352-Casa-en-Venta-en-Granadero-Baigorria-Los-Naranjos-al-2500",
+  "mencion": "@norteinmobiliariagb",
+  "publica": "Norte Inmobiliaria",
+  "operacion": "Venta",
+  "precio": "US$ 75.000",
+  "barrio": "Granadero Baigorria"
+ },
+ {
+  "archivo": "05.jpg",
+  "link": "https://www.expertias.com.ar/propiedad/casa-en-venta-3-dormitorios-comodin-pichincha-con-patio-y-cochera-14567068",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
+  "operacion": "Venta",
+  "precio": "US$ 325.000",
+  "barrio": "Pichincha"
+ },
+ {
+  "archivo": "06.jpg",
+  "link": "https://www.expertias.com.ar/propiedad/departamento-en-venta-centro-3-dormitorios-con-balcon-9480063",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
+  "operacion": "Venta",
+  "precio": "US$ 127.000",
+  "barrio": "Centro"
+ },
+ {
+  "archivo": "07.jpg",
+  "link": "https://www.cominipropiedades.com.ar/p/6883765-Casa-en-Venta-en-Funes-Mar-del-Plata-al-2300",
+  "mencion": "",
+  "publica": "Comini Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 83.000",
+  "barrio": "Funes"
+ },
+ {
+  "archivo": "08.jpg",
+  "link": "https://www.expertias.com.ar/propiedad/gran-oficina-en-3-niveles-ideal-empresa-o-estudio-profesional-7868766",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
+  "operacion": "Venta",
+  "precio": "US$ 229.000",
+  "barrio": "Rosario"
+ }
+]
