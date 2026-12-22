@@ -1,0 +1,24 @@
+name: Inmobiliarias
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 5 * * 1'
+permissions:
+  contents: write
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python agencias.py
+      - run: |
+          git config user.name propiemaps-bot
+          git config user.email propiemap.equipo@gmail.com
+          git add inmobiliarias.csv
+          git commit -m "Inmobiliarias $(date +%F)" || echo nada
+          git pull --rebase
+          git push
