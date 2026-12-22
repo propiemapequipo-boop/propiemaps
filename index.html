@@ -96,9 +96,9 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .checks input{width:18px;height:18px;accent-color:var(--red)}
 .limpiar{justify-self:start;background:none;border:0;color:var(--red);font-weight:800;padding:6px 0}
 
-#home{position:fixed;inset:0;z-index:5000;background:#000 radial-gradient(ellipse at 50% 0%,#2a0a0d 0%,#000 60%);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+#home{position:fixed;inset:0;z-index:5000;background:#000 radial-gradient(ellipse at 50% 0%,#2a0a0d 0%,#000 60%);overflow:auto;display:flex;padding:24px 16px}
 #home.fuera{display:none}
-.hw{width:min(720px,100%);display:grid;gap:18px;justify-items:center;text-align:center}
+.hw{margin:auto;width:min(720px,100%);display:grid;gap:18px;justify-items:center;text-align:center}
 .hlogo{font:clamp(30px,7vw,48px)/1 'Archivo Black',sans-serif;color:var(--red);letter-spacing:-.02em}.hlogo sup{font-size:.3em}
 #home h1{font-size:clamp(24px,5.4vw,40px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
 .hsub{margin:0;color:var(--mut);font-size:15px;max-width:520px}
@@ -161,6 +161,8 @@ footer a{color:var(--ink)}
  body.filtros #mas>select,body.filtros #mas>.pop-w{flex:1 1 45%}
  body.filtros .dd{width:100%;text-align:left}
  .xl{display:none}
+ .gal{height:150px}
+ .pr2{-webkit-line-clamp:3}
  #cerca{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:1001;box-shadow:0 4px 14px #000a;padding:9px 14px}
 }
 .filters{scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
@@ -448,7 +450,7 @@ function render(fit){
   const ms=[];
   let sinUb=0;for(const p of R){if(!p.exacta){sinUb++;continue}
     const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:"pw",html:`<span class="pin${p.operacion==="Alquiler"?" alq":""}${p.exacta?"":" aprox"}${p.au?" au":""}${st.sel===p.id?" on":""}">${esc(short(p))}</span>`,iconSize:null})});
-    m.bindPopup(()=>popup(p),{maxWidth:300,minWidth:280,autoPanPadding:[20,60]});m.on("click",()=>select(p.id,false));marks[p.id]=m;ms.push(m)}
+    m.bindPopup(()=>popup(p),{maxWidth:300,minWidth:280,autoPanPaddingTopLeft:[10,10],autoPanPaddingBottomRight:[10,110]});m.on("click",()=>select(p.id,false));marks[p.id]=m;ms.push(m)}
   cluster.addLayers(ms);
   const txt=R.length.toLocaleString("es-AR")+(R.length===1?" propiedad":" propiedades");
   $("count").textContent=txt;$("count2").textContent=txt+(sinUb?` · ${sinUb.toLocaleString("es-AR")} sin ubicación exacta (solo en lista)`:"");tgl();
