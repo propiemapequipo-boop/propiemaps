@@ -85,6 +85,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .marker-cluster div{background:var(--red)!important;color:#fff;font:800 12px Manrope,sans-serif}
 .marker-cluster{background:#e61e2855!important}
 #toggle{display:none}
+#entendi{font-size:12px;color:var(--mut);padding:5px 16px;border-bottom:1px solid var(--line)}#entendi:empty{display:none}
 footer{padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px}
 footer a{color:var(--ink)}
 @media(max-width:820px){
@@ -142,6 +143,7 @@ footer a{color:var(--ink)}
   <select id="fDorm" aria-label="Dormitorios"><option value="">Dormitorios</option><option value="0">Monoambiente</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select>
   <input id="fMin" type="number" inputmode="numeric" placeholder="Precio desde" aria-label="Precio desde">
   <input id="fMax" type="number" inputmode="numeric" placeholder="Precio hasta" aria-label="Precio hasta">
+  <select id="fCar" aria-label="Características"><option value="">Características</option><option value="pileta">Pileta</option><option value="cochera_">Cochera</option><option value="patio">Patio / jardín</option><option value="terraza">Terraza</option><option value="balcon">Balcón</option><option value="parrilla">Parrilla / quincho</option><option value="amenities">Amenities</option><option value="cerrado">Barrio cerrado / condominio</option><option value="estrenar">A estrenar</option><option value="pozo">En pozo</option><option value="credito">Apto crédito</option><option value="mascotas">Acepta mascotas</option><option value="vista">Vista al río</option><option value="reciclar">Para reciclar</option></select>
   <select id="fBarrio" aria-label="Barrio"><option value="">Barrio / ciudad</option></select>
   <select id="fInmo" aria-label="Inmobiliaria"><option value="">Inmobiliaria</option></select>
   <button type="button" class="chip" id="fAutor" aria-pressed="false">✦ De autor</button>
@@ -149,6 +151,7 @@ footer a{color:var(--ink)}
   <button type="button" class="chip" id="fNueva" aria-pressed="false">Nuevas hoy</button>
   <button id="cerca" type="button"></button><span id="count">Cargando propiedades…</span>
 </div>
+<div id="entendi" aria-live="polite"></div>
 <main>
   <div id="map" aria-label="Mapa de propiedades"></div>
   <aside id="side">
@@ -175,57 +178,92 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const st={op:"Venta",tipo:"",dorm:"",min:"",max:"",barrio:"",inmo:"",foto:false,nueva:false,q:"",orden:"rec",sel:null,shown:60};
-let ALL=[];st.near=null;st.autor=false;
+let ALL=[],VOC=[];st.autor=false;st.car="";
 // Viviendas y edificios de autor: lista curada (nombre de edificio/estudio o link del aviso) + lo que detecta el robot en la descripción
-const AUTOR=[];st.radio=0.7;
-// ===== Buscador inteligente (gratis: entiende la frase + corrige errores + busca lugares en el mapa) =====
-const SIN={depto:"departamento",deptos:"departamento",dpto:"departamento",dptos:"departamento",dto:"departamento",departamentos:"departamento",mono:"monoambiente",monoamb:"monoambiente",terreno:"lote",terrenos:"lote",lotes:"lote",garage:"cochera",garaje:"cochera",cocheras:"cochera",casas:"casa",locales:"local",oficinas:"oficina",galpones:"galpon",duplex:"duplex",quinta:"casa",chalet:"casa"};
-const STOP=new Set("de del la las el los en con y a al para un una unos unas por cerca zona barrio quiero busco necesito que sea me algo tipo o propiedad propiedades inmueble".split(" "));
+const AUTOR=[];
+// ===== Buscador (modelo Argenprop/Zonaprop): entiende operación, tipo, zona, características, dormitorios y precio =====
+const GRUPOS=[["Departamento",/^(departamento|duplex|monoambiente|loft|triplex)$/],["PH / Pasillo",/^(ph|departamento de pasillo)$/],["Casa",/^(casa|quinta|chalet)$/],
+  ["Terreno",/^(terreno|terreno o lote|terrenos industriales|lote|campo)$/],["Cochera",/^(cochera|cama nautica|baulera)$/],["Local",/^(local|local comercial|negocio o fondo de comercio|edificio comercial)$/],
+  ["Oficina",/^(oficina|consultorio)$/],["Galpón / Depósito",/^(galpon|nave industrial|deposito|bodega)$/]];
+const grupo=t=>{const n=norm(t);for(const [g,re] of GRUPOS)if(re.test(n))return g;return "Otros"};
+// palabras de tipo (lo que escribe la gente) -> grupo
+const TIPOW={depto:"Departamento",deptos:"Departamento",dpto:"Departamento",dto:"Departamento",departamento:"Departamento",departamentos:"Departamento",monoambiente:"Departamento",mono:"Departamento",duplex:"Departamento",edificio:"Departamento",edificios:"Departamento",
+  ph:"PH / Pasillo",pasillo:"PH / Pasillo",interno:"PH / Pasillo",casa:"Casa",casas:"Casa",chalet:"Casa",quinta:"Casa",quintas:"Casa",
+  terreno:"Terreno",terrenos:"Terreno",lote:"Terreno",lotes:"Terreno",campo:"Terreno",cochera:"Cochera",cocheras:"Cochera",garage:"Cochera",garaje:"Cochera",
+  local:"Local",locales:"Local",oficina:"Oficina",oficinas:"Oficina",consultorio:"Oficina",galpon:"Galpón / Depósito",galpones:"Galpón / Depósito",deposito:"Galpón / Depósito",nave:"Galpón / Depósito"};
+// características: palabra -> textos que la confirman en el aviso
+const CAR={pileta:["pileta","piscina"],piscina:["pileta","piscina"],patio:["patio"],jardin:["jardin","parque"],terraza:["terraza"],balcon:["balcon"],parrilla:["parrilla","quincho"],quincho:["quincho","parrilla"],
+  amenities:["amenities","sum ","gimnasio","solarium"],gimnasio:["gimnasio"],condominio:["condominio","barrio cerrado","barrio privado","country","club de campo"],country:["country","barrio cerrado","barrio privado","club de campo"],
+  cerrado:["barrio cerrado","barrio privado","country","condominio"],privado:["barrio privado","barrio cerrado","country"],estrenar:["estrenar","a estrenar"],pozo:["pozo","en construccion"],
+  credito:["apto credito","apto banco","credito"],mascotas:["mascota","pet friendly"],vista:["vista al rio","vista rio","frente al rio","vista"],rio:["rio","costa"],reciclar:["reciclar","a refaccionar","refaccionar"],
+  reciclado:["reciclad"],cochera_:["cochera","garage"],luminoso:["luminos"],frente:["al frente","frente"],contrafrente:["contrafrente"],amoblado:["amoblado","amueblado"]};
+// nombres populares -> barrio de los datos o zona del mapa (bbox oeste,norte,este,sur)
+const ZONAS={"puerto norte":{bb:[-60.6723,-32.9204,-60.6491,-32.9314]},"pichincha":{b:"alberto olmedo",bb:[-60.6669,-32.9309,-60.6502,-32.9437]},
+  "refineria":{b:"las malvinas"},"lourdes":{b:"nuestra sra. de lourdes"},"la sexta":{b:"republica la 6ta."},"sexta":{b:"republica la 6ta."},"abasto":{b:"barrio del abasto"},
+  "macrocentro":{b:"centro"},"microcentro":{b:"centro"},"hospitales":{b:"espana y hospitales"},"barrio martin":{c:[-32.9533,-60.6293],r:.7},"martin":{c:[-32.9533,-60.6293],r:.7},
+  "zona rio":{bb:[-60.6560,-32.9200,-60.6250,-32.9560]},"costanera":{bb:[-60.6560,-32.9200,-60.6250,-32.9560]},"echesortu":{bb:[-60.6929,-32.9366,-60.6669,-32.9521]},
+  "fisherton":{b:"fisherton",bb:[-60.7827,-32.9134,-60.7232,-32.9311]},"parque independencia":{bb:[-60.6666,-32.9532,-60.6536,-32.9653],pad:.4},"parque espana":{c:[-32.9416,-60.6346],r:.6}};
+const STOP=new Set("de del la las el los en con y a al para un una unos unas por cerca zona barrio quiero busco necesito que sea me algo tipo o propiedad propiedades inmueble inmuebles dormitorio dormitorios ambiente ambientes rosario".split(" "));
 function entender(q){
-  let s=" "+norm(q)+" ";const o={toks:[],op:"",dorm:"",max:"",min:""};
+  let s=" "+norm(q).replace(/[,.;]/g," ")+" ";const o={op:"",dorm:"",max:"",min:"",tipo:"",car:[],lugar:"",resto:[],dice:[]};
   if(/[^a-z](alquil\w*|renta|alq)[^a-z]/.test(s)){o.op="Alquiler";s=s.replace(/(en )?(alquil\w*|renta|alq)(?=[^a-z])/g," ")}
   else if(/[^a-z](venta|vendo|vende\w*|compr\w*)[^a-z]/.test(s)){o.op="Venta";s=s.replace(/(en )?(venta|vendo|vende\w*|compr\w*)(?=[^a-z])/g," ")}
-  s=s.replace(/(\d)\s*(dorm\w*|hab\w*|cuartos?|piezas?|d)(?=[^a-z])/g,(m,n)=>{o.dorm=n;return" "});
-  s=s.replace(/(\d)\s*amb\w*/g,(m,n)=>{o.dorm=String(Math.max(0,n-1));return" "});
+  s=s.replace(/(\d)\s*(dorm\w*|hab\w*|cuartos?|piezas?|d)(?=[^a-z])/g,(m,n)=>{o.dorm=n;o.dice.push(n+" dorm");return" "});
+  s=s.replace(/(\d)\s*amb\w*/g,(m,n)=>{o.dorm=String(Math.max(0,n-1));o.dice.push(n+" amb");return" "});
+  if(/monoambiente|[^a-z]mono[^a-z]/.test(s))o.dorm="0";
   const num=(n,k)=>{n=+String(n).replace(/\./g,"").replace(",",".");k=k||"";if(/^(k|mil)$/.test(k))n*=1e3;else if(/^(m|millon\w*|palos?|mill)$/.test(k))n*=1e6;return Math.round(n)};
   const P="\\s*(?:u\\$s|us\\$|usd|u\\$d|\\$)?\\s*([\\d.,]+)\\s*(k|mil|millon\\w*|palos?|m)?(?=[^a-z])";
   s=s.replace(new RegExp("(hasta|menos de|maximo|max|por debajo de|tope)"+P,"g"),(m,a,n,k)=>{o.max=num(n,k);return" "});
   s=s.replace(new RegExp("(desde|mas de|minimo|min)"+P,"g"),(m,a,n,k)=>{o.min=num(n,k);return" "});
   s=s.replace(/u\$s|us\$|usd|dolares|pesos/g," ");
-  o.toks=s.split(/[^a-z0-9ñ]+/).filter(t=>t&&!STOP.has(t)).map(t=>SIN[t]||(t.length>4&&t.endsWith("s")?t.slice(0,-1):t));
+  for(const ph of ["barrio cerrado","barrio privado","a estrenar","vista al rio","apto credito","pet friendly"])if(s.includes(" "+ph+" ")){o.car.push(ph.split(" ").pop()==="cerrado"||ph.endsWith("privado")?"cerrado":ph.split(" ").pop()==="rio"?"vista":ph.endsWith("credito")?"credito":ph.endsWith("friendly")?"mascotas":"estrenar");s=s.replace(" "+ph+" "," ")}
+  for(const z of Object.keys(ZONAS).sort((a,b)=>b.length-a.length))if(s.includes(" "+z+" ")){o.lugar=z;s=s.replace(" "+z+" "," ");break}
+  const ws=s.split(/[^a-z0-9ñ]+/).filter(t=>t&&!STOP.has(t));
+  for(let t of ws){const t1=t.length>4&&t.endsWith("s")&&!TIPOW[t]&&!CAR[t]?t.slice(0,-1):t;
+    if(TIPOW[t]){const g=TIPOW[t];if(g==="PH / Pasillo"||!o.tipo||o.tipo==="Casa"&&g!=="Departamento")o.tipo=g;
+      if(t==="cochera"&&o.tipo&&o.tipo!=="Cochera")o.car.push("cochera_")}
+    else if(CAR[t1])o.car.push(t1);else if(!/^\d+$/.test(t))o.resto.push(t1)}
+  if(o.tipo==="Cochera"&&ws.some(t=>TIPOW[t]&&TIPOW[t]!=="Cochera")){o.tipo=ws.map(t=>TIPOW[t]).find(g=>g&&g!=="Cochera");o.car.push("cochera_")}
   return o}
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];
   for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<m)m=c[j]}if(m>max)return max+1;p=c}return p[b.length]}
-let VOC=[];const altCache={};
-const ALT={pasillo:["pasillo","interno","al fondo"],pileta:["pileta","piscina"],piscina:["pileta","piscina"],cochera:["cochera","garage","garaje"],patio:["patio","jardin"],jardin:["patio","jardin"],balcon:["balcon","terraza"],estrenar:["estrenar","nuevo","nueva","pozo"],reciclar:["reciclar","refaccionar","antigua"]};
-function alternativas(t){if(altCache[t])return altCache[t];let r=ALT[t]||[t];
-  if(!ALT[t]&&t.length>=5&&!VOC.some(w=>w.includes(t))){const max=t.length>=8?2:1;r=VOC.filter(w=>w.length>=t.length-1&&lev(t,w.slice(0,t.length+max),max)<=max).slice(0,8);if(!r.length)r=[t]}
-  return altCache[t]=r}
-let Q=entender("");
+let BARRIOS=[];   // [{n:normalizado, v:valor real}]
+// texto libre restante -> ¿es un barrio/ciudad de los datos? (tolera errores de tipeo)
+function barrioDe(txt){if(!txt)return null;const t=norm(txt);
+  let b=BARRIOS.find(x=>x.n===t)||BARRIOS.find(x=>x.n.startsWith(t+" ")||x.n.endsWith(" "+t))||(t.length>=5&&BARRIOS.find(x=>x.n.includes(t)));
+  if(!b&&t.length>=5)b=BARRIOS.find(x=>lev(t,x.n,t.length>=8?2:1)<=(t.length>=8?2:1));return b?b.v:null}
+let Q=entender("");Q.zona=null;
 const dist=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)*Math.PI/360),y=c-a;return Math.sqrt(x*x+y*y)*111.2};
+function enZona(p,z){if(!z)return true;if(z.barrio&&norm(p.barrio)===z.barrio)return true;if(!p.lat||!p.exacta)return false;
+  if(z.bb){const pad=(z.pad||.15)/111;return p.lng>=z.bb[0]-pad&&p.lng<=z.bb[2]+pad&&p.lat<=z.bb[1]+pad&&p.lat>=z.bb[3]-pad}
+  if(z.c)return dist(p.lat,p.lng,z.c[0],z.c[1])<=(z.r||.7);return false}
 let lugarPin=null;
-function irA(l){st.near=l;$("sug").style.display="none";
-  $("cerca").textContent="Cerca de "+l.name+"  ✕";$("cerca").style.display="inline-flex";
-  if(lugarPin)map.removeLayer(lugarPin);
-  lugarPin=L.circle([l.lat,l.lng],{radius:st.radio*1000,color:"#e31e2a",weight:1.5,fillOpacity:.06}).addTo(map);
-  st.shown=60;render(false);map.flyTo([l.lat,l.lng],16,{duration:.8})}
-$("cerca").addEventListener("click",()=>{st.near=null;$("cerca").style.display="none";if(lugarPin){map.removeLayer(lugarPin);lugarPin=null}st.shown=60;render(true)});
+function dibujarZona(z){if(lugarPin){map.removeLayer(lugarPin);lugarPin=null}if(!z)return;
+  if(z.bb)lugarPin=L.rectangle([[z.bb[3],z.bb[0]],[z.bb[1],z.bb[2]]],{color:"#e31e2a",weight:1.5,fillOpacity:.05,interactive:false}).addTo(map);
+  else if(z.c)lugarPin=L.circle(z.c,{radius:(z.r||.7)*1000,color:"#e31e2a",weight:1.5,fillOpacity:.05,interactive:false}).addTo(map)}
+function chipZona(){const z=Q.zona;$("cerca").style.display=z?"inline-flex":"none";if(z)$("cerca").textContent=(z.punto?"Cerca de ":"")+z.nombre+"  ✕"}
+$("cerca").addEventListener("click",()=>{$("q").value="";st.q="";Q=entender("");Q.zona=null;chipZona();dibujarZona(null);st.shown=60;render(true)});
 let tl,lugares=[],seq=0;
 function parecido(txt,nombre){const n=norm(nombre),ws=n.split(/[^a-z0-9ñ]+/);
   return txt.split(" ").filter(w=>w.length>=3).every(w=>n.includes(w)||(w.length>=5&&ws.some(x=>lev(w,x,1)<=1)))}
-function buscarLugar(txt,auto){clearTimeout(tl);const mio=++seq;$("sug").style.display="none";if(txt.length<3)return;
-  tl=setTimeout(()=>fetch("https://photon.komoot.io/api/?q="+encodeURIComponent(txt)+"&lat=-32.95&lon=-60.68&limit=6&bbox=-61.3,-33.4,-60.3,-32.6").then(r=>r.json()).then(j=>{
-    if(mio!==seq)return;   // llegó tarde: ya escribieron otra cosa
-    const vis=new Set();lugares=(j.features||[]).map(f=>{const p=f.properties,c=f.geometry.coordinates;
-      const name=p.name||(p.street?p.street+(p.housenumber?" "+p.housenumber:""):"");
-      return {name,zona:[p.locality||p.district,p.city].filter(Boolean).join(", "),lat:c[1],lng:c[0]}})
-      .filter(l=>l.name&&parecido(txt,l.name)&&!vis.has(l.name+l.zona)&&vis.add(l.name+l.zona)).slice(0,4);
-    if(!lugares.length){$("sug").style.display="none";return}
-    if(auto&&!st.near){irA(lugares[0]);return}
-    $("sug").innerHTML=lugares.map((l,i)=>`<button type="button" data-i="${i}">📍 ${esc(l.name)} <small>${esc(l.zona)}</small></button>`).join("");
-    $("sug").style.display="block"}).catch(()=>{}),550)}
-$("sug").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=lugares[+b.dataset.i];$("q").value="";st.q="";Q=entender("");irA(l)});
+// lugares del mapa (OpenStreetMap, gratis): barrios con su área real, edificios y calles
+function buscarLugar(txt,cb){clearTimeout(tl);const mio=++seq;if(txt.length<3){cb([]);return}
+  tl=setTimeout(()=>fetch("https://photon.komoot.io/api/?q="+encodeURIComponent(txt)+"&lat=-32.95&lon=-60.68&limit=8&bbox=-61.3,-33.4,-60.3,-32.6").then(r=>r.json()).then(j=>{
+    if(mio!==seq)return;const vis=new Set();
+    cb((j.features||[]).map(f=>{const p=f.properties,c=f.geometry.coordinates;const area=["place","boundary"].includes(p.osm_key)&&p.extent;
+      return {nombre:p.name||(p.street?p.street+(p.housenumber?" "+p.housenumber:""):""),sub:[p.locality||p.district,p.city].filter(Boolean).join(", "),
+        bb:area?p.extent:null,c:area?null:[c[1],c[0]],r:p.osm_key==="highway"?.35:.5,punto:!area}})
+      .filter(l=>l.nombre&&parecido(txt,l.nombre)&&!vis.has(l.nombre+l.sub)&&vis.add(l.nombre+l.sub)).slice(0,5))}).catch(()=>cb([])),450)}
+function mostrarSug(ls){lugares=ls;if(!ls.length){$("sug").style.display="none";return}
+  $("sug").innerHTML=ls.map((l,i)=>`<button type="button" data-i="${i}">📍 ${esc(l.nombre)} <small>${esc(l.sub)}</small></button>`).join("");$("sug").style.display="block"}
+$("sug").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=lugares[+b.dataset.i];$("sug").style.display="none";
+  Q.zona={nombre:l.nombre,bb:l.bb,c:l.c,r:l.r,punto:l.punto};Q.resto=[];aplicarZona()});
+function aplicarZona(){chipZona();dibujarZona(Q.zona);st.shown=60;render(true)}
 document.addEventListener("click",e=>{if(!e.target.closest(".qbox"))$("sug").style.display="none"});
+function nota(){const n=[];if(Q.zona)n.push("Zona: "+Q.zona.nombre);if(Q.tipo)n.push(Q.tipo);if(Q.car.length)n.push(Q.car.map(c=>c.replace("_","")).join(", "));
+  if(Q.dorm!=="")n.push(Q.dorm==="0"?"monoambiente":Q.dorm+"+ dorm");if(Q.max)n.push("hasta "+Q.max.toLocaleString("es-AR"));if(Q.min)n.push("desde "+Q.min.toLocaleString("es-AR"));
+  if(Q.op)n.push(Q.op);if(Q.resto.length)n.push('"'+Q.resto.join(" ")+'"');$("entendi").textContent=n.length?"Buscando: "+n.join(" · "):""}
+
 
 
 const map=L.map("map",{zoomControl:true,attributionControl:false,minZoom:9,maxZoom:19}).setView([-32.95,-60.68],12);
@@ -242,42 +280,45 @@ function feat(p){const d=p.dormitorios||"";return [p.tipo,d===""?"":(d==="0"?(p.
 function photo(p,cls){return p.foto?`<img ${cls||""} src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
 
 function filtered(){
-  const toks=st.near?[]:Q.toks.map(alternativas);
-  const op=Q.op||st.op,dorm=Q.dorm!==""?Q.dorm:st.dorm,mn=Q.min||st.min,mx=Q.max||st.max;
+  const op=Q.op||st.op,dorm=Q.dorm!==""?Q.dorm:st.dorm,mn=Q.min||st.min,mx=Q.max||st.max,tipo=Q.tipo||st.tipo,z=Q.zona,
+    car=Q.car.concat(st.car?[st.car]:[]).map(c=>CAR[c]),resto=Q.resto;
   const r=ALL.filter(p=>{
+    if(p.dupDe!==undefined)return false;
     if(op&&p.operacion!==op)return false;
-    if(st.near&&(!p.lat||dist(p.lat,p.lng,st.near.lat,st.near.lng)>st.radio))return false;
-    if(st.tipo&&p.tipo!==st.tipo)return false;
+    if(tipo&&p.grupo!==tipo)return false;
     if(dorm!==""){const d=+p.dormitorios;if(p.dormitorios===""||(dorm==="0"?d!==0:d<+dorm))return false}
     if(mn&&(!p.n||p.n<+mn))return false;
     if(mx&&(!p.n||p.n>+mx))return false;
     if(st.barrio&&p.barrio!==st.barrio)return false;
-    if(st.inmo&&p.publica!==st.inmo)return false;
+    if(st.inmo&&p.publica!==st.inmo&&!(p.tambien||[]).includes(st.inmo))return false;
     if(st.autor&&!p.au)return false;
     if(st.foto&&!p.foto)return false;
     if(st.nueva&&p.nueva!=="si")return false;
-    if(toks.length){const h=p.h;if(!toks.every(al=>al.some(t=>h.includes(t))))return false}
+    if(z&&!enZona(p,z))return false;
+    if(car.length&&!car.every(al=>al.some(t=>p.h.includes(t))))return false;
+    if(resto.length&&!resto.every(t=>p.h.includes(t)))return false;
     return true});
   if(st.orden==="pa")r.sort((a,b)=>(a.n||9e15)-(b.n||9e15));
   else if(st.orden==="pd")r.sort((a,b)=>(b.n||0)-(a.n||0));
+  else r.sort((a,b)=>(!!b.foto-!!a.foto)||(b.exacta-a.exacta)||((b.creado||"").localeCompare(a.creado||"")));
   return r;
 }
-function popup(p){return `<div class="pop">${photo(p)}<div><b style="font-size:17px">${esc(p.precio)}</b><span class="ft">${esc(feat(p))}</span><span>${esc(p.direccion||p.barrio)}${p.exacta?"":" (zona aprox.)"}</span><span class="ft">Publica: ${esc(p.publica)}</span><a href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso ↗</a>${p.operacion==="Venta"?`<a class="cred" style="background:none;color:var(--mut);padding:0;font-weight:600" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_ficha&prop=${encodeURIComponent(p.ver_aviso)}" target="_blank" rel="noopener">¿Necesitás crédito para comprarla? Asesorate gratis (asesor externo) →</a>`:""}</div></div>`}
+function popup(p){return `<div class="pop">${photo(p)}<div><b style="font-size:17px">${esc(p.precio)}</b><span class="ft">${esc(feat(p))}</span><span>${esc(p.direccion||p.barrio)}</span><span class="ft">Publica: ${esc(p.publica)}${p.tambien?" · también: "+esc(p.tambien.join(", ")):""}</span><a href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso ↗</a>${p.operacion==="Venta"?`<a class="cred" style="background:none;color:var(--mut);padding:0;font-weight:600" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_ficha&prop=${encodeURIComponent(p.ver_aviso)}" target="_blank" rel="noopener">¿Necesitás crédito para comprarla? Asesorate gratis (asesor externo) →</a>`:""}</div></div>`}
 function render(fit){
   const R=filtered();
   cluster.clearLayers();marks={};
   const ms=[];
-  for(const p of R){if(!p.lat)continue;
+  let sinUb=0;for(const p of R){if(!p.exacta){sinUb++;continue}
     const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:"pw",html:`<span class="pin${p.operacion==="Alquiler"?" alq":""}${p.exacta?"":" aprox"}${p.au?" au":""}${st.sel===p.id?" on":""}">${esc(short(p))}</span>`,iconSize:null})});
     m.bindPopup(()=>popup(p),{maxWidth:280});m.on("click",()=>select(p.id,false));marks[p.id]=m;ms.push(m)}
   cluster.addLayers(ms);
   const txt=R.length.toLocaleString("es-AR")+(R.length===1?" propiedad":" propiedades");
-  $("count").textContent=txt;$("count2").textContent=txt;tgl();
+  $("count").textContent=txt;$("count2").textContent=txt+(sinUb?` · ${sinUb.toLocaleString("es-AR")} sin ubicación exacta (solo en lista)`:"");tgl();
   const show=R.slice(0,st.shown);
   $("list").innerHTML=R.length?show.map(p=>`<article class="card${st.sel===p.id?" on":""}" data-id="${p.id}">
     <div class="ph"><span class="ini">P</span>${photo(p)}</div>
     <div class="info"><span><span class="pr">${esc(p.precio)}</span><span class="tag${p.operacion==="Alquiler"?" alq":""}">${esc(p.operacion)}</span>${p.au?'<span class="tag au">De autor</span>':""}${p.nueva==="si"?'<span class="tag new">Nueva</span>':""}</span>
-    <span class="ft">${esc(feat(p))}</span><span class="dir">${esc(p.direccion||"Sin dirección exacta")}</span><span class="ft">${esc(p.barrio)}</span>
+    <span class="ft">${esc(feat(p))}</span><span class="dir">${esc(p.direccion||"Dirección no informada")}${p.exacta?"":" · sin ubicación exacta"}</span><span class="ft">${esc(p.barrio)}</span>
     <span class="by"><span>${esc(p.publica)}</span><a href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso ↗</a></span></div></article>`).join("")
     +(R.length>st.shown?`<button class="more" type="button" id="more">Ver ${Math.min(60,R.length-st.shown)} más</button>`:""):
     `<div class="empty">No hay propiedades con esos filtros. Probá sacando alguno.</div>`;
@@ -293,15 +334,25 @@ function select(id,fly){
 $("list").addEventListener("click",e=>{if(e.target.closest("a"))return;
   if(e.target.id==="more"){st.shown+=60;render(false);return}
   const c=e.target.closest(".card");if(c)select(+c.dataset.id,true)});
-let tq;$("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value;Q=entender(st.q);
-  if(st.near){st.near=null;$("cerca").style.display="none";if(lugarPin){map.removeLayer(lugarPin);lugarPin=null}}
-  st.shown=60;const n=filtered().length;render(true);
-  const libre=Q.toks.filter(t=>!SIN[t]&&!/^(casa|departamento|ph|lote|cochera|local|oficina|galpon|monoambiente|duplex|\d+)$/.test(t)).join(" ");
-  buscarLugar(libre,n===0)},200)});
+let tq;$("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value;Q=entender(st.q);Q.zona=null;
+  if(Q.lugar){const z=ZONAS[Q.lugar];Q.zona={nombre:Q.lugar.replace(/\b\w/g,c=>c.toUpperCase()),barrio:z.b,bb:z.bb,c:z.c,r:z.r,pad:z.pad}}
+  else if(Q.resto.length){   // ¿lo que queda es un barrio o ciudad?
+    for(let k=Q.resto.length;k>=1&&!Q.zona;k--)for(let i=0;i+k<=Q.resto.length&&!Q.zona;i++){const t=Q.resto.slice(i,i+k).join(" "),b=barrioDe(t);
+      if(b){Q.zona={nombre:b,barrio:norm(b)};Q.resto.splice(i,k)}}}
+  // palabras sueltas: si ningún aviso las tiene, se corrigen (errores de tipeo) o se buscan como lugar del mapa
+  {const quedan=[],libre=[];for(const t of Q.resto){if(t.length<3||VOC.some(w=>w.includes(t))){quedan.push(t);continue}
+     const c=t.length>=5&&VOC.find(w=>w.length>=t.length-1&&lev(t,w.slice(0,t.length),t.length>=8?2:1)<=(t.length>=8?2:1));
+     if(c)quedan.push(c.slice(0,Math.min(c.length,t.length)));else libre.push(t)}
+   Q.resto=quedan;Q.libre=libre.join(" ")}
+  chipZona();dibujarZona(Q.zona);nota();st.shown=60;const n=filtered().length;render(true);
+  const libre=(Q.libre||"").trim()||(n===0?Q.resto.join(" "):"");Q.libre="";
+  buscarLugar(libre,ls=>{if(!ls.length){mostrarSug([]);return}
+    if(n===0||!Q.zona&&ls[0].bb){$("sug").style.display="none";const l=ls[0];Q.zona={nombre:l.nombre,bb:l.bb,c:l.c,r:l.r,punto:l.punto};Q.resto=[];nota();aplicarZona()}
+    else mostrarSug(ls)})},250)});
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));st.op=b.dataset.op;
   $("fMin").placeholder=st.op==="Alquiler"?"$ desde":"US$ desde";$("fMax").placeholder=st.op==="Alquiler"?"$ hasta":"US$ hasta";st.shown=60;render(true)}));
-for(const [id,k] of [["fTipo","tipo"],["fDorm","dorm"],["fBarrio","barrio"],["fInmo","inmo"],["orden","orden"]])
+for(const [id,k] of [["fTipo","tipo"],["fCar","car"],["fDorm","dorm"],["fBarrio","barrio"],["fInmo","inmo"],["orden","orden"]])
   $(id).addEventListener("change",e=>{st[k]=e.target.value;st.shown=60;render(k!=="orden")});
 for(const [id,k] of [["fMin","min"],["fMax","max"]])
   $(id).addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{st[k]=e.target.value;st.shown=60;render(true)},300)});
@@ -326,14 +377,23 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
      else if(p.operacion==="Venta"&&p.moneda==="US$"&&n&&n<5000&&!v)p.operacion="Alquiler";
      else if(p.operacion==="Venta"&&p.moneda!=="US$"&&n&&n<3e6&&!v)p.operacion="Alquiler";
      if(!/^(Venta|Alquiler)$/.test(p.operacion))p.operacion=/alquil/i.test(p.operacion+p.nombre)?"Alquiler":"Venta"}
-    p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si";
-    if(p.lat&&!p.exacta){const k=p.lat+","+p.lng;const j=seen[k]=(seen[k]||0)+1;const a=j*2.4,r=.0012*Math.sqrt(j);p.lat+=r*Math.sin(a);p.lng+=r*Math.cos(a)}
-    p.h=norm([p.nombre,p.operacion,p.tipo,p.direccion,p.barrio,p.publica,p.dormitorios+" dorm",p.dormitorios==="0"?"monoambiente":"",p.claves].join(" "));return p});
+    p.id=i;p.n=+p.precio_num||0;p.lat=+p.lat||0;p.lng=+p.lng||0;p.exacta=p.exacta==="si"&&!!p.lat;p.grupo=grupo(p.tipo);
+    p.h=" "+norm([p.nombre,p.operacion,p.tipo,p.grupo,p.direccion,p.barrio,p.publica,p.dormitorios+" dorm",p.dormitorios==="0"?"monoambiente":"",p.claves,p.tags,p.tipo==="Departamento de Pasillo"?"pasillo interno":""].join(" "))+" ";return p});
+  // coordenadas "por defecto": muchos avisos de calles distintas en el mismo punto = no es la ubicación real
+  {const g={};const calle=d=>norm(d).replace(/\b(av|avda|avenida|bv|bvard|boulevard|calle|pje|pasaje|al|y|esq|esquina|de|del|la|el|gral|general)\b/g," ").replace(/[^a-z ]/g," ").trim().split(/\s+/)[0]||"";
+   for(const p of ALL)if(p.exacta){const k=p.lat.toFixed(4)+","+p.lng.toFixed(4);(g[k]=g[k]||[]).push(p)}
+   for(const k in g){const c=new Set(g[k].map(p=>calle(p.direccion)).filter(x=>x.length>=4));if(c.size>=3)for(const p of g[k])p.exacta=false}}
+  // la misma propiedad publicada por varias inmobiliarias: se muestra una sola vez
+  {const vis={};for(const p of [...ALL].sort((a,b)=>!!b.foto-!!a.foto)){if(!p.n||!p.exacta)continue;
+     const k=[p.lat.toFixed(4),p.lng.toFixed(4),p.n,p.m2,p.operacion,p.grupo].join("|");const o=vis[k];
+     if(o===undefined){vis[k]=p.id;continue}const q=ALL[o];if(q.publica===p.publica)continue;
+     p.dupDe=o;(q.tambien=q.tambien||[]).push(p.publica)}}
   const AU=AUTOR.map(norm);
-  for(const p of ALL){p.au=p.autor==="si"||AU.some(k=>k&&(p.h.includes(k)||norm(p.ver_aviso)===k));if(p.au)p.h+=" de autor arquitectura"}
+  for(const p of ALL){p.au=p.autor==="si"||AU.some(k=>k&&(p.h.includes(k)||norm(p.ver_aviso)===k));if(p.au)p.h+=" de autor arquitectura "}
   $("fAutor").style.display=ALL.some(p=>p.au)?"":"none";   // se muestra recién cuando hay alguna
   VOC=[...new Set(ALL.flatMap(p=>p.h.split(/[^a-z0-9ñ]+/)).filter(w=>w.length>=3))];
-  opts("fTipo",new Set(ALL.map(p=>p.tipo).filter(Boolean)));
+  $("fTipo").innerHTML+=GRUPOS.map(g=>g[0]).concat(["Otros"]).map(g=>`<option>${esc(g)}</option>`).join("");
+  BARRIOS=[...new Set(ALL.map(p=>p.barrio).filter(Boolean))].map(v=>({v,n:norm(v)})).sort((a,b)=>b.n.length-a.n.length);
   opts("fBarrio",new Set(ALL.map(p=>p.barrio).filter(Boolean)));
   opts("fInmo",new Set(ALL.map(p=>p.publica).filter(Boolean)));
   render(true)});

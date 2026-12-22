@@ -19,7 +19,7 @@ ZONA = (-33.40, -32.60, -61.30, -60.30)   # lat_min, lat_max, lng_min, lng_max
 SALIDA, RESTO = "capa_propia.csv", "capa_propia_resto.csv"
 CAMPOS = ["nombre", "precio", "operacion", "tipo", "dormitorios", "m2", "direccion", "barrio", "publica",
           "ver_aviso", "destacada", "ubicacion", "lat", "lng", "exacta", "foto", "precio_num", "moneda",
-          "nueva", "lastmod", "creado", "claves", "autor", "v"]
+          "nueva", "lastmod", "creado", "claves", "autor", "tags", "v"]
 INICIO = time.time()
 
 
@@ -155,9 +155,24 @@ def leer(url, lastmod):
     nombres = re.findall(r"(?i:edificio|torres?|complejo|condominio|barrio cerrado|barrio privado|country|emprendimiento|desarrollo)\s+((?:[A-ZÁÉÍÓÚÑ][\wáéíóúñ'-]+\s?){1,3})", desc)
     claves = " ".join(dict.fromkeys(n.strip() for n in nombres))[:80]
     texto = (g("title") or "") + " " + desc
+    extra = ""
+    for k in ("conforts", "services", "extra_attributes", "amenities", "features"):
+        try:
+            extra += " " + json.dumps(val(a, o.get(k)), ensure_ascii=False, default=str)
+        except Exception:
+            pass
+    t = sin_tildes((texto + " " + extra).lower())
+    TAGS = {"pileta": r"pileta|piscina", "cochera": r"cochera|garage|garaje", "patio": r"\bpatio", "jardin": r"jardin|parque propio",
+            "terraza": r"terraza", "balcon": r"balcon", "parrilla": r"parrilla|quincho|asador", "amenities": r"amenities|gimnasio|solarium|\bsum\b",
+            "condominio barrio cerrado": r"barrio cerrado|barrio privado|country|condominio|club de campo",
+            "a estrenar": r"a estrenar|estrenar", "pozo": r"en pozo|desde el pozo|en construccion", "apto credito": r"apto credito|apto banco|apto para credito",
+            "mascotas": r"mascota|pet friendly", "vista al rio": r"vista al rio|vista rio|frente al rio|vista al parana",
+            "pasillo interno": r"\bpasillo\b|\binterno\b|al fondo", "reciclar": r"a reciclar|para reciclar|a refaccionar|para refaccionar",
+            "reciclado": r"reciclad", "luminoso": r"luminos", "al frente": r"al frente", "amoblado": r"amoblad|amueblad"}
+    tags = " ".join(k for k, rx in TAGS.items() if re.search(rx, t))
     autor = "si" if re.search(r"(?i)(de autor(?!es)|dise[ñn]o de arquitect|estudio de arquitectura|proyectad[oa] por|dise[ñn]ad[oa] por (el |la )?(arq|estudio)|obra (del|de la) arq|firmad[oa] por|arquitectura contempor[aá]nea|premiad[oa]|arq\. [A-ZÁÉÍÓÚ][a-zá-ú]+ [A-ZÁÉÍÓÚ])", texto) else ""
     return "ok", {
-        "claves": claves, "autor": autor, "v": "2",
+        "claves": claves, "autor": autor, "tags": tags, "v": "2",
         "nombre": titulo_lindo(g("title") or "")[:90], "precio": precio, "operacion": op, "tipo": tipo,
         "dormitorios": dorm, "m2": m2, "direccion": titulo_lindo(g("address_to_show") or "")[:60],
         "barrio": barrio, "publica": publica, "ver_aviso": url, "destacada": "", "ubicacion": "",
@@ -166,6 +181,11 @@ def leer(url, lastmod):
         "precio_num": precio_num, "moneda": moneda if precio_num else "", "nueva": nueva,
         "lastmod": lastmod, "creado": creado,
     }
+
+
+def sin_tildes(x):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", x) if unicodedata.category(c) != "Mn")
 
 
 def cargar(ruta):
