@@ -27,6 +27,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px
 .slogan{font-size:12px;color:var(--mut);max-width:260px;line-height:1.25}
 #q{flex:1 1 260px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 #q::placeholder{color:#6f7780}
+.pub.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.cred{display:block;font-size:12px;color:var(--mut);text-decoration:underline;margin-top:4px}
 .pub{height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
 .filters{display:flex;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);overflow-x:auto;align-items:center}
 .filters select,.filters input{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:14px;flex:none}
@@ -108,6 +110,7 @@ footer a{color:var(--ink)}
   <a class="logo" href="./">propiemaps<sup>™</sup></a>
   <div class="slogan">Nunca fue tan fácil encontrar una propiedad como ahora</div>
   <input id="q" type="search" placeholder="Buscá barrio, calle o tipo: Pichincha 2 dorm, casa Funes…" aria-label="Buscar" autocomplete="off">
+  <a class="pub alt" id="credBtn" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_header" target="_blank" rel="noopener">Crédito hipotecario</a>
   <a class="pub" href="mailto:propiemap.equipo@gmail.com?subject=Quiero%20publicar%20en%20Propiemaps">Publicá gratis</a>
 </header>
 <div class="filters">
@@ -180,7 +183,7 @@ function filtered(){
   else if(st.orden==="pd")r.sort((a,b)=>(b.n||0)-(a.n||0));
   return r;
 }
-function popup(p){return `<div class="pop">${photo(p)}<div><b style="font-size:17px">${esc(p.precio)}</b><span class="ft">${esc(feat(p))}</span><span>${esc(p.direccion||p.barrio)}${p.exacta?"":" (zona aprox.)"}</span><span class="ft">Publica: ${esc(p.publica)}</span><a href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso ↗</a></div></div>`}
+function popup(p){return `<div class="pop">${photo(p)}<div><b style="font-size:17px">${esc(p.precio)}</b><span class="ft">${esc(feat(p))}</span><span>${esc(p.direccion||p.barrio)}${p.exacta?"":" (zona aprox.)"}</span><span class="ft">Publica: ${esc(p.publica)}</span><a href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso ↗</a>${p.operacion==="Venta"?`<a class="cred" style="background:none;color:var(--mut);padding:0;font-weight:600" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_ficha&prop=${encodeURIComponent(p.ver_aviso)}" target="_blank" rel="noopener">¿Necesitás crédito para comprarla? Asesorate gratis (asesor externo) →</a>`:""}</div></div>`}
 function render(fit){
   const R=filtered();
   cluster.clearLayers();marks={};
