@@ -604,7 +604,7 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   {const g={};const calle=d=>norm(d).replace(/\b(av|avda|avenida|bv|bvard|boulevard|calle|pje|pasaje|al|y|esq|esquina|de|del|la|el|gral|general)\b/g," ").replace(/[^a-z ]/g," ").trim().split(/\s+/)[0]||"";
    for(const p of ALL)if(p.exacta){const k=p.lat.toFixed(4)+","+p.lng.toFixed(4);(g[k]=g[k]||[]).push(p)}
    for(const k in g){const c=new Set(g[k].map(p=>calle(p.direccion)).filter(x=>x.length>=4));if(c.size>=3)for(const p of g[k])p.exacta=false}}
-  for(const p of ALL){p.zona=zonaDe(p);p.h+=" "+norm(p.zona)+" "}
+  for(const p of ALL){p.barrio=String(p.barrio||"").replace(/\s+/g," ").trim();if(LOCALIDADES.has(norm(p.barrio)))p.ciudad=p.barrio;p.zona=zonaDe(p);p.h+=" "+norm(p.zona)+" "}
   ZMAP={};for(const p of ALL)if(p.zona)ZMAP[norm(p.zona)]=p.zona;for(const a in ALIAS_B)if(Object.values(ZMAP).includes(ALIAS_B[a]))ZMAP[a]=ALIAS_B[a];delete ZMAP["rosario"];
   // la misma propiedad publicada por varias inmobiliarias: se muestra una sola vez
   {const vis={};for(const p of [...ALL].sort((a,b)=>!!b.foto-!!a.foto)){if(!p.n||!p.exacta)continue;
