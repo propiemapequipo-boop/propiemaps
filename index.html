@@ -86,8 +86,23 @@ footer a{color:var(--ink)}
  .card{grid-template-columns:110px minmax(0,1fr)}
 }
 </style>
+<style>
+#intro{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s ease;cursor:pointer}
+#intro.out{opacity:0;pointer-events:none}
+#intro .lg{font-family:"Archivo Black",sans-serif;color:#e61e28;font-size:clamp(44px,12vw,96px);letter-spacing:-.02em;opacity:0;transform:translateY(8px);animation:inUp .8s .15s ease forwards}
+#intro .lg sup{font-size:.28em;vertical-align:super;margin-left:2px}
+#intro .ms{font-family:Manrope,sans-serif;color:#f5f6f8;font-size:clamp(16px,4.4vw,22px);text-align:center;max-width:90vw;line-height:1.4;opacity:0;animation:inUp .8s .7s ease forwards}
+#intro .ms b{color:#fff}
+@keyframes inUp{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#intro .lg,#intro .ms{animation:none;opacity:1;transform:none}}
+</style>
 </head>
 <body>
+<div id="intro" role="dialog" aria-label="Bienvenida">
+  <div class="lg">propiemaps<sup>™</sup></div>
+  <div class="ms">Tu próxima casa está más cerca de lo que pensás 🏡<br><b>Todas las propiedades de Rosario y zona, en un solo mapa.</b></div>
+</div>
+<script>(function(){var i=document.getElementById("intro");function f(){if(!i.classList.contains("out")){i.classList.add("out");setTimeout(function(){i.remove()},700)}}i.addEventListener("click",f);setTimeout(f,2600)})();</script>
 <header>
   <a class="logo" href="./">propiemaps<sup>™</sup></a>
   <div class="slogan">Nunca fue tan fácil encontrar una propiedad a la venta como ahora</div>
