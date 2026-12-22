@@ -112,8 +112,7 @@ POSTS = {
     ],
 }
 
-DESTACADAS = [("chispa", "nuevas-hoy"), ("casa", "ventas"), ("llave", "alquileres"), ("pin", "funes"),
-              ("martillo", "flipping"), ("auto", "cocheras"), ("lupa", "como-usar"), ("mas", "publica-gratis")]
+DESTACADAS = [("lupa", "como-funciona"), ("estrella", "nosotros"), ("mas", "publica-gratis"), ("chispa", "nuevas-hoy")]
 
 def generar():
     os.makedirs(f"{OUT}/destacadas", exist_ok=True)
@@ -123,7 +122,62 @@ def generar():
         os.makedirs(f"{OUT}/{post}", exist_ok=True)
         for i, (chico, grande, cuerpo, icon, cta) in enumerate(laminas, 1):
             lamina(chico, grande, cuerpo, icon, i, len(laminas), cta).save(f"{OUT}/{post}/{i:02d}.jpg", quality=92)
+    generar_historias_info()
     print("fijos ok")
+
+
+# ===== Historias destacadas informativas (1080x1920, tarjetas negras y rojas) =====
+HW, HH = 1080, 1920
+def historia_info(titulo_chico, titulo_grande, cuerpo, icon, fondo_rojo, n, total):
+    fondo = ROJO if fondo_rojo else NEGRO
+    im = Image.new("RGB", (HW, HH), fondo); d = ImageDraw.Draw(im)
+    d.text((90, 140), "propiemaps", font=f(F_LOGO, 52), fill=BLANCO if fondo_rojo else ROJO)
+    d.ellipse((HW - 290, 110, HW - 90, 310), fill=BLANCO if fondo_rojo else OSCURO, outline=None if fondo_rojo else ROJO, width=8)
+    icono(d, icon, HW - 190, 210, 60, color=ROJO if fondo_rojo else BLANCO, w=10)
+    y = 700
+    if titulo_chico:
+        d.text((90, y), titulo_chico, font=f(F_REG, 70), fill=BLANCO); y += 95
+    for linea in titulo_grande.split("\n"):
+        t = linea.upper(); tam = 104
+        while d.textlength(t, font=f(F_LOGO, tam)) > HW - 180 and tam > 56: tam -= 4
+        d.text((90, y), t, font=f(F_LOGO, tam), fill=BLANCO); y += int(tam * 1.1)
+    y += 50
+    for linea in cuerpo.split("\n"):
+        d.text((90, y), linea, font=f(F_REG, 48), fill=(255, 225, 228) if fondo_rojo else GRIS); y += 68
+    # barritas de progreso tipo historia
+    for i in range(total):
+        x0 = 90 + i * ((HW - 180) // total)
+        d.rounded_rectangle((x0, 60, x0 + (HW - 180) // total - 12, 66), radius=3,
+                            fill=BLANCO if i < n else (120, 120, 120))
+    d.text((90, HH - 200), "propiemaps.com.ar", font=f(F_BOLD, 48), fill=BLANCO)
+    return im
+
+HISTORIAS_INFO = {
+    "como-funciona": [
+        ("Así", "funciona\npropiemaps", "todas las propiedades de rosario\ny zona en un solo mapa", "pin"),
+        ("1.", "Entrá al mapa", "link en la bio\nno hace falta registrarse", "lupa"),
+        ("2.", "Filtrá", "venta o alquiler, barrio, precio,\ndormitorios, mascotas, pileta...", "lupa"),
+        ("3.", "Tocá la\npropiedad", "fotos, precio y lo que tiene cerca", "casa"),
+        ("4.", "Consultá\ndirecto", "te lleva al aviso de la inmobiliaria\nsin intermediarios", "chispa"),
+    ],
+    "nosotros": [
+        ("Somos", "propiemaps", "un proyecto de rosario para que\nencontrar casa sea fácil", "estrella"),
+        ("", "Gratis,\nsiempre", "para quien busca y para\nquien publica", "chispa"),
+        ("", "Actualizado\ncada mañana", "lo nuevo de todas las\ninmobiliarias, todos los días", "pin"),
+    ],
+    "publica-gratis": [
+        ("¿Sos", "inmobiliaria?", "tus propiedades ya pueden estar\nen el mapa, sin costo", "casa"),
+        ("", "Destacá\ntus propiedades", "escribinos y coordinamos", "estrella"),
+        ("", "Escribinos", "por mensaje directo o a\npropiemap.equipo@gmail.com", "mas"),
+    ],
+}
+
+def generar_historias_info():
+    for grupo, laminas in HISTORIAS_INFO.items():
+        os.makedirs(f"{OUT}/historias/{grupo}", exist_ok=True)
+        for i, (chico, grande, cuerpo, icon) in enumerate(laminas, 1):
+            historia_info(chico, grande, cuerpo, icon, i % 2 == 1, i, len(laminas)).save(
+                f"{OUT}/historias/{grupo}/{i:02d}.jpg", quality=92)
 
 
 if __name__ == "__main__":

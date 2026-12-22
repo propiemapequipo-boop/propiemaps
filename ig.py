@@ -162,11 +162,8 @@ def carrusel(nombre, titulo, ps, gancho, con_foto=False):
     if len(listos) < 3: return None
     n = len(listos)
     sub = plata_min([p for p, _ in listos]) or "actualizado hoy"
-    if con_foto:
-        listos.sort(key=lambda x: calidad(x[1]), reverse=True)   # la mejor foto va primero y es la portada
-        portada_foto(titulo, sub, listos[0][1], n).save(f"{carpeta}/01.jpg", quality=92)
-    else:
-        portada(titulo, sub, n).save(f"{carpeta}/01.jpg", quality=90)
+    listos.sort(key=lambda x: calidad(x[1]), reverse=True)   # la mejor foto va primero y es la portada
+    portada_foto(titulo, sub, listos[0][1], n).save(f"{carpeta}/01.jpg", quality=92)
     for i, (p, foto) in enumerate(listos, 1):
         slide(p, foto, i, n).save(f"{carpeta}/{i + 1:02d}.jpg", quality=90)
     cierre().save(f"{carpeta}/{n + 2:02d}.jpg", quality=90)
@@ -343,19 +340,11 @@ def portada(titulo, sub, n):
     return im
 
 def portada_foto(titulo, sub, foto, n):
-    im = cubrir(foto, W, H).convert("RGB"); d = ImageDraw.Draw(im)
-    lineas = [l.upper() for l in titulo.split("\n")]
-    tam = 76; f_t = f(F_HEAVY, tam)
-    ancho = max(d.textlength(l, font=f_t) for l in lineas)
-    alto = len(lineas) * int(tam * 1.12)
-    x0, y0 = 70, H - 170 - alto - 150
-    d.rounded_rectangle((x0, y0, x0 + ancho + 90, y0 + alto + 150), radius=40, fill=ROJO)
-    y = y0 + 40
-    for l in lineas:
-        d.text((x0 + 45, y), l, font=f_t, fill=BLANCO); y += int(tam * 1.12)
-    flecha(d, x0 + 45, y + 40, BLANCO, largo=80, grosor=10)
-    d.text((W - 330, H - 95), "propiemaps", font=f(F_LOGO, 40), fill=BLANCO, stroke_width=2, stroke_fill=(0, 0, 0))
-    return im
+    """Portada del feed: SOLO la foto (pedido de Juan Manuel). Marca de agua mínima abajo a la derecha."""
+    im = cubrir(foto, W, H).convert("RGB")
+    capa = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    d.text((W - 250, H - 70), "propiemaps", font=f(F_LOGO, 30), fill=(255, 255, 255, 150))
+    return Image.alpha_composite(im.convert("RGBA"), capa).convert("RGB")
 
 def slide(p, foto, i, n):
     im = Image.new("RGB", (W, H), FONDO); d = ImageDraw.Draw(im)
