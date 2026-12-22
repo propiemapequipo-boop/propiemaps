@@ -104,6 +104,17 @@ def extraer_aviso(url, html, inmo):
     if op == "Venta":
         m = re.search(r"(U\$S|USD|US\$|u\$s)\s?([\d\.\,]{4,})", todo)
         if m: precio, moneda = NUM(m.group(2)), "US$"
+    # control de sentido común: los alquileres no salen cientos de miles de dólares
+    # y las ventas no salen unos pocos cientos de dólares
+    try:
+        valor = float(precio or 0)
+    except ValueError:
+        valor = 0
+    if moneda == "US$" and valor:
+        if op == "Alquiler" and valor >= 20000: op = "Venta"
+        elif op == "Venta" and valor < 5000: op = "Alquiler"
+    elif moneda != "US$" and op == "Venta" and 0 < valor < 3000000 and "venta" not in cabeza:
+        op = "Alquiler"
     dorm = re.search(r"(\d+)\s*(?:dorm|habitaci)", cabeza) or (re.search(r"(\d+)\s*dorm", low) if tipo in ("Departamento", "Casa", "PH") else None)
     if not dorm and "monoambiente" in cabeza: dorm = re.match(r"(0)", "0")
     m2 = re.search(r"(\d{2,5})\s*m(?:²|2)", cabeza) or re.search(r"(\d{2,5})\s*m(?:²|2)", low)

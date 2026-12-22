@@ -67,6 +67,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
 .pin.on{background:var(--red);border-color:#fff}
 .leaflet-div-icon.pw{background:none;border:0}
 .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.95) saturate(.4)}
+.leaflet-control-attribution{background:transparent!important;font-size:9px!important;opacity:.45;padding:0 4px!important}
+.leaflet-control-attribution a{color:#9aa3ad!important}
 .leaflet-container{font-family:Manrope,sans-serif;background:#0e1013}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink)}
 .leaflet-popup-content{margin:0;width:260px!important}
@@ -154,15 +156,16 @@ const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 const st={op:"Venta",tipo:"",dorm:"",min:"",max:"",barrio:"",inmo:"",foto:false,nueva:false,q:"",orden:"rec",sel:null,shown:60};
 let ALL=[];
 
-const map=L.map("map",{zoomControl:true}).setView([-32.95,-60.68],12);
+const map=L.map("map",{zoomControl:true,attributionControl:false}).setView([-32.95,-60.68],12);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>'}).addTo(map);
+L.control.attribution({position:"bottomleft",prefix:false}).addTo(map);
 const cluster=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,showCoverageOnHover:false,disableClusteringAtZoom:16});
 map.addLayer(cluster);
 let marks={};
 
 function short(p){if(!p.n)return"Consultar";const n=p.n;const m=p.moneda==="US$"?"US$":"$";return m+(n>=1e6?(n/1e6).toLocaleString("es-AR",{maximumFractionDigits:1})+"M":Math.round(n/1000)+"k")}
-function feat(p){return [p.tipo,p.dormitorios===""?"":(p.dormitorios==="0"?(p.tipo==="Departamento"?"monoambiente":""):p.dormitorios+" dorm"),p.m2].filter(Boolean).join(" · ")}
+function feat(p){const d=p.dormitorios||"";return [p.tipo,d===""?"":(d==="0"?(p.tipo==="Departamento"?"monoambiente":""):d+" dorm"),p.m2].filter(Boolean).join(" · ")}
 function photo(p,cls){return p.foto?`<img ${cls||""} src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
 
 function filtered(){
@@ -228,7 +231,7 @@ $("toggle").addEventListener("click",()=>{const l=document.body.classList.toggle
 
 function opts(id,vals){$(id).innerHTML=$(id).innerHTML+[...vals].sort((a,b)=>a.localeCompare(b,"es")).map(v=>`<option>${esc(v)}</option>`).join("")}
 const V="?v="+new Date().toISOString().slice(0,10);
-const leer=u=>new Promise(ok=>Papa.parse(u+V,{download:true,header:true,skipEmptyLines:true,complete:r=>ok(r.data),error:()=>ok([])}));
+const leer=u=>new Promise(ok=>Papa.parse(u+V,{download:true,header:true,skipEmptyLines:true,complete:r=>ok((r.meta.fields||[]).includes("ver_aviso")?r.data.filter(p=>p.ver_aviso&&p.lat):[]),error:()=>ok([])}));
 const base=s=>norm(s).replace(/\b(propiedades|inmobiliaria|negocios|servicios|inmobiliarios|bienes raices|grupo|estudio)\b/g,"").replace(/[^a-z0-9]/g,"");
 Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   const ya=new Set(pr.map(p=>base(p.publica)));
