@@ -23,5 +23,5 @@ jobs:
           git config user.email propiemap.equipo@gmail.com
           git add capa_propia.csv capa_propia_resto.csv capa_detalle.csv
           git commit -m "Propia $(date +%F)" || echo nada
-          git pull --rebase
+          git pull --rebase -X theirs || (git checkout --theirs . && git add -A && GIT_EDITOR=true git rebase --continue)
           git push
