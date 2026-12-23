@@ -1,3 +1,3 @@
+@cosa_propiedades
 @gana.propiedades
-@imperiapropiedades
-@inmobiliaria.si
+@mtminmobiliaria

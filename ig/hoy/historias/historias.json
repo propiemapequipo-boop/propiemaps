@@ -1,74 +1,74 @@
 [
  {
   "archivo": "01.jpg",
-  "link": "https://propia.com.ar/propiedad/alt-juan-jose-paso-1000-cada-3-dormi",
+  "link": "https://propia.com.ar/propiedad/departamento-monoambiente-pichincha-21",
   "mencion": "",
-  "publica": "Manarin Inmobiliaria",
-  "operacion": "Venta",
-  "precio": "US$ 129.000",
-  "barrio": "Lisandro de la Torre"
+  "publica": "Banchio",
+  "operacion": "Alquiler",
+  "precio": "AR$ 350.000",
+  "barrio": "San Lorenzo"
  },
  {
   "archivo": "02.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-sarmiento-al-1500-1526",
-  "mencion": "",
-  "publica": "Pastore Inmobiliaria",
+  "link": "https://imperiapropiedades.com/propiedad-15039926-venta-departamento-a-estrenar-de-2-dormitorios-y-amenities-torre-premium-mirador",
+  "mencion": "@imperiapropiedades",
+  "publica": "Imperia Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 110.972",
-  "barrio": "Centro"
+  "precio": "US$ 222.222",
+  "barrio": "Rosario"
  },
  {
   "archivo": "03.jpg",
-  "link": "https://propia.com.ar/propiedad/ventacasa-de-3-dormitorios-con-cochera-doble-y-pileta-funes-hills-miraflores-funes-7",
-  "mencion": "",
-  "publica": "Solum Negocios Inmobiliarios",
-  "operacion": "Alquiler",
-  "precio": "US$ 3.500",
-  "barrio": "Funes"
+  "link": "https://www.ferraripropiedades.com/site/properties/562468/maciel-844",
+  "mencion": "@ferraripropiedadesrosario",
+  "publica": "Ferrari Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 170.000",
+  "barrio": "Rosario"
  },
  {
   "archivo": "04.jpg",
-  "link": "https://propia.com.ar/propiedad/alquiler-departamento-dos-dormitorios-c-balcn-en-barrio-abasto",
-  "mencion": "",
-  "publica": "Dinamic Experiencias Inmobiliarias",
-  "operacion": "Alquiler",
-  "precio": "AR$ 700.000",
-  "barrio": "Barrio del Abasto"
+  "link": "https://www.funesinmobiliaria.com.ar/propiedades/7084296",
+  "mencion": "@funesinmobiliaria",
+  "publica": "Funes Inmobiliaria",
+  "operacion": "Venta",
+  "precio": "US$ 230.000",
+  "barrio": "Funes"
  },
  {
   "archivo": "05.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-en-luis-agote-360946",
+  "link": "https://propia.com.ar/propiedad/departamento-lotf-40m2-barrio-martin-rosario-entrega-24-meses",
   "mencion": "",
-  "publica": "Sergio Villella Bienes Inmuebles",
+  "publica": "AR Inversiones - Negocios Inmobiliarios",
   "operacion": "Venta",
-  "precio": "US$ 77.000",
-  "barrio": "Luis Agote"
+  "precio": "US$ 70.000",
+  "barrio": "Centro"
  },
  {
   "archivo": "06.jpg",
-  "link": "https://imperiapropiedades.com/propiedad-14554459-alquiler-departamento-2-dormitorios-zona-centro",
-  "mencion": "@imperiapropiedades",
-  "publica": "Imperia Propiedades",
-  "operacion": "Alquiler",
-  "precio": "AR$ 85.000",
-  "barrio": "Centro"
+  "link": "https://siinmobiliaria.com/propiedades/900000437-lote-153-en-venta-en-distrito-roldan-480-m-con-financiacion",
+  "mencion": "@inmobiliaria.si",
+  "publica": "SI Inmobiliaria",
+  "operacion": "Venta",
+  "precio": "US$ 45.600",
+  "barrio": "Roldán"
  },
  {
   "archivo": "07.jpg",
-  "link": "https://propia.com.ar/propiedad/monoambiente-alquiler-echesortu-5",
-  "mencion": "",
-  "publica": "Melatini Negocios Inmobiliarios",
-  "operacion": "Alquiler",
-  "precio": "AR$ 350.000",
-  "barrio": "Remedios de Escalada de San Martín"
+  "link": "https://www.ganapropiedades.com.ar/p/6943896-Casa-en-Venta-en-Las-Delicias-Pje-Casaccia-al-5500",
+  "mencion": "@gana.propiedades",
+  "publica": "Gana Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 69.000",
+  "barrio": "Rosario"
  },
  {
   "archivo": "08.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-en-rosario-361583",
-  "mencion": "",
-  "publica": "Estudio Parque Propiedades",
+  "link": "https://www.zenklussenprop.com.ar/site/properties/508998/casa-en-venta-3-dormitorio-patio-cochera-en-parque-field",
+  "mencion": "@zenklussen.propiedades",
+  "publica": "Zenklussen Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 1.480.000",
-  "barrio": "Centro"
+  "precio": "US$ 97.000",
+  "barrio": "Rosario"
  }
 ]
