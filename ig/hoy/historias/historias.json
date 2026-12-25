@@ -1,74 +1,74 @@
 [
  {
   "archivo": "01.jpg",
-  "link": "https://propia.com.ar/propiedad/venta-departamento-1-dormitorio-a-estrenar-184",
+  "link": "https://propia.com.ar/propiedad/departamento-a-estrenar-de-2-dormitorios-98-m-rosario",
   "mencion": "",
-  "publica": "Metro Propiedades",
+  "publica": "Inmobiliaria Susana Ippoliti",
   "operacion": "Venta",
-  "precio": "US$ 85.000",
-  "barrio": "Remedios de Escalada de San Martín"
- },
- {
-  "archivo": "02.jpg",
-  "link": "https://www.cosapropiedades.com/p/15000183-Departamento-en-Alquiler-en-Martin-San-Luis-441",
-  "mencion": "@cosa_propiedades",
-  "publica": "CoSa Propiedades",
-  "operacion": "Alquiler",
-  "precio": "AR$ 980.000",
-  "barrio": "Martin"
- },
- {
-  "archivo": "03.jpg",
-  "link": "https://propia.com.ar/propiedad/terreno-en-zona-oeste-3",
-  "mencion": "",
-  "publica": "Olima propiedades",
-  "operacion": "Venta",
-  "precio": "US$ 70.000",
-  "barrio": "Remedios de Escalada de San Martín"
- },
- {
-  "archivo": "04.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-un-ambiente-pichincha-rosario-alquiler-6",
-  "mencion": "",
-  "publica": "Abdelmalek Ak Bienes Raíces + Inversiones",
-  "operacion": "Alquiler",
-  "precio": "AR$ 525.000",
-  "barrio": "Alberto Olmedo"
- },
- {
-  "archivo": "05.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-en-centro-362806",
-  "mencion": "",
-  "publica": "Piazza Inmobiliaria",
-  "operacion": "Alquiler",
-  "precio": "AR$ 800.000",
+  "precio": "US$ 219.030",
   "barrio": "Centro"
  },
  {
+  "archivo": "02.jpg",
+  "link": "https://siinmobiliaria.com/propiedades/7847213-monoambiente-en-venta-con-balcon-en-centro-rosario",
+  "mencion": "@inmobiliaria.si",
+  "publica": "SI Inmobiliaria",
+  "operacion": "Venta",
+  "precio": "US$ 80.850",
+  "barrio": "Centro"
+ },
+ {
+  "archivo": "03.jpg",
+  "link": "https://www.cosapropiedades.com/p/8559381-Departamento-en-Venta-en-Centro-San-Juan-2053",
+  "mencion": "@cosa_propiedades",
+  "publica": "CoSa Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 340.000",
+  "barrio": "Centro"
+ },
+ {
+  "archivo": "04.jpg",
+  "link": "https://propia.com.ar/propiedad/monoambiente-en-venta-en-barrio-lourdes-al-frente-y-super-luminoso",
+  "mencion": "",
+  "publica": "FARINA Inmobiliaria",
+  "operacion": "Venta",
+  "precio": "US$ 52.000",
+  "barrio": "Nuestra Sra. de Lourdes"
+ },
+ {
+  "archivo": "05.jpg",
+  "link": "https://propia.com.ar/propiedad/casa-en-funes-361132",
+  "mencion": "",
+  "publica": "C&P Inmobiliaria",
+  "operacion": "Alquiler",
+  "precio": "AR$ 2.000.000",
+  "barrio": "Funes"
+ },
+ {
   "archivo": "06.jpg",
-  "link": "https://www.mapropiedades.com.ar/propiedades/98672-venta-casa-3-dormitorios-con-amplio-jardin-y-pileta-fisherton-rosario",
+  "link": "https://www.mapropiedades.com.ar/propiedades/98679-venta-casa-3-dormitorios-con-pileta-y-amplio-jardin-schweitzer-9100-fisherton-rosario",
   "mencion": "@mapropiedades",
   "publica": "MA Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 230.000",
+  "precio": "US$ 315.000",
   "barrio": "Fisherton"
  },
  {
   "archivo": "07.jpg",
-  "link": "https://propia.com.ar/propiedad/venta-departamento-3-dormitorios-edificio-enjoy-luxury-homes-zona-centro-rosario",
+  "link": "https://propia.com.ar/propiedad/alquiler-temporario-en-roldan-casa-con-1000m2-parque-pileta-y-gran-galeria-2",
   "mencion": "",
-  "publica": "Squadra Propiedades",
-  "operacion": "Venta",
-  "precio": "US$ 236.000",
-  "barrio": "Centro"
+  "publica": "Inmobiliaria matriculada",
+  "operacion": "Alquiler",
+  "precio": "AR$ 2.700",
+  "barrio": "Roldán"
  },
  {
   "archivo": "08.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-2-dormitorios-barrio-abasto-16",
+  "link": "https://propia.com.ar/propiedad/laprida-3929-importante-local-comercial-rosario-santa-fe-argentina",
   "mencion": "",
-  "publica": "Inmobiliaria Bianchi",
+  "publica": "Arijón Inmobiliaria",
   "operacion": "Venta",
-  "precio": "US$ 87.500",
-  "barrio": "República la 6ta."
+  "precio": "US$ 340.000",
+  "barrio": "Gral. las Heras"
  }
 ]
