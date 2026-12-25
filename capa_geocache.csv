@@ -103,6 +103,7 @@ q,lat,lng
 "Av. Julio A. Roca 600, Granadero Baigorria, Santa Fe, Argentina",-32.8382514,-60.7037792
 "Av. Julio A. Roca al 600, Granadero Baigorria, Santa Fe, Argentina",,
 "Av. Libertad 328, Rosario, Santa Fe, Argentina",-32.9162464,-60.8568951
+"Av. Pellegrini 1772, Rosario, Santa Fe, Argentina",-32.9555321,-60.6501396
 "Av. Pellegrini 1900, Rosario, Santa Fe, Argentina",-32.9552479,-60.6517134
 "Av. Pellegrini 3700, Rosario, Santa Fe, Argentina",-32.9508498,-60.6762360
 "Av. Pellegrini al 3700, Rosario, Santa Fe, Argentina",-33.0586481,-60.6152293
@@ -202,6 +203,7 @@ q,lat,lng
 "Carrasco  al 1000, Rosario, Santa Fe, Argentina",-32.9799852,-60.6725926
 "Casa Esquiu 1642, Funes, Santa Fe, Argentina",,
 "Casa a reciclar Suipacha 511, Rosario, Santa Fe, Argentina",,
+"Casa en alquiler de 130, Funes, Santa Fe, Argentina",,
 "Casilda al 800, Roldán, Santa Fe, Argentina",-32.9476826,-60.8825636
 "Castellanos 300, Granadero Baigorria, Santa Fe, Argentina",-32.8570385,-60.6997948
 "Castellanos al 300, Granadero Baigorria, Santa Fe, Argentina",-32.8570385,-60.6997948
@@ -255,7 +257,9 @@ q,lat,lng
 "Colon 1941, Rosario, Santa Fe, Argentina",-32.9623739,-60.6288788
 "Colon 1949, Rosario, Santa Fe, Argentina",-32.9624471,-60.6288965
 "Colon al 1500, Rosario, Santa Fe, Argentina",,
+"Condo 22, Rosario, Santa Fe, Argentina",-32.8968651,-60.7365066
 "Condo Botania.  Catamarca al al 500, Granadero Baigorria, Santa Fe, Argentina",,
+"Condores 300, Roldán, Santa Fe, Argentina",-32.9065310,-60.8787679
 "Constitucion 685, Rosario, Santa Fe, Argentina",-32.9385211,-60.6732195
 "Corazzi 1100, Rosario, Santa Fe, Argentina",-32.9151855,-60.6908747
 "Corazzi al 1100, Rosario, Santa Fe, Argentina",-32.9158071,-60.6907305
@@ -285,6 +289,7 @@ q,lat,lng
 "Depósito 2700, Rosario, Santa Fe, Argentina",-32.9098921,-60.7260029
 "Dolfines . Av Plaza de Mayo 2820, Rosario, Santa Fe, Argentina",,
 "Dorrego  43, Rosario, Santa Fe, Argentina",-32.9356775,-60.6468981
+"Dorrego 1400, Funes, Santa Fe, Argentina",-32.9245361,-60.8084332
 "Dorrego 1409, Rosario, Santa Fe, Argentina",-32.9520855,-60.6510514
 "Dorrego 2069, Pueblo Esther, Santa Fe, Argentina",-33.0811682,-60.5552587
 "Dorrego 43, Rosario, Santa Fe, Argentina",-32.9356775,-60.6468981
@@ -312,6 +317,7 @@ q,lat,lng
 "España 200, Rosario, Santa Fe, Argentina",-32.9378368,-60.6447742
 "España 300, Rosario, Santa Fe, Argentina",-32.9390314,-60.6450634
 "España al 1100, Rosario, Santa Fe, Argentina",,
+"Eva Perón 4900, Rosario, Santa Fe, Argentina",-32.9371312,-60.6898525
 "Famatina 300, Funes, Santa Fe, Argentina",,
 "Febrero  al 1400, Rosario, Santa Fe, Argentina",,
 "Febrero  al 2300, Rosario, Santa Fe, Argentina",,
@@ -409,6 +415,7 @@ q,lat,lng
 "Italia 1343, Rosario, Santa Fe, Argentina",-32.9515303,-60.6495315
 "Italia 1550, Rosario, Santa Fe, Argentina",-32.9538222,-60.6502147
 "Italia 1789, Rosario, Santa Fe, Argentina",-32.9564875,-60.6507728
+"Italia 263, Rosario, Santa Fe, Argentina",-32.9384157,-60.6462218
 "Italia 700, Rosario, Santa Fe, Argentina",-32.9432419,-60.6475476
 "Italia al 1300, Rosario, Santa Fe, Argentina",,
 "Italia al 700, Rosario, Santa Fe, Argentina",,
@@ -595,11 +602,13 @@ q,lat,lng
 "Mongsfeld al 800, Rosario, Santa Fe, Argentina",-32.9302733,-60.6730050
 "Monoambiente en alquiler de 32, Funes, Santa Fe, Argentina",,
 "Monoambiente en alquiler de 34, Rosario, Santa Fe, Argentina",,
+"Monoambiente en venta de 34, Rosario, Santa Fe, Argentina",,
 "Monoambiente en venta de 38, Rosario, Santa Fe, Argentina",,
 "Monroe 2900, Rosario, Santa Fe, Argentina",-32.9499864,-60.6646493
 "Montevideo  al 3800, Rosario, Santa Fe, Argentina",-32.9514994,-60.6665743
 "Montevideo 1344, Rosario, Santa Fe, Argentina",-32.9554784,-60.6439654
 "Montevideo 1685, Rosario, Santa Fe, Argentina",-32.9547469,-60.6486686
+"Montevideo 1753, Rosario, Santa Fe, Argentina",-32.9545596,-60.6496846
 "Montevideo 1930, Rosario, Santa Fe, Argentina",-32.9540210,-60.6520900
 "Montevideo 2076, Rosario, Santa Fe, Argentina",-32.9535690,-60.6540328
 "Montevideo 3800, Rosario, Santa Fe, Argentina",-32.9495271,-60.6773323
@@ -659,6 +668,8 @@ q,lat,lng
 "Pancho Ramirez 600, Granadero Baigorria, Santa Fe, Argentina",-32.8538074,-60.7156665
 "Pancho Ramirez al 600, Granadero Baigorria, Santa Fe, Argentina",-32.8539144,-60.7163945
 "Paraguay 1426, Rosario, Santa Fe, Argentina",-32.9531881,-60.6457356
+"Paraguay 1460, Rosario, Santa Fe, Argentina",-32.9535295,-60.6458218
+"Paraguay 2146, Rosario, Santa Fe, Argentina",-32.9614068,-60.6478095
 "Paraguay 373, Rosario, Santa Fe, Argentina",-32.9404634,-60.6424101
 "Parana  barrio Sentidos Lote 68, Rosario, Santa Fe, Argentina",,
 "Parana 1127, Rosario, Santa Fe, Argentina",-32.9410919,-60.6923397
@@ -799,6 +810,7 @@ q,lat,lng
 "San Juan  al 3000, Rosario, Santa Fe, Argentina",,
 "San Juan  al 600, Rosario, Santa Fe, Argentina",,
 "San Juan 1584, Rosario, Santa Fe, Argentina",-32.9489240,-60.6457187
+"San Juan 2053, Rosario, Santa Fe, Argentina",-32.9478972,-60.6522270
 "San Juan 2080, Rosario, Santa Fe, Argentina",-32.9476682,-60.6524068
 "San Juan 2587, Rosario, Santa Fe, Argentina",-32.9465985,-60.6593493
 "San Juan 3000, Rosario, Santa Fe, Argentina",-32.9454780,-60.6649507
@@ -883,6 +895,7 @@ q,lat,lng
 "Schiavone  al 200, Roldán, Santa Fe, Argentina",,
 "Schiavone 200, Roldán, Santa Fe, Argentina",,
 "Schweitzer 8821, Rosario, Santa Fe, Argentina",-32.9145771,-60.7562688
+"Schweitzer 9100, Rosario, Santa Fe, Argentina",-32.9123633,-60.7149573
 "Servando Bayo 1000, Rosario, Santa Fe, Argentina",-32.9406320,-60.6852371
 "Servando Bayo 1041, Rosario, Santa Fe, Argentina",-32.9412457,-60.6852508
 "Superi 200, Rosario, Santa Fe, Argentina",-32.8935762,-60.6894739
@@ -890,6 +903,7 @@ q,lat,lng
 "TISCORNIA 3000, Rosario, Santa Fe, Argentina",-32.9565950,-60.6677982
 "TUCUMAN 1300, Rosario, Santa Fe, Argentina",-32.9412829,-60.6396441
 "Tacuari 281, Granadero Baigorria, Santa Fe, Argentina",-32.8692882,-60.7049517
+"Terreno 1021, Rosario, Santa Fe, Argentina",,
 "Terreno desmontado 1000, Rosario, Santa Fe, Argentina",,
 "Terreno en Venta 360, Rosario, Santa Fe, Argentina",,
 "Terreno en esquina en venta de 364, Roldán, Santa Fe, Argentina",,
@@ -917,18 +931,35 @@ q,lat,lng
 "USD 115, Roldán, Santa Fe, Argentina",,
 "USD 120, Roldán, Santa Fe, Argentina",,
 "USD 140, Funes, Santa Fe, Argentina",,
+"USD 142, Funes, Santa Fe, Argentina",,
 "USD 170, Roldán, Santa Fe, Argentina",,
+"USD 197, Rosario, Santa Fe, Argentina",,
+"USD 198, Roldán, Santa Fe, Argentina",,
+"USD 203, Funes, Santa Fe, Argentina",,
+"USD 206, Rosario, Santa Fe, Argentina",,
+"USD 208, Funes, Santa Fe, Argentina",,
 "USD 210, Roldán, Santa Fe, Argentina",,
+"USD 219, Funes, Santa Fe, Argentina",,
 "USD 240, Rosario, Santa Fe, Argentina",,
 "USD 245, Rosario, Santa Fe, Argentina",,
 "USD 265, Funes, Santa Fe, Argentina",,
+"USD 269, Rosario, Santa Fe, Argentina",,
+"USD 280, Funes, Santa Fe, Argentina",,
 "USD 300, Funes, Santa Fe, Argentina",,
+"USD 310, Funes, Santa Fe, Argentina",,
 "USD 320, Funes, Santa Fe, Argentina",,
 "USD 335, Funes, Santa Fe, Argentina",,
+"USD 340, Rosario, Santa Fe, Argentina",,
 "USD 346, Rosario, Santa Fe, Argentina",,
+"USD 349, Funes, Santa Fe, Argentina",,
 "USD 350, Funes, Santa Fe, Argentina",,
+"USD 365, Rosario, Santa Fe, Argentina",,
+"USD 375, Rosario, Santa Fe, Argentina",,
 "USD 390, Rosario, Santa Fe, Argentina",,
+"USD 397, Rosario, Santa Fe, Argentina",,
+"USD 410, Rosario, Santa Fe, Argentina",,
 "USD 415, Funes, Santa Fe, Argentina",,
+"USD 420, Funes, Santa Fe, Argentina",,
 "USD 450, Funes, Santa Fe, Argentina",,
 "USD 455, Funes, Santa Fe, Argentina",,
 "USD 490, Funes, Santa Fe, Argentina",,
@@ -941,6 +972,9 @@ q,lat,lng
 "USD 690, Funes, Santa Fe, Argentina",,
 "USD 760, Rosario, Santa Fe, Argentina",,
 "USD 80, Funes, Santa Fe, Argentina",,
+"USD 80, Rosario, Santa Fe, Argentina",,
+"USD 84, Rosario, Santa Fe, Argentina",,
+"USD 89, Rosario, Santa Fe, Argentina",,
 "USD 90, Roldán, Santa Fe, Argentina",,
 "USD 97, Rosario, Santa Fe, Argentina",,
 "USD 98, Roldán, Santa Fe, Argentina",,
