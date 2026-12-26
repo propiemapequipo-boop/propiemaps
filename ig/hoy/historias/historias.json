@@ -1,74 +1,56 @@
 [
  {
   "archivo": "01.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-a-estrenar-de-2-dormitorios-98-m-rosario",
-  "mencion": "",
-  "publica": "Inmobiliaria Susana Ippoliti",
+  "link": "https://www.expertias.com.ar/propiedad/amplio-loft-65m2-al-frente-en-wheelwright-1700-centro-rio-amenities-6536332",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
   "operacion": "Venta",
-  "precio": "US$ 219.030",
+  "precio": "US$ 130.000",
   "barrio": "Centro"
  },
  {
   "archivo": "02.jpg",
-  "link": "https://siinmobiliaria.com/propiedades/7847213-monoambiente-en-venta-con-balcon-en-centro-rosario",
-  "mencion": "@inmobiliaria.si",
-  "publica": "SI Inmobiliaria",
+  "link": "https://dunod.com.ar/inmueble/pasaje-1519-9068-c/",
+  "mencion": "@dunodpropiedades",
+  "publica": "Dunod Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 80.850",
-  "barrio": "Centro"
+  "precio": "US$ 1.000.000",
+  "barrio": "Rosario"
  },
  {
   "archivo": "03.jpg",
-  "link": "https://www.cosapropiedades.com/p/8559381-Departamento-en-Venta-en-Centro-San-Juan-2053",
-  "mencion": "@cosa_propiedades",
-  "publica": "CoSa Propiedades",
+  "link": "https://www.norteinmobiliaria.com.ar/p/8408009-Terreno-en-Venta-en-Granadero-Baigorria-Saavedra--al-2500",
+  "mencion": "@norteinmobiliariagb",
+  "publica": "Norte Inmobiliaria",
   "operacion": "Venta",
-  "precio": "US$ 340.000",
-  "barrio": "Centro"
+  "precio": "US$ 42.000",
+  "barrio": "Granadero Baigorria"
  },
  {
   "archivo": "04.jpg",
-  "link": "https://propia.com.ar/propiedad/monoambiente-en-venta-en-barrio-lourdes-al-frente-y-super-luminoso",
+  "link": "https://www.cominipropiedades.com.ar/p/5528956-Departamento-en-Venta-en-Rosario-Alem--al-2300",
   "mencion": "",
-  "publica": "FARINA Inmobiliaria",
+  "publica": "Comini Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 52.000",
-  "barrio": "Nuestra Sra. de Lourdes"
- },
- {
-  "archivo": "05.jpg",
-  "link": "https://propia.com.ar/propiedad/casa-en-funes-361132",
-  "mencion": "",
-  "publica": "C&P Inmobiliaria",
-  "operacion": "Alquiler",
-  "precio": "AR$ 2.000.000",
+  "precio": "US$ 65.600",
   "barrio": "Funes"
  },
  {
-  "archivo": "06.jpg",
-  "link": "https://www.mapropiedades.com.ar/propiedades/98679-venta-casa-3-dormitorios-con-pileta-y-amplio-jardin-schweitzer-9100-fisherton-rosario",
-  "mencion": "@mapropiedades",
-  "publica": "MA Propiedades",
-  "operacion": "Venta",
-  "precio": "US$ 315.000",
-  "barrio": "Fisherton"
- },
- {
-  "archivo": "07.jpg",
-  "link": "https://propia.com.ar/propiedad/alquiler-temporario-en-roldan-casa-con-1000m2-parque-pileta-y-gran-galeria-2",
+  "archivo": "05.jpg",
+  "link": "https://propia.com.ar/propiedad/departamento-dos-dormitorios-alquiler-abasto-rosario",
   "mencion": "",
-  "publica": "Inmobiliaria matriculada",
+  "publica": "Abdelmalek Ak Bienes Raíces + Inversiones",
   "operacion": "Alquiler",
-  "precio": "AR$ 2.700",
-  "barrio": "Roldán"
+  "precio": "AR$ 1.300.000",
+  "barrio": "Barrio del Abasto"
  },
  {
-  "archivo": "08.jpg",
-  "link": "https://propia.com.ar/propiedad/laprida-3929-importante-local-comercial-rosario-santa-fe-argentina",
-  "mencion": "",
-  "publica": "Arijón Inmobiliaria",
+  "archivo": "06.jpg",
+  "link": "https://www.expertias.com.ar/propiedad/departamento-de-2-dormitorios-en-venta-al-pozo-full-amenities-pileta-8457821",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
   "operacion": "Venta",
-  "precio": "US$ 340.000",
-  "barrio": "Gral. las Heras"
+  "precio": "US$ 211.200",
+  "barrio": "Rosario"
  }
 ]
