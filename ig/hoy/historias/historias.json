@@ -1,56 +1,74 @@
 [
  {
   "archivo": "01.jpg",
-  "link": "https://www.expertias.com.ar/propiedad/amplio-loft-65m2-al-frente-en-wheelwright-1700-centro-rio-amenities-6536332",
+  "link": "https://www.expertias.com.ar/propiedad/departamento-en-venta-un-ambiente-con-balcon-amenities-8513737",
   "mencion": "@expertias.propiedades",
   "publica": "Expertias",
   "operacion": "Venta",
-  "precio": "US$ 130.000",
-  "barrio": "Centro"
+  "precio": "US$ 80.850",
+  "barrio": "Rosario"
  },
  {
   "archivo": "02.jpg",
-  "link": "https://dunod.com.ar/inmueble/pasaje-1519-9068-c/",
+  "link": "https://dunod.com.ar/inmueble/bv-orono-1101/",
   "mencion": "@dunodpropiedades",
   "publica": "Dunod Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 1.000.000",
+  "precio": "US$ 390.000",
   "barrio": "Rosario"
  },
  {
   "archivo": "03.jpg",
-  "link": "https://www.norteinmobiliaria.com.ar/p/8408009-Terreno-en-Venta-en-Granadero-Baigorria-Saavedra--al-2500",
-  "mencion": "@norteinmobiliariagb",
-  "publica": "Norte Inmobiliaria",
+  "link": "https://propia.com.ar/propiedad/departamento-bauen-los-pasos",
+  "mencion": "",
+  "publica": "Imversor Negocios Inmobiliarios",
   "operacion": "Venta",
-  "precio": "US$ 42.000",
-  "barrio": "Granadero Baigorria"
+  "precio": "US$ 99.500",
+  "barrio": "Antártida Argentina"
  },
  {
   "archivo": "04.jpg",
-  "link": "https://www.cominipropiedades.com.ar/p/5528956-Departamento-en-Venta-en-Rosario-Alem--al-2300",
+  "link": "https://propia.com.ar/propiedad/localamplio-local-en-alquiler-san-martn-716-colectora-ruta-9",
   "mencion": "",
-  "publica": "Comini Propiedades",
-  "operacion": "Venta",
-  "precio": "US$ 65.600",
+  "publica": "Calma Propiedades",
+  "operacion": "Alquiler",
+  "precio": "AR$ 2.200.000",
   "barrio": "Funes"
  },
  {
   "archivo": "05.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-dos-dormitorios-alquiler-abasto-rosario",
+  "link": "https://propia.com.ar/propiedad/casa-a-4-cuadras-del-rio",
   "mencion": "",
-  "publica": "Abdelmalek Ak Bienes Raíces + Inversiones",
-  "operacion": "Alquiler",
-  "precio": "AR$ 1.300.000",
-  "barrio": "Barrio del Abasto"
+  "publica": "Ramasco Padilla Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 179.000",
+  "barrio": "Centro"
  },
  {
   "archivo": "06.jpg",
-  "link": "https://www.expertias.com.ar/propiedad/departamento-de-2-dormitorios-en-venta-al-pozo-full-amenities-pileta-8457821",
-  "mencion": "@expertias.propiedades",
-  "publica": "Expertias",
+  "link": "https://propia.com.ar/propiedad/casa-interna-de-pasillo-en-pa",
+  "mencion": "",
+  "publica": "nrg propiedades",
   "operacion": "Venta",
-  "precio": "US$ 211.200",
-  "barrio": "Rosario"
+  "precio": "US$ 25.000",
+  "barrio": "Triangulo y Moderno"
+ },
+ {
+  "archivo": "07.jpg",
+  "link": "https://www.cominipropiedades.com.ar/p/9865867-Terreno-en-Venta-en-Martin-Buenos-Aires-al-1200",
+  "mencion": "",
+  "publica": "Comini Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 750.000",
+  "barrio": "Martin"
+ },
+ {
+  "archivo": "08.jpg",
+  "link": "https://www.norteinmobiliaria.com.ar/p/7374273-Terreno-en-Venta-en-Campos-de-Ibarlucea-Los-ciruelos-Terreno-58",
+  "mencion": "@norteinmobiliariagb",
+  "publica": "Norte Inmobiliaria",
+  "operacion": "Venta",
+  "precio": "US$ 17.500",
+  "barrio": "Ibarlucea"
  }
 ]

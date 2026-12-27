@@ -1,2 +1,1 @@
-@cosa_propiedades
-@funesinmobiliaria
+@inmobiliaria.si
