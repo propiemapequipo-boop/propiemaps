@@ -31,6 +31,7 @@ q,lat,lng
 "ARS 820, Roldán, Santa Fe, Argentina",,
 "ARS 870, Roldán, Santa Fe, Argentina",,
 "ARS 870, Rosario, Santa Fe, Argentina",,
+"AV PELLEGRINI 3732, Rosario, Santa Fe, Argentina",-32.9507178,-60.6768865
 "AV. SANTA FE 880, Granadero Baigorria, Santa Fe, Argentina",-32.8545669,-60.7136093
 "AYACUCHO 1200, Rosario, Santa Fe, Argentina",-32.9533833,-60.6282758
 "AYACUCHO 1900, Rosario, Santa Fe, Argentina",-32.9614962,-60.6302616
@@ -530,6 +531,7 @@ q,lat,lng
 "Los Paraisos al 2200, Funes, Santa Fe, Argentina",-32.9271344,-60.7917851
 "Los Robles 100, Funes, Santa Fe, Argentina",-32.9242252,-60.7900460
 "Los Robles al 100, Funes, Santa Fe, Argentina",-32.9243207,-60.7931355
+"Los ciruelos Terreno 58, Ibarlucea, Santa Fe, Argentina",,
 "Lote 058, Funes, Santa Fe, Argentina",,
 "Lote 153, Roldán, Santa Fe, Argentina",-32.9000832,-60.9066116
 "Lote 157, Funes, Santa Fe, Argentina",-32.9168704,-60.8105603
@@ -602,6 +604,7 @@ q,lat,lng
 "Mitre al 200, Rosario, Santa Fe, Argentina",-32.9748372,-60.6467244
 "Mongsfeld 800, Rosario, Santa Fe, Argentina",-32.9292717,-60.6754455
 "Mongsfeld al 800, Rosario, Santa Fe, Argentina",-32.9302733,-60.6730050
+"Monoambiente  Santa Fe 2600, Rosario, Santa Fe, Argentina",,
 "Monoambiente en alquiler de 32, Funes, Santa Fe, Argentina",,
 "Monoambiente en alquiler de 34, Rosario, Santa Fe, Argentina",,
 "Monoambiente en venta de 34, Rosario, Santa Fe, Argentina",,
@@ -708,6 +711,7 @@ q,lat,lng
 "Pje Jujuy 3300, Granadero Baigorria, Santa Fe, Argentina",,
 "Pje. Ricardone 1270, Rosario, Santa Fe, Argentina",,
 "Presidente Roca 1300, Rosario, Santa Fe, Argentina",-32.9514480,-60.6467186
+"Presidente Roca 2300, Rosario, Santa Fe, Argentina",-32.9627965,-60.6496120
 "Presidente Roca al 1300, Rosario, Santa Fe, Argentina",-33.0135667,-60.6555367
 "Progresion de Rp 34, Funes, Santa Fe, Argentina",,
 "Provincias Unidas  al 500, Funes, Santa Fe, Argentina",,
@@ -992,6 +996,7 @@ q,lat,lng
 "Urquiza al 2000, Rosario, Santa Fe, Argentina",-32.9421378,-60.6533329
 "VELEZ SARFIELD 500, Rosario, Santa Fe, Argentina",,
 "VELEZ SARFIELD al 500, Rosario, Santa Fe, Argentina",,
+"VENTA TERRENO DE 830, Rosario, Santa Fe, Argentina",,
 "VIAMONTE 800, Rosario, Santa Fe, Argentina",-32.9659891,-60.6387757
 "VIAMONTE al 800, Rosario, Santa Fe, Argentina",-32.9570498,-60.7176302
 "VIRASORO 1374, Rosario, Santa Fe, Argentina",-32.9691637,-60.6478277
