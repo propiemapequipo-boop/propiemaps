@@ -1,6 +1,7 @@
 q,lat,lng
 "1 de Mayo 1321, Rosario, Santa Fe, Argentina",-32.9577983,-60.6321747
 "16 de Enero 9117, Rosario, Santa Fe, Argentina",-32.9070309,-60.7630693
+"24 DE SEPTIEMBRE 1287, Rosario, Santa Fe, Argentina",-32.9798352,-60.6492209
 "3 De Febrero 2025, Rosario, Santa Fe, Argentina",-32.9505688,-60.6526076
 "3 De Febrero 295, Rosario, Santa Fe, Argentina",-32.9547404,-60.6283910
 "3 De Febrero 458, Rosario, Santa Fe, Argentina",-32.9542817,-60.6306668
@@ -37,6 +38,7 @@ q,lat,lng
 "AYACUCHO 1900, Rosario, Santa Fe, Argentina",-32.9614962,-60.6302616
 "AYACUCHO al 1200, Rosario, Santa Fe, Argentina",-32.9828337,-60.6357361
 "AZHARES DEL PARANA  BSE  68, Rosario, Santa Fe, Argentina",,
+"Acevedo Bis 700, Rosario, Santa Fe, Argentina",,
 "Agrelo  al 1200, Rosario, Santa Fe, Argentina",-32.8914311,-60.6918681
 "Agrelo 1000, Rosario, Santa Fe, Argentina",-32.9046752,-60.6877135
 "Agrelo 1200, Rosario, Santa Fe, Argentina",-32.9020952,-60.6884987
@@ -178,6 +180,7 @@ q,lat,lng
 "Bv. Oroño 1101, Rosario, Santa Fe, Argentina",-33.0067215,-60.6650898
 "Bv. Oroño 1186, Rosario, Santa Fe, Argentina",-33.0067215,-60.6650898
 "Bv. Rondeau 3782, Rosario, Santa Fe, Argentina",,
+"Bv. Segui 2400, Funes, Santa Fe, Argentina",,
 "CALLAO 1300, Rosario, Santa Fe, Argentina",-32.9487317,-60.6617675
 "CALLAO al 1300, Rosario, Santa Fe, Argentina",-32.9651989,-60.6658128
 "CATAMARCA 1670, Rosario, Santa Fe, Argentina",-32.9391511,-60.6444701
@@ -367,6 +370,7 @@ q,lat,lng
 "Garzon 200, Rosario, Santa Fe, Argentina",-32.9234170,-60.7063663
 "General Lopez 500, Villa Gobernador Gálvez, Santa Fe, Argentina",-33.0167180,-60.6139121
 "General Lopez al 500, Rosario, Santa Fe, Argentina",-32.7500481,-60.7352899
+"General Paz 500, Funes, Santa Fe, Argentina",-32.9173453,-60.7944337
 "Genova 1100, Rosario, Santa Fe, Argentina",-32.9149499,-60.6792027
 "Genova 1300, Rosario, Santa Fe, Argentina",-32.9150366,-60.6817254
 "Genova 800, Rosario, Santa Fe, Argentina",-32.9148677,-60.6754517
@@ -537,6 +541,7 @@ q,lat,lng
 "Lote 157, Funes, Santa Fe, Argentina",-32.9168704,-60.8105603
 "Lote 158, Funes, Santa Fe, Argentina",-32.9168704,-60.8105603
 "Lote 177, Roldán, Santa Fe, Argentina",-32.9000832,-60.9066116
+"Lote 184, Ibarlucea, Santa Fe, Argentina",-32.8523641,-60.7893617
 "Lote 185, Ibarlucea, Santa Fe, Argentina",-32.8523641,-60.7893617
 "Lote en venta de 1042, Roldán, Santa Fe, Argentina",,
 "Lote en venta de 570, Roldán, Santa Fe, Argentina",,
@@ -860,6 +865,7 @@ q,lat,lng
 "Santa Fe  al 800, Granadero Baigorria, Santa Fe, Argentina",-32.8545638,-60.7135316
 "Santa Fe 2298, Rosario, Santa Fe, Argentina",-32.9420490,-60.6542718
 "Santa Fe 2300, Rosario, Santa Fe, Argentina",-32.9449998,-60.6385682
+"Santa Fe 300, Funes, Santa Fe, Argentina",-32.9212644,-60.7933368
 "Santa Fe 3300, Rosario, Santa Fe, Argentina",-32.9396723,-60.6676931
 "Santa Fe 4000, Rosario, Santa Fe, Argentina",-32.9379616,-60.6772301
 "Santa Fe 800, Granadero Baigorria, Santa Fe, Argentina",-32.8545638,-60.7135316
