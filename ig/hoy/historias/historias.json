@@ -1,74 +1,74 @@
 [
  {
   "archivo": "01.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-de-2-dormitorios-mas-cochera-en-venta-torre-brisa-fundar",
+  "link": "https://propia.com.ar/propiedad/casa-dos-plantas-3-dormitorios-funes-hills-miraflores-325508",
   "mencion": "",
-  "publica": "SG Inmobiliaria",
+  "publica": "Imversor Negocios Inmobiliarios",
   "operacion": "Venta",
-  "precio": "US$ 300.000",
-  "barrio": "Lisandro de la Torre"
- },
- {
-  "archivo": "02.jpg",
-  "link": "https://www.scpropiedades.com/site/properties/599737/venta-local-interno-tierra-de-suenos-2-big-shop",
-  "mencion": "",
-  "publica": "Sofía Cicchitti",
-  "operacion": "Venta",
-  "precio": "US$ 24.000",
-  "barrio": "Roldán"
- },
- {
-  "archivo": "03.jpg",
-  "link": "https://www.cominipropiedades.com.ar/p/8417827-Casa-en-Venta-en-Funes-Santa-Fe-al-6100",
-  "mencion": "",
-  "publica": "Comini Propiedades",
-  "operacion": "Venta",
-  "precio": "US$ 168.000",
+  "precio": "US$ 420.000",
   "barrio": "Funes"
  },
  {
-  "archivo": "04.jpg",
-  "link": "https://propia.com.ar/propiedad/ph-23-dormitorios-barrio-martn-17",
+  "archivo": "02.jpg",
+  "link": "https://propia.com.ar/propiedad/alquiler-departamento-1-dormitorio-rosario-centro-9",
   "mencion": "",
-  "publica": "Inmobiliaria Bianchi",
-  "operacion": "Venta",
-  "precio": "US$ 105.000",
+  "publica": "Inmobiliaria matriculada",
+  "operacion": "Alquiler",
+  "precio": "AR$ 700.000",
   "barrio": "Centro"
  },
  {
-  "archivo": "05.jpg",
-  "link": "https://propia.com.ar/propiedad/lote-en-venta-punta-chacra-2",
-  "mencion": "",
-  "publica": "Estudio Innova",
+  "archivo": "03.jpg",
+  "link": "https://www.norteinmobiliaria.com.ar/p/7250873-Casa-en-Venta-en-Granadero-Baigorria-Arenales--200",
+  "mencion": "@norteinmobiliariagb",
+  "publica": "Norte Inmobiliaria",
   "operacion": "Venta",
-  "precio": "US$ 28.000",
+  "precio": "US$ 120.000",
+  "barrio": "Granadero Baigorria"
+ },
+ {
+  "archivo": "04.jpg",
+  "link": "https://propia.com.ar/propiedad/casa-en-venta-de-3-dormitorios-con-pileta-en-san-sebastin-funes-18",
+  "mencion": "",
+  "publica": "Inmobiliaria Susana Ippoliti",
+  "operacion": "Venta",
+  "precio": "US$ 730.000",
+  "barrio": "Funes"
+ },
+ {
+  "archivo": "05.jpg",
+  "link": "https://propia.com.ar/propiedad/vendo-casa-en-roldanbarrio-dpn-quijote2-dormitorios-y-pileta",
+  "mencion": "",
+  "publica": "Century 21 Revolution SA",
+  "operacion": "Venta",
+  "precio": "US$ 110.000",
   "barrio": "Roldán"
  },
  {
   "archivo": "06.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-en-excelente-estado-2-dormitorios",
-  "mencion": "",
-  "publica": "Estudio Plaza",
-  "operacion": "Alquiler",
-  "precio": "AR$ 1.300.000",
-  "barrio": "Alberdi"
+  "link": "https://propia.com.ar/propiedad/venta-local-comercial-ms-casa-en-planta-alta-barrio-lourdes-rosario",
+  "mencion": "@cosa_propiedades",
+  "publica": "CoSa Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 390.000",
+  "barrio": "Nuestra Sra. de Lourdes"
  },
  {
   "archivo": "07.jpg",
-  "link": "https://propia.com.ar/propiedad/venta-departamento-con-balcn-abasto-rosario-9",
+  "link": "https://propia.com.ar/propiedad/venta-departamento-dos-dormitorios-pichincha-12",
   "mencion": "",
-  "publica": "Crestale Propiedades S.A.",
+  "publica": "Acec Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 96.183",
-  "barrio": "Barrio del Abasto"
+  "precio": "US$ 245.000",
+  "barrio": "Alberto Olmedo"
  },
  {
   "archivo": "08.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-monoambiente-8038",
+  "link": "https://propia.com.ar/propiedad/las-delicias-1200-casa-3-dormitorios-con-cochera",
   "mencion": "",
-  "publica": "Kailan",
-  "operacion": "Alquiler",
-  "precio": "AR$ 350.000",
-  "barrio": "Luis Agote"
+  "publica": "Gr Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 99.000",
+  "barrio": "Nuestra Sra. de la Guardia"
  }
 ]
