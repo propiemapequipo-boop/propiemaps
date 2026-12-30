@@ -7,6 +7,7 @@ q,lat,lng
 "3 De Febrero 458, Rosario, Santa Fe, Argentina",-32.9542817,-60.6306668
 "3 Dormitorios Zeballos 300, Rosario, Santa Fe, Argentina",,
 "3 de Febrero 400, Rosario, Santa Fe, Argentina",-32.9544277,-60.6298002
+"9 DE JULIO 3036, Rosario, Santa Fe, Argentina",-32.9490809,-60.6665159
 "9 DE JULIO 600, Rosario, Santa Fe, Argentina",-32.9550904,-60.6329682
 "9 DE JULIO al 600, Rosario, Santa Fe, Argentina",-32.9476074,-60.6748443
 "9 De Julio 358, Rosario, Santa Fe, Argentina",-32.9556948,-60.6295888
@@ -45,10 +46,12 @@ q,lat,lng
 "Agrelo al 1000, Rosario, Santa Fe, Argentina",-32.9081605,-60.6869882
 "Agustin Alvarez 400, Rosario, Santa Fe, Argentina",-32.8828626,-60.6904810
 "Agustin Alvarez al 400, Rosario, Santa Fe, Argentina",-32.8830032,-60.6925732
+"Agustín Alvarez 200, Rosario, Santa Fe, Argentina",-32.8828047,-60.6888584
 "Aldea Tenis I Av. Jorge Newbery 9041, Rosario, Santa Fe, Argentina",,
 "Alem 2300, Funes, Santa Fe, Argentina",-32.9183972,-60.8357040
 "Alquiler Rawson 374, Pueblo Esther, Santa Fe, Argentina",,
 "Alsina  al 2165, Funes, Santa Fe, Argentina",-32.9031907,-60.7946083
+"Alto 2. Central  Argentino 100, Rosario, Santa Fe, Argentina",,
 "Alto 5712, Pueblo Esther, Santa Fe, Argentina",-33.0833759,-60.5904888
 "Alvarez Condarco bis  al 600, Rosario, Santa Fe, Argentina",,
 "Alvarez Condarco bis 600, Rosario, Santa Fe, Argentina",,
@@ -86,6 +89,7 @@ q,lat,lng
 "Av Francia al 1100, Rosario, Santa Fe, Argentina",-33.0052916,-60.6778146
 "Av Fuerza Aerea 3100, Funes, Santa Fe, Argentina",-32.9276051,-60.7700289
 "Av Fuerza Aerea al 3100, Funes, Santa Fe, Argentina",-32.9276051,-60.7700289
+"Av Real 9500, Rosario, Santa Fe, Argentina",-32.9176285,-60.7610937
 "Av San Martin  al 3400, Rosario, Santa Fe, Argentina",-32.9678257,-60.6420123
 "Av San Martin  al 700, Rosario, Santa Fe, Argentina",,
 "Av San Martin 3400, Granadero Baigorria, Santa Fe, Argentina",-32.8371472,-60.7096182
@@ -149,6 +153,7 @@ q,lat,lng
 "Braille 1000, Rosario, Santa Fe, Argentina",-32.8828587,-60.6983233
 "Brown 1779, Rosario, Santa Fe, Argentina",-32.9355396,-60.6451168
 "Brown 1800, Rosario, Santa Fe, Argentina",-32.9353491,-60.6452993
+"Brown 1876, Rosario, Santa Fe, Argentina",-32.9351529,-60.6464147
 "Brown 1970, Rosario, Santa Fe, Argentina",-32.9349268,-60.6477002
 "Brown 2300, Rosario, Santa Fe, Argentina",-32.9341503,-60.6521730
 "Brown 2734, Rosario, Santa Fe, Argentina",-32.9330596,-60.6582752
@@ -203,6 +208,7 @@ q,lat,lng
 "Calle 12, Pueblo Esther, Santa Fe, Argentina",-33.0827456,-60.5873564
 "Calle Cordoba 5686, Pueblo Esther, Santa Fe, Argentina",,
 "Campbell 900, Funes, Santa Fe, Argentina",,
+"Campo en Venta 2650, Rosario, Santa Fe, Argentina",,
 "Candelaria 1980, Funes, Santa Fe, Argentina",-32.9196319,-60.8133093
 "Carballo 500, Rosario, Santa Fe, Argentina",-32.9221879,-60.6858502
 "Carballo al 500, Rosario, Santa Fe, Argentina",-32.9222424,-60.6812660
@@ -295,8 +301,10 @@ q,lat,lng
 "Del Arroyo al 96, Roldán, Santa Fe, Argentina",,
 "Departamento en Mitre 1480, Rosario, Santa Fe, Argentina",,
 "Depósito 2700, Rosario, Santa Fe, Argentina",-32.9098921,-60.7260029
+"Derqui 6100, Funes, Santa Fe, Argentina",,
 "Dolfines . Av Plaza de Mayo 2820, Rosario, Santa Fe, Argentina",,
 "Dorrego  43, Rosario, Santa Fe, Argentina",-32.9356775,-60.6468981
+"Dorrego 1100, Rosario, Santa Fe, Argentina",-32.9480880,-60.6501647
 "Dorrego 139, Rosario, Santa Fe, Argentina",-32.9367704,-60.6471834
 "Dorrego 1400, Funes, Santa Fe, Argentina",-32.9245361,-60.8084332
 "Dorrego 1409, Rosario, Santa Fe, Argentina",-32.9520855,-60.6510514
@@ -500,6 +508,7 @@ q,lat,lng
 "Jujuy 2118, Rosario, Santa Fe, Argentina",-32.9356678,-60.6501640
 "Jujuy 3000, Rosario, Santa Fe, Argentina",-32.9335697,-60.6619409
 "Julio  749, Rosario, Santa Fe, Argentina",-32.9429967,-60.7582946
+"Julio 1246, Rosario, Santa Fe, Argentina",-32.9429967,-60.7582946
 "Julio 1345, Rosario, Santa Fe, Argentina",-32.9429967,-60.7582946
 "Julio 1849, Rosario, Santa Fe, Argentina",-32.9429967,-60.7582946
 "Julio 3200, Rosario, Santa Fe, Argentina",-32.9429967,-60.7582946
@@ -545,6 +554,7 @@ q,lat,lng
 "Los Naranjos al 2500, Granadero Baigorria, Santa Fe, Argentina",-32.8627905,-60.6975746
 "Los Paraisos 2200, Funes, Santa Fe, Argentina",-32.9260772,-60.7919324
 "Los Paraisos al 2200, Funes, Santa Fe, Argentina",-32.9271344,-60.7917851
+"Los Pinos 4  Ruta 18, Rosario, Santa Fe, Argentina",,
 "Los Robles 100, Funes, Santa Fe, Argentina",-32.9242252,-60.7900460
 "Los Robles al 100, Funes, Santa Fe, Argentina",-32.9243207,-60.7931355
 "Los ciruelos Terreno 58, Ibarlucea, Santa Fe, Argentina",,
@@ -557,8 +567,10 @@ q,lat,lng
 "Lote 185, Ibarlucea, Santa Fe, Argentina",-32.8523641,-60.7893617
 "Lote 253, Funes, Santa Fe, Argentina",-32.9168704,-60.8105603
 "Lote 382, Funes, Santa Fe, Argentina",,
+"Lote 396, Funes, Santa Fe, Argentina",,
 "Lote 910, Funes, Santa Fe, Argentina",,
 "Lote 911, Funes, Santa Fe, Argentina",,
+"Lote de 1000, Rosario, Santa Fe, Argentina",,
 "Lote en venta de 1042, Roldán, Santa Fe, Argentina",,
 "Lote en venta de 500, Funes, Santa Fe, Argentina",,
 "Lote en venta de 570, Roldán, Santa Fe, Argentina",,
@@ -579,6 +591,7 @@ q,lat,lng
 "Maipu  al 600, Funes, Santa Fe, Argentina",-32.9139999,-60.7959284
 "Maipu 1600, Rosario, Santa Fe, Argentina",-32.9565285,-60.6378351
 "Maipu 600, Funes, Santa Fe, Argentina",-32.9139144,-60.7960393
+"Maipu 800, Rosario, Santa Fe, Argentina",-32.9470037,-60.6352518
 "Maipu 966, Rosario, Santa Fe, Argentina",-32.9490679,-60.6358168
 "Malabia 190, Rosario, Santa Fe, Argentina",-32.9158925,-60.7599118
 "Mar del Plata al 2300, Funes, Santa Fe, Argentina",-32.9137452,-60.8647647
@@ -586,6 +599,7 @@ q,lat,lng
 "Marcos Paz al 5400, Rosario, Santa Fe, Argentina",-32.9391879,-60.7173239
 "Marull 500, Rosario, Santa Fe, Argentina",-32.9056179,-60.6865387
 "Marull al 500, Rosario, Santa Fe, Argentina",-32.9066211,-60.6908309
+"Matacos 300, Funes, Santa Fe, Argentina",,
 "Matheu 24, Funes, Santa Fe, Argentina",-32.9283325,-60.8130117
 "Mayo  al 1800, Rosario, Santa Fe, Argentina",-32.9327803,-60.7230979
 "Mayo 1100, Rosario, Santa Fe, Argentina",-32.9327803,-60.7230979
@@ -667,6 +681,7 @@ q,lat,lng
 "Necochea 1717, Rosario, Santa Fe, Argentina",-32.9600887,-60.6268898
 "Necochea 1825, Rosario, Santa Fe, Argentina",-32.9612992,-60.6271754
 "Necochea 1903, Rosario, Santa Fe, Argentina",-32.9622459,-60.6274317
+"OV. LAGOS 1112, Rosario, Santa Fe, Argentina",-33.0164041,-60.6725655
 "Obeid 1457, Funes, Santa Fe, Argentina",-32.8990143,-60.8074168
 "Oficinas 36, Rosario, Santa Fe, Argentina",,
 "Olive 1400, Rosario, Santa Fe, Argentina",-32.9129108,-60.6830853
@@ -699,6 +714,7 @@ q,lat,lng
 "Paraguay 1426, Rosario, Santa Fe, Argentina",-32.9531881,-60.6457356
 "Paraguay 1460, Rosario, Santa Fe, Argentina",-32.9535295,-60.6458218
 "Paraguay 2146, Rosario, Santa Fe, Argentina",-32.9614068,-60.6478095
+"Paraguay 2500, Rosario, Santa Fe, Argentina",-32.9653649,-60.6487988
 "Paraguay 373, Rosario, Santa Fe, Argentina",-32.9404634,-60.6424101
 "Parana  barrio Sentidos Lote 68, Rosario, Santa Fe, Argentina",,
 "Parana 1127, Rosario, Santa Fe, Argentina",-32.9410919,-60.6923397
@@ -739,6 +755,7 @@ q,lat,lng
 "Progresion de Rp 34, Funes, Santa Fe, Argentina",,
 "Provincias Unidas  al 500, Funes, Santa Fe, Argentina",,
 "Provincias Unidas 500, Funes, Santa Fe, Argentina",,
+"Provincias Unidas Bis 300, Rosario, Santa Fe, Argentina",,
 "Pte. Roca 2497, Rosario, Santa Fe, Argentina",,
 "Pueblo Esther, Santa Fe, Argentina",-33.0788574,-60.5640762
 "Pueyrredon  al 1100, Granadero Baigorria, Santa Fe, Argentina",-32.8615431,-60.7041803
@@ -750,6 +767,7 @@ q,lat,lng
 "Pueyrredón 1218, Granadero Baigorria, Santa Fe, Argentina",-32.8594043,-60.7049436
 "Pueyrredón 1333, Rosario, Santa Fe, Argentina",-32.9497466,-60.6590113
 "Quesada 1500, Funes, Santa Fe, Argentina",-32.9057574,-60.8651930
+"RICARDONE 1290, Rosario, Santa Fe, Argentina",-32.9476903,-60.6411566
 "RICHIERI 200, Rosario, Santa Fe, Argentina",-32.9349026,-60.6611187
 "RICHIERI al 200, Rosario, Santa Fe, Argentina",-32.9332927,-60.6606542
 "RIOJA 1248, Rosario, Santa Fe, Argentina",-32.9472327,-60.6405117
@@ -808,6 +826,7 @@ q,lat,lng
 "Ruta  9 Garita 19, Funes, Santa Fe, Argentina",,
 "Ruta 11, Rosario, Santa Fe, Argentina",-32.9593609,-60.6617024
 "Ruta 21, Rosario, Santa Fe, Argentina",-33.0596815,-60.5958570
+"SALTA 1990, Rosario, Santa Fe, Argentina",-32.9371973,-60.6484868
 "SALTA 3503, Rosario, Santa Fe, Argentina",-32.9336374,-60.6694305
 "SAN JUAN  al 1400, Rosario, Santa Fe, Argentina",,
 "SAN JUAN  al 1900, Rosario, Santa Fe, Argentina",,
@@ -845,6 +864,7 @@ q,lat,lng
 "San Juan 2080, Rosario, Santa Fe, Argentina",-32.9476682,-60.6524068
 "San Juan 2587, Rosario, Santa Fe, Argentina",-32.9465985,-60.6593493
 "San Juan 3000, Rosario, Santa Fe, Argentina",-32.9454780,-60.6649507
+"San Juan 347, Rosario, Santa Fe, Argentina",-32.9522319,-60.6286571
 "San Juan 600, Rosario, Santa Fe, Argentina",-32.9514694,-60.6320992
 "San Lorenzo 1142, Rosario, Santa Fe, Argentina",-32.9440432,-60.6382569
 "San Lorenzo 1142, San Lorenzo, Santa Fe, Argentina",-32.7920315,-60.7293709
@@ -857,6 +877,7 @@ q,lat,lng
 "San Lorenzo al 2900, Rosario, Santa Fe, Argentina",-32.9461986,-60.6329095
 "San Lorenzo al 5400, Rosario, Santa Fe, Argentina",-32.9352831,-60.7387065
 "San Luis  al 900, Rosario, Santa Fe, Argentina",,
+"San Luis 1076, Rosario, Santa Fe, Argentina",-32.9490719,-60.6384002
 "San Luis 2400, Rosario, Santa Fe, Argentina",-32.9458292,-60.6564675
 "San Luis 2500, Rosario, Santa Fe, Argentina",-32.9456068,-60.6577888
 "San Luis 441, Rosario, Santa Fe, Argentina",-32.9507463,-60.6296399
@@ -945,6 +966,9 @@ q,lat,lng
 "Terreno en venta de 440, Roldán, Santa Fe, Argentina",,
 "Terreno en venta de 500, Funes, Santa Fe, Argentina",,
 "Terreno en venta de 591, Roldán, Santa Fe, Argentina",,
+"Terreno en venta de 621, Funes, Santa Fe, Argentina",,
+"Terreno en venta de 847, Funes, Santa Fe, Argentina",,
+"Terreno en venta de 875, Funes, Santa Fe, Argentina",,
 "Terreno en venta de 930, Funes, Santa Fe, Argentina",,
 "Terreno interno de 497, Rosario, Santa Fe, Argentina",,
 "Tucuman 1300, Rosario, Santa Fe, Argentina",-32.9412829,-60.6396441
@@ -958,6 +982,7 @@ q,lat,lng
 "Tucumán 3251, Rosario, Santa Fe, Argentina",-32.9366142,-60.6664579
 "URQUIZA  al 4100, Rosario, Santa Fe, Argentina",-32.9263738,-60.7562002
 "URQUIZA 2000, Rosario, Santa Fe, Argentina",-32.9407181,-60.6494484
+"URQUIZA 2256, Rosario, Santa Fe, Argentina",-32.9400220,-60.6531863
 "URQUIZA 4100, Rosario, Santa Fe, Argentina",-32.9355862,-60.6779400
 "URQUIZA al 2000, Rosario, Santa Fe, Argentina",-32.9421378,-60.6533329
 "URUGUAY 1300, Rosario, Santa Fe, Argentina",-32.9762307,-60.6483835
@@ -965,6 +990,7 @@ q,lat,lng
 "USD 115, Funes, Santa Fe, Argentina",,
 "USD 115, Roldán, Santa Fe, Argentina",,
 "USD 120, Roldán, Santa Fe, Argentina",,
+"USD 129, Funes, Santa Fe, Argentina",,
 "USD 140, Funes, Santa Fe, Argentina",,
 "USD 142, Funes, Santa Fe, Argentina",,
 "USD 156, Funes, Santa Fe, Argentina",,
@@ -1072,6 +1098,7 @@ q,lat,lng
 "Yacht. Jose Hernandez  al 1200, Rosario, Santa Fe, Argentina",,
 "Yacht. Jose Hernandez 1200, Rosario, Santa Fe, Argentina",,
 "Zeballos  al 500, Rosario, Santa Fe, Argentina",-32.9539226,-60.6464277
+"Zeballos 124, Rosario, Santa Fe, Argentina",-32.9574649,-60.6266622
 "Zeballos 1900, Rosario, Santa Fe, Argentina",-32.9529602,-60.6511985
 "Zeballos 1931, Rosario, Santa Fe, Argentina",-32.9529668,-60.6518320
 "Zeballos 500, Rosario, Santa Fe, Argentina",-32.9566895,-60.6318031
