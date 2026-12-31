@@ -1,74 +1,74 @@
 [
  {
   "archivo": "01.jpg",
-  "link": "https://propia.com.ar/propiedad/casa-dos-plantas-3-dormitorios-funes-hills-miraflores-325508",
+  "link": "https://propia.com.ar/propiedad/ecopueblo-alvear-todos-los-servicios-terreno-comercial-sobre-avenida-6",
   "mencion": "",
-  "publica": "Imversor Negocios Inmobiliarios",
+  "publica": "O\\'Feely Negocios Inmobiliarios",
   "operacion": "Venta",
-  "precio": "US$ 420.000",
-  "barrio": "Funes"
+  "precio": "US$ 30.960",
+  "barrio": "Alvear"
  },
  {
   "archivo": "02.jpg",
-  "link": "https://propia.com.ar/propiedad/alquiler-departamento-1-dormitorio-rosario-centro-9",
-  "mencion": "",
-  "publica": "Inmobiliaria matriculada",
-  "operacion": "Alquiler",
-  "precio": "AR$ 700.000",
+  "link": "https://siinmobiliaria.com/propiedades/900000775-departamento-1-dorm-con-balcon-en-centro-rosario",
+  "mencion": "@inmobiliaria.si",
+  "publica": "SI Inmobiliaria",
+  "operacion": "Venta",
+  "precio": "US$ 79.000",
   "barrio": "Centro"
  },
  {
   "archivo": "03.jpg",
-  "link": "https://www.norteinmobiliaria.com.ar/p/7250873-Casa-en-Venta-en-Granadero-Baigorria-Arenales--200",
-  "mencion": "@norteinmobiliariagb",
-  "publica": "Norte Inmobiliaria",
+  "link": "https://propia.com.ar/propiedad/venta-departamento-pasillo-nico-2-dormitorios-patio-y-terraza",
+  "mencion": "",
+  "publica": "Sidera Soluciones Inmobiliarias",
   "operacion": "Venta",
-  "precio": "US$ 120.000",
-  "barrio": "Granadero Baigorria"
+  "precio": "US$ 79.000",
+  "barrio": "España y Hospitales"
  },
  {
   "archivo": "04.jpg",
-  "link": "https://propia.com.ar/propiedad/casa-en-venta-de-3-dormitorios-con-pileta-en-san-sebastin-funes-18",
+  "link": "https://propia.com.ar/propiedad/2-dormitorios-con-patio-y-cochera-estrenar",
   "mencion": "",
-  "publica": "Inmobiliaria Susana Ippoliti",
-  "operacion": "Venta",
-  "precio": "US$ 730.000",
-  "barrio": "Funes"
+  "publica": "Luxor Negocios Inmobiliaria",
+  "operacion": "Alquiler",
+  "precio": "AR$ 1.100.000",
+  "barrio": "Antártida Argentina"
  },
  {
   "archivo": "05.jpg",
-  "link": "https://propia.com.ar/propiedad/vendo-casa-en-roldanbarrio-dpn-quijote2-dormitorios-y-pileta",
+  "link": "https://propia.com.ar/propiedad/venta-terreno-aguadas-lake-funes-333788",
   "mencion": "",
-  "publica": "Century 21 Revolution SA",
+  "publica": "Crestale Propiedades S.A.",
   "operacion": "Venta",
-  "precio": "US$ 110.000",
-  "barrio": "Roldán"
+  "precio": "US$ 85.000",
+  "barrio": "Funes"
  },
  {
   "archivo": "06.jpg",
-  "link": "https://propia.com.ar/propiedad/venta-local-comercial-ms-casa-en-planta-alta-barrio-lourdes-rosario",
-  "mencion": "@cosa_propiedades",
-  "publica": "CoSa Propiedades",
+  "link": "https://www.expertias.com.ar/propiedad/venta-permuta-casa-3-dormitorios-con-cochera-y-patio-14526153",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
   "operacion": "Venta",
-  "precio": "US$ 390.000",
-  "barrio": "Nuestra Sra. de Lourdes"
+  "precio": "US$ 95.000",
+  "barrio": "Rosario"
  },
  {
   "archivo": "07.jpg",
-  "link": "https://propia.com.ar/propiedad/venta-departamento-dos-dormitorios-pichincha-12",
+  "link": "https://propia.com.ar/propiedad/alquiler-amoblada-casa-en-cadaques-funes-hills-3",
   "mencion": "",
-  "publica": "Acec Propiedades",
-  "operacion": "Venta",
-  "precio": "US$ 245.000",
-  "barrio": "Alberto Olmedo"
+  "publica": "Ramírez Loy Propiedades",
+  "operacion": "Alquiler",
+  "precio": "US$ 3.000",
+  "barrio": "Funes"
  },
  {
   "archivo": "08.jpg",
-  "link": "https://propia.com.ar/propiedad/las-delicias-1200-casa-3-dormitorios-con-cochera",
-  "mencion": "",
-  "publica": "Gr Propiedades",
+  "link": "https://www.norteinmobiliaria.com.ar/p/7386029-Departamento-en-Venta-en-Granadero-Baigorria-San-Martin-1350-12A",
+  "mencion": "@norteinmobiliariagb",
+  "publica": "Norte Inmobiliaria",
   "operacion": "Venta",
-  "precio": "US$ 99.000",
-  "barrio": "Nuestra Sra. de la Guardia"
+  "precio": "US$ 187.000",
+  "barrio": "Granadero Baigorria"
  }
 ]
