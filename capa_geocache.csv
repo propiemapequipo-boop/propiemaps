@@ -1,4 +1,5 @@
 q,lat,lng
+"1 Dormitorio con Cochera Zeballos 300, Rosario, Santa Fe, Argentina",,
 "1 de Mayo 1321, Rosario, Santa Fe, Argentina",-32.9577983,-60.6321747
 "16 de Enero 9117, Rosario, Santa Fe, Argentina",-32.9070309,-60.7630693
 "24 DE SEPTIEMBRE 1287, Rosario, Santa Fe, Argentina",-32.9798352,-60.6492209
@@ -280,6 +281,7 @@ q,lat,lng
 "Cordoba 3500, Rosario, Santa Fe, Argentina",-32.9404873,-60.6707641
 "Cordoba al 3500, Rosario, Santa Fe, Argentina",-32.9481769,-60.6294547
 "Corrientes 1300, Rosario, Santa Fe, Argentina",-32.9519313,-60.6439322
+"Corrientes 1500, Rosario, Santa Fe, Argentina",-32.9541737,-60.6444998
 "Corrientes 729, Rosario, Santa Fe, Argentina",-32.9447975,-60.6420672
 "Corrientes 822, Rosario, Santa Fe, Argentina",-32.9459433,-60.6424322
 "Corrientes al 1300, Rosario, Santa Fe, Argentina",-32.9957011,-60.6535462
@@ -309,6 +311,7 @@ q,lat,lng
 "Dorrego 1400, Funes, Santa Fe, Argentina",-32.9245361,-60.8084332
 "Dorrego 1409, Rosario, Santa Fe, Argentina",-32.9520855,-60.6510514
 "Dorrego 2069, Pueblo Esther, Santa Fe, Argentina",-33.0811682,-60.5552587
+"Dorrego 2900, Funes, Santa Fe, Argentina",-32.9242077,-60.7993194
 "Dorrego 43, Rosario, Santa Fe, Argentina",-32.9356775,-60.6468981
 "Dorrego 48, Rosario, Santa Fe, Argentina",-32.9356963,-60.6470335
 "Dos lotes en venta de 962, Funes, Santa Fe, Argentina",,
@@ -525,6 +528,8 @@ q,lat,lng
 "La Lomita  al 200, Granadero Baigorria, Santa Fe, Argentina",-32.8703835,-60.7031699
 "La Lomita 200, Granadero Baigorria, Santa Fe, Argentina",-32.8703835,-60.7031699
 "La Paz 3494, Rosario, Santa Fe, Argentina",-32.9582546,-60.6751840
+"La Rastra 3042, Funes, Santa Fe, Argentina",-32.9255781,-60.8528110
+"La Republica 8223, Rosario, Santa Fe, Argentina",-32.9193895,-60.7398325
 "Laprida 3400, Rosario, Santa Fe, Argentina",-32.9773652,-60.6418932
 "Las  Casuarinas.  Tipas 300, Ibarlucea, Santa Fe, Argentina",,
 "Las  Casuarinas.  Tipas al 300, Ibarlucea, Santa Fe, Argentina",,
@@ -678,10 +683,12 @@ q,lat,lng
 "Nave de 4400, Funes, Santa Fe, Argentina",-32.9531016,-60.7806175
 "Naves en venta 20, Rosario, Santa Fe, Argentina",,
 "Necochea 1600, Rosario, Santa Fe, Argentina",-32.9584809,-60.6266096
+"Necochea 1700, Rosario, Santa Fe, Argentina",-32.9596031,-60.6268907
 "Necochea 1717, Rosario, Santa Fe, Argentina",-32.9600887,-60.6268898
 "Necochea 1825, Rosario, Santa Fe, Argentina",-32.9612992,-60.6271754
 "Necochea 1903, Rosario, Santa Fe, Argentina",-32.9622459,-60.6274317
 "OV. LAGOS 1112, Rosario, Santa Fe, Argentina",-33.0164041,-60.6725655
+"Obeid 1400, Funes, Santa Fe, Argentina",-32.8985593,-60.8070864
 "Obeid 1457, Funes, Santa Fe, Argentina",-32.8990143,-60.8074168
 "Oficinas 36, Rosario, Santa Fe, Argentina",,
 "Olive 1400, Rosario, Santa Fe, Argentina",-32.9129108,-60.6830853
@@ -716,6 +723,7 @@ q,lat,lng
 "Paraguay 2146, Rosario, Santa Fe, Argentina",-32.9614068,-60.6478095
 "Paraguay 2500, Rosario, Santa Fe, Argentina",-32.9653649,-60.6487988
 "Paraguay 373, Rosario, Santa Fe, Argentina",-32.9404634,-60.6424101
+"Paraguay 581, Rosario, Santa Fe, Argentina",-32.9429059,-60.6430328
 "Parana  barrio Sentidos Lote 68, Rosario, Santa Fe, Argentina",,
 "Parana 1127, Rosario, Santa Fe, Argentina",-32.9410919,-60.6923397
 "Parravicini  9125, Rosario, Santa Fe, Argentina",-32.9319877,-60.7623028
@@ -766,6 +774,7 @@ q,lat,lng
 "Pueyrredon al 1100, Rosario, Santa Fe, Argentina",-33.0080488,-60.6688591
 "Pueyrredón 1218, Granadero Baigorria, Santa Fe, Argentina",-32.8594043,-60.7049436
 "Pueyrredón 1333, Rosario, Santa Fe, Argentina",-32.9497466,-60.6590113
+"Punta del Quebracho  9100, Rosario, Santa Fe, Argentina",-32.9078725,-60.7563946
 "Quesada 1500, Funes, Santa Fe, Argentina",-32.9057574,-60.8651930
 "RICARDONE 1290, Rosario, Santa Fe, Argentina",-32.9476903,-60.6411566
 "RICHIERI 200, Rosario, Santa Fe, Argentina",-32.9349026,-60.6611187
@@ -843,6 +852,8 @@ q,lat,lng
 "SANTA FE al 1100, Rosario, Santa Fe, Argentina",-32.9474063,-60.6298874
 "SANTIAGO 108, Rosario, Santa Fe, Argentina",-32.9352327,-60.6540345
 "SARMIENTO 1925, Rosario, Santa Fe, Argentina",-32.9599440,-60.6414966
+"SCHWEITZER  9100, Rosario, Santa Fe, Argentina",-32.9123633,-60.7149573
+"SCHWEITZER  9110, Rosario, Santa Fe, Argentina",-32.9123633,-60.7149573
 "Saavedra 2500, Granadero Baigorria, Santa Fe, Argentina",-32.8457164,-60.7064284
 "Saenz 36, Granadero Baigorria, Santa Fe, Argentina",-32.8604661,-60.7035417
 "Salta 1371, Rosario, Santa Fe, Argentina",-32.9388321,-60.6401563
@@ -885,6 +896,7 @@ q,lat,lng
 "San Luis al 2400, Rosario, Santa Fe, Argentina",,
 "San Luis al 2500, Rosario, Santa Fe, Argentina",,
 "San Martin  al 800, Rosario, Santa Fe, Argentina",,
+"San Martin 1350, Granadero Baigorria, Santa Fe, Argentina",-32.8362531,-60.7099877
 "San Martin 1389, Rosario, Santa Fe, Argentina",-32.9539868,-60.6384408
 "San Martin 1600, Rosario, Santa Fe, Argentina",-32.9562723,-60.6391822
 "San Martin 800, Rosario, Santa Fe, Argentina",-32.9466441,-60.6367250
@@ -958,6 +970,7 @@ q,lat,lng
 "TUCUMAN 1300, Rosario, Santa Fe, Argentina",-32.9412829,-60.6396441
 "Tacuari 281, Granadero Baigorria, Santa Fe, Argentina",-32.8692882,-60.7049517
 "Terreno 1021, Rosario, Santa Fe, Argentina",,
+"Terreno 810, Funes, Santa Fe, Argentina",,
 "Terreno desmontado 1000, Rosario, Santa Fe, Argentina",,
 "Terreno en Venta 360, Rosario, Santa Fe, Argentina",,
 "Terreno en esquina en venta de 364, Roldán, Santa Fe, Argentina",,
@@ -1036,6 +1049,7 @@ q,lat,lng
 "USD 620, Rosario, Santa Fe, Argentina",,
 "USD 690, Funes, Santa Fe, Argentina",,
 "USD 760, Rosario, Santa Fe, Argentina",,
+"USD 79, Rosario, Santa Fe, Argentina",,
 "USD 80, Funes, Santa Fe, Argentina",,
 "USD 80, Rosario, Santa Fe, Argentina",,
 "USD 84, Rosario, Santa Fe, Argentina",,
@@ -1062,10 +1076,13 @@ q,lat,lng
 "Valparaiso al 1400, Rosario, Santa Fe, Argentina",-32.9712286,-60.6901921
 "Valparaíso 1224, Rosario, Santa Fe, Argentina",-32.9440793,-60.6832780
 "Velez Sarfield 910, Rosario, Santa Fe, Argentina",,
+"Venta Alsina 460, Funes, Santa Fe, Argentina",,
 "Venta Terreno 652, Funes, Santa Fe, Argentina",,
 "Venta Terreno 800, Funes, Santa Fe, Argentina",,
 "Venta casa con lote de 6200, Funes, Santa Fe, Argentina",,
 "Venta de Oficina de 20, Rosario, Santa Fe, Argentina",,
+"Venta departamento 1 dormitorio 60, Funes, Santa Fe, Argentina",,
+"Venta monoambiente en Alsina 460, Funes, Santa Fe, Argentina",,
 "Vera Mujica 600, Rosario, Santa Fe, Argentina",-32.9388104,-60.6663455
 "Vera Mújica   al 1400, Rosario, Santa Fe, Argentina",-33.0044618,-60.6792526
 "Vera Mújica 1400, Rosario, Santa Fe, Argentina",-32.9486104,-60.6688218
