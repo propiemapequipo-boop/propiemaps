@@ -46,7 +46,9 @@ def bajar_foto(url):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=20) as r:
             im = Image.open(io.BytesIO(r.read())).convert("RGB")
-        return im if im.width >= 400 else None
+        # fuera logos y placas: casi toda la imagen de un solo color
+        plano = max(n for n, _ in ImageOps.posterize(im.resize((120, 120)), 3).getcolors(14400)) / 14400
+        return im if im.width >= 400 and plano < 0.55 else None
     except Exception:
         return None
 
@@ -64,6 +66,7 @@ def logo(d, x, y, size=46):
 def limpiar(ps):
     for p in ps:
         if re.match(r"(?i)\s*(usd|us\$|u\$s|\$)", p.get("direccion", "")): p["direccion"] = ""
+        p["publica"] = p["publica"].replace("\\'", "'")
     return ps
 
 # ===== Control de datos: un aviso dudoso no se publica en Instagram =====
@@ -296,7 +299,7 @@ def reel_tema(nombre, ps, gancho, abajo, cierre_txt, caption, maximo=7):
     return carpeta
 
 def reels(props, num):
-    venta = [p for p in props if p["foto"] and p["operacion"] == "Venta" and p["moneda"] == "US$"]
+    venta = [p for p in props if p["foto"] and p["operacion"] == "Venta" and p["moneda"] == "US$" and p["tipo"] in VIVIENDA]
     hechos = []
     # 1) Las más baratas (precio real, sin mentir)
     viviendas = sorted([p for p in venta if p["tipo"] in ("Casa", "PH", "Departamento")], key=num)
