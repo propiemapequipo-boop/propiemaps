@@ -480,9 +480,11 @@ function filtered(){
 let DET={};   // fotos, resumen y datos de cada aviso: se baja solo la parte del aviso que se abre
 const parte=(u,n)=>{let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;return h%n};   // misma cuenta que propia.py
 const PDET={};
+const RESP="https://raw.githubusercontent.com/propiemapequipo-boop/propiemaps/main/";   // respaldo: si el sitio no tiene las partes, se leen del repositorio
 function cargarDet(u){if(!/propia\.com\.ar/.test(u))return Promise.resolve();const k=String(parte(u,256)).padStart(3,"0");
-  return PDET[k]=PDET[k]||new Promise(ok=>Papa.parse("det/"+k+".txt"+V,{download:true,header:true,skipEmptyLines:true,error:()=>{faltaDet();delete PDET[k];ok()},
-    complete:r=>{if(!(r.meta.fields||[]).includes("fotos")){faltaDet();delete PDET[k];ok();return}for(const d of r.data)if(d.ver_aviso)DET[d.ver_aviso]=d;ok()}}))}
+  return PDET[k]=PDET[k]||new Promise(ok=>{const falla=b=>{if(!b)return pedir(RESP);faltaDet();delete PDET[k];ok()};
+    const pedir=b=>Papa.parse(b+"det/"+k+".txt"+V,{download:true,header:true,skipEmptyLines:true,error:()=>falla(b),
+    complete:r=>{if(!(r.meta.fields||[]).includes("fotos"))return falla(b);for(const d of r.data)if(d.ver_aviso)DET[d.ver_aviso]=d;ok()}});pedir("")})}
 const faltaDet=()=>{const a=$("aviso");a.textContent="No se pudieron cargar las fotos extra y los detalles: por ahora se ve una foto.";a.hidden=false;setTimeout(()=>a.hidden=true,8000)};
 const fotosDe=p=>{const d=DET[p.ver_aviso];const f=d&&d.fotos?d.fotos.split("|"):[];if(p.foto&&!f.includes(p.foto))f.unshift(p.foto);return f.slice(0,6)};
 const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem("pm_fav")||"[]")}catch(e){return []}})());
@@ -588,7 +590,7 @@ function opts(id,vals){$(id).innerHTML=$(id).innerHTML+[...vals].sort((a,b)=>a.l
 const V="?v="+Math.floor(Date.now()/300000);
 const leer=u=>new Promise(ok=>Papa.parse(u+V,{download:true,header:true,skipEmptyLines:true,complete:r=>ok((r.meta.fields||[]).includes("ver_aviso")?r.data.filter(p=>p.ver_aviso&&p.lat):[]),error:()=>ok([])}));
 const base=s=>norm(s).replace(/\b(propiedades|inmobiliaria|negocios|servicios|inmobiliarios|bienes raices|grupo|estudio)\b/g,"").replace(/[^a-z0-9]/g,"");
-Promise.all([Promise.all([0,1,2,3].map(i=>leer(`capa_propia_${i}.txt`))).then(r=>r.flat()),leer("capa_mapa.csv")]).then(([pr,ag])=>{
+Promise.all([Promise.all([0,1,2,3].map(i=>leer(`capa_propia_${i}.txt`).then(r=>r.length?r:leer(RESP+`capa_propia_${i}.txt`)))).then(r=>r.flat()),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   const ya=new Set(pr.map(p=>base(p.publica)));
   const data=pr.concat(ag.filter(p=>!ya.has(base(p.publica))));
   if(!data.length){$("count").textContent="No se pudieron cargar las propiedades.";return}
