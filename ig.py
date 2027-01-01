@@ -245,24 +245,29 @@ def carrusel(nombre, titulo, ps, gancho, con_foto=False):
     return carpeta
 
 # ---------- reel ----------
+# Zona segura del celular: los textos van entre x 150 y 910 y entre y 250 y 1480.
+# Una pantalla alta recorta unos 100 px de cada lado, y la red tapa arriba, abajo y a la derecha.
+RX, RANCHO = 150, 760
+
 def frame_reel(p, foto):
-    im = Image.new("RGB", (RW, RH), NEGRO); d = ImageDraw.Draw(im)
-    im.paste(cubrir(foto, RW, 1300), (0, 160))
-    logo(d, 60, 60, 52)
-    y = 1500
-    texto(d, (60, y), p["precio"], f(F_BOLD, 100), BLANCO, RW - 120); y += 125
-    texto(d, (60, y), datos(p), f(F_REG, 44), GRIS, RW - 120); y += 70
-    texto(d, (60, y), (p["direccion"] or "") + (" · " if p["direccion"] else "") + p["barrio"], f(F_BOLD, 44), BLANCO, RW - 120); y += 70
-    texto(d, (60, y), "Publica: " + p["publica"], f(F_REG, 40), GRIS, RW - 120)
+    fondo = cubrir(foto, RW // 8, RH // 8).convert("RGB").filter(ImageFilter.GaussianBlur(6)).resize((RW, RH))
+    im = Image.blend(fondo, Image.new("RGB", (RW, RH), NEGRO), 0.78); d = ImageDraw.Draw(im)
+    logo(d, RX, 262, 50)
+    im.paste(cubrir(foto, RW, 760), (0, 350))
+    y = 1145
+    texto(d, (RX, y), p["precio"], f(F_BOLD, 92), BLANCO, RANCHO); y += 118
+    texto(d, (RX, y), datos(p), f(F_REG, 42), BLANCO, RANCHO); y += 64
+    texto(d, (RX, y), (p["direccion"] or "") + (" · " if p["direccion"] else "") + p["barrio"], f(F_BOLD, 40), BLANCO, RANCHO); y += 62
+    texto(d, (RX, y), "Publica: " + p["publica"], f(F_REG, 36), GRIS, RANCHO)
     return im
 
 def tarjeta_reel(arriba, abajo):
     im = Image.new("RGB", (RW, RH), NEGRO); d = ImageDraw.Draw(im)
-    logo(d, 60, 60, 52)
+    logo(d, RX, 262, 50)
     tam = 110
-    while max(d.textlength(l, font=f(F_BOLD, tam)) for l in arriba.split("\n")) > RW - 120: tam -= 4
-    d.text((60, 700), arriba, font=f(F_BOLD, tam), fill=BLANCO, spacing=18)
-    d.text((60, 1200), abajo, font=f(F_BOLD, 56), fill=ROJO, spacing=12)
+    while max(d.textlength(l, font=f(F_BOLD, tam)) for l in arriba.split("\n")) > RANCHO: tam -= 4
+    d.text((RX, 660), arriba, font=f(F_BOLD, tam), fill=BLANCO, spacing=18)
+    d.text((RX, 1120), abajo, font=f(F_BOLD, 56), fill=ROJO, spacing=12)
     return im
 
 def clip(im, dur, ruta):
@@ -270,7 +275,7 @@ def clip(im, dur, ruta):
     im.save(ruta + ".jpg", quality=92)
     n = int(dur * 30)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ruta + ".jpg", "-vf",
-                    f"scale=2160:3840,zoompan=z='1+0.05*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=30,format=yuv420p",
+                    f"scale=2160:3840,zoompan=z='1+0.03*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=30,format=yuv420p",
                     "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", ruta + ".mp4"], check=True)
     os.remove(ruta + ".jpg")
     return ruta + ".mp4"
