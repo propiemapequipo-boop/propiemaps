@@ -48,7 +48,9 @@ def bajar_foto(url):
             im = Image.open(io.BytesIO(r.read())).convert("RGB")
         # fuera logos y placas: casi toda la imagen de un solo color
         plano = max(n for n, _ in ImageOps.posterize(im.resize((120, 120)), 3).getcolors(14400)) / 14400
-        return im if im.width >= 400 and plano < 0.55 else None
+        pie = im.crop((0, int(im.height * 0.82), im.width, im.height)).resize((120, 40))   # placas con franja de texto abajo
+        franja = max(n for n, _ in ImageOps.posterize(pie, 3).getcolors(4800)) / 4800
+        return im if im.width >= 400 and plano < 0.55 and franja < 0.75 else None
     except Exception:
         return None
 
@@ -257,7 +259,9 @@ def frame_reel(p, foto):
 def tarjeta_reel(arriba, abajo):
     im = Image.new("RGB", (RW, RH), NEGRO); d = ImageDraw.Draw(im)
     logo(d, 60, 60, 52)
-    d.text((60, 700), arriba, font=f(F_BOLD, 110), fill=BLANCO, spacing=18)
+    tam = 110
+    while max(d.textlength(l, font=f(F_BOLD, tam)) for l in arriba.split("\n")) > RW - 120: tam -= 4
+    d.text((60, 700), arriba, font=f(F_BOLD, tam), fill=BLANCO, spacing=18)
     d.text((60, 1200), abajo, font=f(F_BOLD, 56), fill=ROJO, spacing=12)
     return im
 
@@ -281,7 +285,7 @@ def reel_tema(nombre, ps, gancho, abajo, cierre_txt, caption, maximo=7):
     if len(listos) < 4:
         shutil.rmtree(carpeta, ignore_errors=True); return None
     cuadros = [(tarjeta_reel(gancho, abajo), 2.6)] + [(frame_reel(p, foto), 3.0) for p, foto in listos]
-    cuadros.append((tarjeta_reel(cierre_txt, "link en la bio"), 2.6))
+    cuadros.append((tarjeta_reel(cierre_txt, "propiemaps.com.ar"), 2.6))
     clips = [clip(im, d, f"{carpeta}/c{i:02d}") for i, (im, d) in enumerate(cuadros)]
     with open(f"{carpeta}/lista.txt", "w") as fh:
         for c in clips: fh.write(f"file '{os.path.basename(c)}'\n")
@@ -291,7 +295,7 @@ def reel_tema(nombre, ps, gancho, abajo, cierre_txt, caption, maximo=7):
     os.remove(f"{carpeta}/lista.txt")
     lineas = [caption, ""]
     lineas += [f"{p['precio']} · {datos(p)} · {p['direccion'] or p['barrio']} ({p['barrio']}) → {handle(p)}" for p, _ in listos]
-    lineas += ["", "todas en el mapa, link en la bio", "los avisos son de cada inmobiliaria, consultales directo 🙌", "",
+    lineas += ["", "todas en el mapa 👉 propiemaps.com.ar", "los avisos son de cada inmobiliaria, consultales directo 🙌", "",
                "#rosario #propiedadesrosario #inmobiliariarosario #funes #fisherton"]
     open(f"{carpeta}/texto.txt", "w", encoding="utf-8").write("\n".join(lineas))
     open(f"{carpeta}/etiquetar.txt", "w", encoding="utf-8").write(
@@ -307,13 +311,13 @@ def reels(props, num):
         tope = num(viviendas[min(6, len(viviendas) - 1)])
         tope = int(-(-tope // 5000) * 5000)
         hechos.append(reel_tema("reel-baratas", sorted(elegir(viviendas[:25], 12), key=num),
-            f"Las casas y deptos\nmás baratos\nde Rosario y zona", f"desde US$ {miles_txt(num(viviendas[0]))}",
-            "¿Cuál te\ncomprás?", f"las casas y deptos más baratos en venta hoy en rosario y zona 👀 desde US$ {miles_txt(num(viviendas[0]))}"))
+            "Casas y deptos\nbaratos en\nRosario y zona", f"desde US$ {miles_txt(num(viviendas[0]))}",
+            "¿Cuál te\ncomprás?", f"casas y deptos baratos en venta en rosario y zona 👀 desde US$ {miles_txt(num(viviendas[0]))}"))
     # 2) Flipping
     flip = [p for p in venta if p["tipo"] in ("Casa", "PH") and num(p) <= 75000 and p["barrio"] in ROSARIO]
     hechos.append(reel_tema("reel-flipping", elegir(flip, 12),
         "¿Querés empezar\na hacer\nflipping?", "mirá estas", "Comprá, reciclá,\nvendé",
-        "casas y ph para reciclar en rosario por menos de 75 lucas 🔨 ideales para arrancar a hacer flipping"))
+        "casas y ph en rosario hasta 75 lucas 🔨 para arrancar a hacer flipping"))
     # 3) Lo nuevo
     ayer = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
     nuevas = [p for p in venta if p.get("nueva") == "si" or p.get("creado", "") >= ayer]
@@ -470,7 +474,10 @@ def main():
     props = limpiar(props)
     TOTAL = "miles"
     leidos = len(props)
-    props = [p for p in props if confiable(p)]
+    fuera = set()
+    if os.path.exists("ig/excluir.txt"):   # avisos descartados a mano, un link por línea
+        fuera = {l.split()[0] for l in open("ig/excluir.txt", encoding="utf-8") if l.strip() and not l.startswith("#")}
+    props = [p for p in props if p["ver_aviso"] not in fuera and confiable(p)]
     print(f"avisos confiables: {len(props)} de {leidos}")
     if not props: raise SystemExit("Sin avisos confiables: no se tocan las piezas anteriores")
     con_foto = [p for p in props if p["foto"]]
@@ -484,7 +491,7 @@ def main():
         ("para-reciclar", "Casas para\nreciclar en\nRosario",
          [p for p in con_foto if p["operacion"] == "Venta" and p["tipo"] in ("Casa", "PH") and p["moneda"] == "US$"
           and 0 < num(p) <= 75000 and p["barrio"] in ROSARIO],
-         "casas y ph en rosario por menos de 75 lucas. ideales para reciclar o hacer flipping 🔨"),
+         "casas y ph en rosario hasta 75 lucas, para reciclar o hacer flipping 🔨"),
         ("deptos-centro", "Deptos de 2 dorm\nen venta\nen el centro",
          [p for p in con_foto if p["operacion"] == "Venta" and p["tipo"] == "Departamento" and p["dormitorios"] == "2"
           and p["barrio"] in ("Centro", "Macrocentro", "Pichincha", "Abasto", "Lourdes", "Martin", "República de la Sexta")],
