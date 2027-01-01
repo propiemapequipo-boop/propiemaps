@@ -197,6 +197,13 @@ button.cred,button.hcred{background:none;border:0;padding:4px 0;font-family:inhe
 #ayuda input,#ayuda textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px;line-height:1.4;font-family:inherit;padding:10px 12px}
 #ayuda textarea{min-height:104px;resize:vertical}#ayuda .hp{position:absolute;left:-9999px}
 #ayuda .ok{display:flex;width:100%;height:46px;justify-content:center;align-items:center;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
+#opina{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:5500;width:min(360px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 40px #000a;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s}
+#opina.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#opina [hidden]{display:none!important}
+#opina b{display:block;font-size:17px;line-height:1.25;padding-right:34px}#opina p{margin:3px 0 10px;font-size:12px;line-height:1.35;color:var(--mut)}
+#opina textarea{display:block;width:100%;height:64px;resize:none;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.35 inherit;font-family:inherit;padding:8px 10px}
+#opina .x{position:absolute;right:4px;top:4px;width:40px;height:40px;background:none;border:0;color:var(--mut);font-size:18px;padding:0}
+#opina .bt{display:flex;gap:8px;margin-top:8px}#opina .bt button{height:42px;border-radius:10px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+#opina .bt .ok{flex:1;border:0;background:var(--red);color:#fff}#opina .bt button:disabled{opacity:.6}#opina #opMic.graba{border-color:var(--red);color:#fff;background:#4a1216}
 #ayuda [hidden]{display:none!important}#ayuda .ok:disabled{opacity:.6}#ayuda .nota{font-size:12px;margin:10px 0 0}
 .filters{scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
 </style>
@@ -286,6 +293,11 @@ button.cred,button.hcred{background:none;border:0;padding:4px 0;font-family:inhe
   </aside>
 </main>
 <button id="toggle" type="button">Ver lista</button>
+<div id="opina" role="dialog" aria-labelledby="opT" aria-hidden="true">
+  <button type="button" class="x" id="opX" aria-label="Cerrar">✕</button><b id="opT">¿Qué le mejorarías a Propiemaps?</b>
+  <p id="opP">La hacemos con el corazón, para la comunidad. Tu comentario ayuda a mejorarla.</p>
+  <form id="opF"><textarea id="opC" maxlength="2000" aria-label="Tu comentario" placeholder="Escribí lo que quieras"></textarea>
+    <div class="bt"><button type="button" id="opMic" aria-pressed="false" hidden>🎤 Hablar</button><button class="ok" id="opOk">Enviar</button></div></form></div>
 <div id="ayuda" role="dialog" aria-modal="true" aria-labelledby="ayT"><div class="cj">
   <div class="ct"><button type="button" id="ayVolver" aria-label="Volver">‹</button><button type="button" id="ayCerrar" aria-label="Cerrar">✕</button></div>
   <div id="ay1"><h2 id="ayT">¿En qué te ayudamos?</h2>
@@ -487,6 +499,34 @@ let tPop;map.on("popupclose",()=>{clearTimeout(tPop);tPop=setTimeout(()=>{if(arr
   $("ayMail").hidden=bien;$("ayListo").hidden=!bien;
   $("ayMail").href="mailto:"+CASILLA+"?subject="+encodeURIComponent(asunto)+"&body="+encodeURIComponent(Object.entries(d).map(([k,x])=>k+": "+x).join("\n"));
   if(bien)f.reset();ver(3)})}
+
+// ===== Ventanita de opinión: aparece cada tanto mientras se usa el mapa; se escribe o se dicta =====
+{// Formulario "Opiniones de Propiemaps" de la cuenta del equipo
+ const FORM="https://docs.google.com/forms/d/e/1FAIpQLSdFpI30Z2sbGmlS2XnbwvweY-Z9MJ5DGm4FqPQZd_G3DBoBCw/formResponse";
+ const DIA=864e5,caja=$("opina"),txt=$("opC"),mic=$("opMic"),P0=$("opP").textContent;let uso=0,vista=false,rec=null,base="",cierre;
+ const leer=()=>{try{return +localStorage.getItem("opina")||0}catch(e){return 0}},pausa=d=>{try{localStorage.setItem("opina",Date.now()+d*DIA)}catch(e){}};
+ const ver=()=>{vista=true;pausa(7);caja.classList.add("on");caja.setAttribute("aria-hidden","false")};
+ const parar=()=>{const r=rec;rec=null;mic.classList.remove("graba");mic.setAttribute("aria-pressed","false");mic.textContent="🎤 Hablar";if(r)try{r.stop()}catch(e){}};
+ const cerrar=()=>{parar();clearTimeout(cierre);caja.classList.remove("on");caja.setAttribute("aria-hidden","true");if(caja.contains(document.activeElement))document.activeElement.blur()};
+ const ocupado=()=>!$("home").classList.contains("fuera")||$("ayuda").classList.contains("on")||document.querySelector(".leaflet-popup")||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
+ // Cuenta solo el tiempo con la página a la vista. Después de 90 segundos espera un momento libre para no tapar lo que se está mirando
+ const reloj=setInterval(()=>{if(document.hidden)return;if(++uso>=90&&!vista&&!ocupado()){clearInterval(reloj);if(Date.now()>leer())ver()}},1000);
+ if(location.hash==="#opinar")setTimeout(ver,2600);
+ $("opX").addEventListener("click",cerrar);
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR){mic.hidden=false;mic.addEventListener("click",()=>{if(rec)return parar();
+  const r=new SR();r.lang="es-AR";r.continuous=true;r.interimResults=true;base=txt.value.trim();
+  r.onresult=e=>{if(rec!==r&&!caja.classList.contains("on"))return;txt.value=((base?base+" ":"")+[...e.results].map(x=>x[0].transcript.trim()).join(" ")).slice(0,2000);txt.scrollTop=txt.scrollHeight};
+  r.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")return;$("opP").textContent=e.error==="not-allowed"?"No tenemos permiso para usar el micrófono. Podés escribirlo acá.":"El micrófono no funciona en este navegador. Podés escribirlo acá.";mic.hidden=e.error!=="not-allowed"};
+  r.onend=()=>{if(rec===r)parar()};
+  try{r.start();rec=r;mic.classList.add("graba");mic.setAttribute("aria-pressed","true");mic.textContent="■ Listo";txt.placeholder="Te escuchamos…"}catch(x){mic.hidden=true}})}
+ $("opF").addEventListener("submit",async e=>{e.preventDefault();parar();const c=txt.value.trim();if(!c){txt.focus();return}
+  const b=$("opOk");b.disabled=true;b.textContent="Enviando…";let bien=false;const corte=new AbortController(),t=setTimeout(()=>corte.abort(),20000);
+  try{await fetch(FORM,{method:"POST",mode:"no-cors",signal:corte.signal,body:new URLSearchParams({"entry.566996952":c,"entry.351031054":matchMedia("(max-width:760px)").matches?"Celular":"Computadora"})});bien=true}catch(x){}
+  clearTimeout(t);b.disabled=false;b.textContent="Enviar";
+  if(!bien){$("opP").textContent="No se pudo enviar. Fijate la conexión y probá de nuevo.";return}
+  pausa(60);txt.value="";$("opF").hidden=true;$("opT").textContent="¡Gracias! Ya sos parte de Propiemaps";$("opP").textContent="Leemos todos los comentarios.";
+  cierre=setTimeout(()=>{cerrar();setTimeout(()=>{$("opF").hidden=false;$("opT").textContent="¿Qué le mejorarías a Propiemaps?";$("opP").textContent=P0},400)},3500)})}
 
 // ===== Pantalla de inicio: primero qué buscás, después el mapa =====
 {let hop="Venta";
