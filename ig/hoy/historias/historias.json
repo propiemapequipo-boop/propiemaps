@@ -1,74 +1,74 @@
 [
  {
   "archivo": "01.jpg",
-  "link": "https://propia.com.ar/propiedad/luminoso-y-amplio-departamento",
+  "link": "https://propia.com.ar/propiedad/roldan-en-alquiler-comercial-apto-gastronoma",
   "mencion": "",
-  "publica": "Estudio Juridico E Inmobiliario Folla",
+  "publica": "Sofia Cicchitti Propiedades",
   "operacion": "Alquiler",
-  "precio": "AR$ 780.000",
-  "barrio": "Centro"
- },
- {
-  "archivo": "02.jpg",
-  "link": "https://www.expertias.com.ar/propiedad/galpon-en-venta-funes-204-m2-13728598",
-  "mencion": "@expertias.propiedades",
-  "publica": "Expertias",
-  "operacion": "Venta",
-  "precio": "US$ 200.000",
-  "barrio": "Funes"
- },
- {
-  "archivo": "03.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-en-alquiler-en-lourdes-4",
-  "mencion": "",
-  "publica": "SJ Propiedades",
-  "operacion": "Alquiler",
-  "precio": "AR$ 750.000",
-  "barrio": "Nuestra Sra. de Lourdes"
- },
- {
-  "archivo": "04.jpg",
-  "link": "https://propia.com.ar/propiedad/casa-en-venta-de-2-dormitorios-con-cochera-y-patio-en-maistegui-2800-funes",
-  "mencion": "",
-  "publica": "Prey",
-  "operacion": "Venta",
-  "precio": "US$ 155.000",
-  "barrio": "Funes"
- },
- {
-  "archivo": "05.jpg",
-  "link": "https://propia.com.ar/propiedad/casa-en-venta-en-b-25-de-mayo",
-  "mencion": "",
-  "publica": "Claudio Capdevila Negocios Inmobiliarios",
-  "operacion": "Venta",
-  "precio": "US$ 80.000",
-  "barrio": "Villa Constitución"
- },
- {
-  "archivo": "06.jpg",
-  "link": "https://siinmobiliaria.com/propiedades/6638989-casa-en-venta-o-permuta-de-3-dormitorios-en-barrio-los-raigales-roldan",
-  "mencion": "@inmobiliaria.si",
-  "publica": "SI Inmobiliaria",
-  "operacion": "Venta",
-  "precio": "US$ 500.000",
+  "precio": "AR$ 590.000",
   "barrio": "Roldán"
  },
  {
-  "archivo": "07.jpg",
-  "link": "https://propia.com.ar/propiedad/venta-departamento-1-dormitorio-con-lavadero-centro-facultades",
-  "mencion": "",
-  "publica": "Century 21 Revolution SA",
+  "archivo": "02.jpg",
+  "link": "https://www.expertias.com.ar/propiedad/departamento-2-dormitorios-en-venta-amenities-en-construccion-9479075",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
   "operacion": "Venta",
-  "precio": "US$ 68.000",
-  "barrio": "Centro"
+  "precio": "US$ 208.600",
+  "barrio": "Rosario"
  },
  {
-  "archivo": "08.jpg",
+  "archivo": "03.jpg",
+  "link": "https://propia.com.ar/propiedad/casa-en-venta-3-dormitorios-funes-zona-centro",
+  "mencion": "",
+  "publica": "Carlos Pozzon Corredor Inmobiliario",
+  "operacion": "Venta",
+  "precio": "US$ 245.000",
+  "barrio": "Funes"
+ },
+ {
+  "archivo": "04.jpg",
+  "link": "https://propia.com.ar/propiedad/departamento-en-echesortu-361255",
+  "mencion": "",
+  "publica": "Expertia",
+  "operacion": "Alquiler",
+  "precio": "AR$ 750.000",
+  "barrio": "Remedios de Escalada de San Martín"
+ },
+ {
+  "archivo": "05.jpg",
+  "link": "https://propia.com.ar/propiedad/casa-en-barrio-abasto-de-3-dormitorios-divina-5",
+  "mencion": "",
+  "publica": "Imversor Negocios Inmobiliarios",
+  "operacion": "Venta",
+  "precio": "US$ 410.000",
+  "barrio": "Nuestra Sra. de Lourdes"
+ },
+ {
+  "archivo": "06.jpg",
   "link": "https://propia.com.ar/propiedad/departamento-en-nuestra-seora-de-lourdes-652",
   "mencion": "",
   "publica": "Piazza Inmobiliaria",
   "operacion": "Alquiler",
   "precio": "AR$ 600.000",
   "barrio": "Nuestra Sra. de Lourdes"
+ },
+ {
+  "archivo": "07.jpg",
+  "link": "https://www.polarisnegociosinmobiliarios.com.ar/p/13559550-Casa-en-Venta-en-Abasto-Mitre--al-2300",
+  "mencion": "@polaris_negociosinmobiliarios",
+  "publica": "Polaris",
+  "operacion": "Venta",
+  "precio": "US$ 420.000",
+  "barrio": "Abasto"
+ },
+ {
+  "archivo": "08.jpg",
+  "link": "https://propia.com.ar/propiedad/luminoso-y-amplio-departamento",
+  "mencion": "",
+  "publica": "Estudio Juridico E Inmobiliario Folla",
+  "operacion": "Alquiler",
+  "precio": "AR$ 780.000",
+  "barrio": "Centro"
  }
 ]
