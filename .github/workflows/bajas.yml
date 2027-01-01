@@ -1,0 +1,27 @@
+name: Bajas
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [bajas.csv, publicar.py]
+permissions:
+  contents: write
+jobs:
+  sacar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          git config user.name propiemaps-bot
+          git config user.email propiemap.equipo@gmail.com
+          for i in 1 2 3; do
+            python publicar.py
+            git add -A propiedades.csv capa_*.csv capa_propia_?.txt det
+            git commit -q -m "Bajas $(date +%F)" || { echo "sin cambios"; exit 0; }
+            git push && exit 0
+            git fetch -q origin main && git reset -q --hard origin/main   # alguien guardó en el medio: se rehace sobre lo nuevo
+          done
+          exit 1

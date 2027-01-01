@@ -21,8 +21,7 @@ jobs:
       - run: |
           git config user.name propiemaps-bot
           git config user.email propiemap.equipo@gmail.com
-          git rm -q --cached --ignore-unmatch capa_propia.csv capa_detalle.csv
-          git add capa_propia_resto.csv capa_propia_?.txt det
+          git add capa_propia.csv capa_detalle.csv capa_propia_resto.csv capa_propia_?.txt det
           git commit -m "Propia $(date +%F)" || echo nada
           git pull --rebase -X theirs || (git checkout --theirs . && git add -A && GIT_EDITOR=true git rebase --continue)
           git push
