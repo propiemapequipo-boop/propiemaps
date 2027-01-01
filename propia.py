@@ -6,7 +6,9 @@ Es incremental: solo baja avisos nuevos o modificados (lastmod del sitemap) y sa
 los que ya no están en el sitemap. La primera carga se reparte en varios días.
 
 Salida:
-  capa_propia.csv        -> avisos dentro de Rosario y zona, mismo formato que capa_mapa.csv
+  capa_propia_0..3.txt   -> avisos dentro de Rosario y zona, mismo formato (csv) que capa_mapa.csv
+  det/000..255.txt       -> fotos, resumen y datos de cada aviso; la web baja solo la parte que necesita
+  Van en partes porque Cloudflare no publica archivos de más de 25 MB, y en .txt porque así viajan comprimidos.
   capa_propia_resto.csv  -> avisos fuera de la zona o sin datos (para no volver a bajarlos)
 """
 import csv, json, re, time, datetime, urllib.request, urllib.error, os, html as H
@@ -16,7 +18,10 @@ UA = "PropiemapsBot/0.2 (+https://propiemapequipo-boop.github.io/propiemaps; pro
 PAUSA = 1.2
 TIEMPO_MAX = 5 * 3600 + 15 * 60      # GitHub corta a las 6 h
 ZONA = (-33.40, -32.60, -61.30, -60.30)   # lat_min, lat_max, lng_min, lng_max
-SALIDA, RESTO, DETALLE = "capa_propia.csv", "capa_propia_resto.csv", "capa_detalle.csv"
+RESTO = "capa_propia_resto.csv"
+SALIDA, N_SALIDA = "capa_propia_{}.txt", 4      # si cambian, cambiar también index.html
+DETALLE, N_DETALLE = "det/{:03d}.txt", 256
+VIEJOS = ["capa_propia.csv", "capa_detalle.csv"]   # formato anterior, un solo archivo
 DET = ["ver_aviso", "fotos", "resumen", "banos", "cocheras", "cubierta", "expensas", "extras"]
 CAMPOS = ["nombre", "precio", "operacion", "tipo", "dormitorios", "m2", "direccion", "barrio", "publica",
           "ver_aviso", "destacada", "ubicacion", "lat", "lng", "exacta", "foto", "precio_num", "moneda",
@@ -215,7 +220,8 @@ def subir_parcial(n):
     import subprocess
     g = ["git", "-c", "user.name=propiemaps-bot", "-c", "user.email=propiemap.equipo@gmail.com"]
     try:
-        subprocess.run(g + ["add", SALIDA, RESTO, DETALLE], check=True)
+        subprocess.run(g + ["rm", "-q", "--cached", "--ignore-unmatch"] + VIEJOS, check=True)
+        subprocess.run(g + ["add", RESTO, "det"] + [SALIDA.format(i) for i in range(N_SALIDA)], check=True)
         if subprocess.run(g + ["commit", "-m", f"Propia parcial ({n})"]).returncode == 0:
             subprocess.run(g + ["pull", "--rebase", "-X", "theirs"], check=True)
             subprocess.run(g + ["push"], check=True)
@@ -239,13 +245,48 @@ def guardar(ruta, filas, campos):
         w.writerows(sorted(filas, key=lambda r: r.get("creado", ""), reverse=True))
 
 
+def parte(url, n):
+    """En qué parte va cada aviso. La misma cuenta está en index.html."""
+    h = 0
+    for c in url:
+        h = (h * 31 + ord(c)) % 4294967296
+    return h % n
+
+
+def cargar_partes(ruta, n, viejo):
+    if not os.path.exists(ruta.format(0)):
+        return cargar(viejo)
+    filas = {}
+    for i in range(n):
+        filas.update(cargar(ruta.format(i)))
+    return filas
+
+
+def guardar_partes(ruta, n, filas, campos):
+    partes = [[] for _ in range(n)]
+    for r in filas:
+        partes[parte(r["ver_aviso"], n)].append(r)
+    os.makedirs(os.path.dirname(ruta) or ".", exist_ok=True)
+    for i, p in enumerate(partes):
+        guardar(ruta.format(i), p, campos)
+
+
+def guardar_todo(hechos, resto):
+    guardar_partes(SALIDA, N_SALIDA, hechos.values(), CAMPOS)
+    guardar_partes(DETALLE, N_DETALLE, hechos.values(), DET)
+    guardar(RESTO, resto.values(), ["ver_aviso", "lastmod"])
+    for v in VIEJOS:
+        if os.path.exists(v):
+            os.remove(v)
+
+
 def main():
     urls = sitemap()
     if len(urls) < 1000:
         print("Sitemap vacío o caído, no toco nada:", len(urls))
         return
-    hechos, resto = cargar(SALIDA), cargar(RESTO)
-    for u, d in cargar(DETALLE).items():   # la ficha corta vive en otro archivo (se carga aparte en la web)
+    hechos, resto = cargar_partes(SALIDA, N_SALIDA, VIEJOS[0]), cargar(RESTO)
+    for u, d in cargar_partes(DETALLE, N_DETALLE, VIEJOS[1]).items():   # la ficha corta vive en otro archivo (se carga aparte en la web)
         if u in hechos:
             hechos[u].update({k: d.get(k, "") for k in DET[1:]})
     # Lo que ya no está en el sitemap se dio de baja: sale del mapa.
@@ -265,6 +306,9 @@ def main():
             or (u in hechos and hechos[u].get("v") != "3")]   # una vez: re-lee los viejos para sumar descripción/autor
     pend.sort(key=lambda x: x[1], reverse=True)   # primero lo más reciente
     print(f"sitemap {len(urls)} · en mapa {len(hechos)} · bajas {len(bajas)} · pendientes {len(pend)}")
+    if any(os.path.exists(v) for v in VIEJOS):   # primera vez con partes: se publica enseguida
+        guardar_todo(hechos, resto)
+        subir_parcial(0)
     n = errores = 0
     for u, lm in pend:
         if time.time() - INICIO > TIEMPO_MAX:
@@ -286,15 +330,11 @@ def main():
                 break
         if n % 500 == 0:
             print(n, "leídos", len(hechos), "en mapa")
-            guardar(SALIDA, hechos.values(), CAMPOS)
-            guardar(DETALLE, hechos.values(), DET)
-            guardar(RESTO, resto.values(), ["ver_aviso", "lastmod"])
+            guardar_todo(hechos, resto)
             if n % 1500 == 0:
                 subir_parcial(n)
         time.sleep(PAUSA)
-    guardar(SALIDA, hechos.values(), CAMPOS)
-    guardar(DETALLE, hechos.values(), DET)
-    guardar(RESTO, resto.values(), ["ver_aviso", "lastmod"])
+    guardar_todo(hechos, resto)
     print(f"listo: leídos {n}, errores {errores}, en mapa {len(hechos)}, quedan {len(pend) - n}")
 
 
