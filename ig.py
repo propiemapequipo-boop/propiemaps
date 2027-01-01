@@ -284,14 +284,21 @@ def reel_tema(nombre, ps, gancho, abajo, cierre_txt, caption, maximo=7):
         if len(listos) == maximo: break
     if len(listos) < 4:
         shutil.rmtree(carpeta, ignore_errors=True); return None
+    barato = miles_txt(min(numero(p["precio_num"]) for p, _ in listos))   # el "desde" es el de los avisos que salen
+    abajo, caption = abajo.replace("{min}", barato), caption.replace("{min}", barato)
     cuadros = [(tarjeta_reel(gancho, abajo), 2.6)] + [(frame_reel(p, foto), 3.0) for p, foto in listos]
     cuadros.append((tarjeta_reel(cierre_txt, "propiemaps.com.ar"), 2.6))
     clips = [clip(im, d, f"{carpeta}/c{i:02d}") for i, (im, d) in enumerate(cuadros)]
     with open(f"{carpeta}/lista.txt", "w") as fh:
         for c in clips: fh.write(f"file '{os.path.basename(c)}'\n")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "lista.txt",
-                    "-c", "copy", "-movflags", "+faststart", "reel.mp4"], cwd=carpeta, check=True)
-    for c in clips: os.remove(c)
+                    "-c", "copy", "mudo.mp4"], cwd=carpeta, check=True)
+    import sys
+    golpes = [2.6 + 3 * i for i in range(len(listos) + 1)]
+    subprocess.run([sys.executable, "ig_musica.py", f"{carpeta}/musica.wav", f"{golpes[-1] + 2.6:.2f}", ",".join(f"{g:.1f}" for g in golpes)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "mudo.mp4", "-i", "musica.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+                    "-shortest", "-movflags", "+faststart", "reel.mp4"], cwd=carpeta, check=True)
+    for c in clips + [f"{carpeta}/mudo.mp4", f"{carpeta}/musica.wav"]: os.remove(c)
     os.remove(f"{carpeta}/lista.txt")
     lineas = [caption, ""]
     lineas += [f"{p['precio']} · {datos(p)} · {p['direccion'] or p['barrio']} ({p['barrio']}) → {handle(p)}" for p, _ in listos]
@@ -311,8 +318,8 @@ def reels(props, num):
         tope = num(viviendas[min(6, len(viviendas) - 1)])
         tope = int(-(-tope // 5000) * 5000)
         hechos.append(reel_tema("reel-baratas", sorted(elegir(viviendas[:25], 12), key=num),
-            "Casas y deptos\nbaratos en\nRosario y zona", f"desde US$ {miles_txt(num(viviendas[0]))}",
-            "¿Cuál te\ncomprás?", f"casas y deptos baratos en venta en rosario y zona 👀 desde US$ {miles_txt(num(viviendas[0]))}"))
+            "Casas y deptos\nbaratos en\nRosario y zona", "desde US$ {min}",
+            "¿Cuál te\ncomprás?", "casas y deptos baratos en venta en rosario y zona 👀 desde US$ {min}"))
     # 2) Flipping
     flip = [p for p in venta if p["tipo"] in ("Casa", "PH") and num(p) <= 75000 and p["barrio"] in ROSARIO]
     hechos.append(reel_tema("reel-flipping", elegir(flip, 12),
@@ -322,8 +329,8 @@ def reels(props, num):
     ayer = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
     nuevas = [p for p in venta if p.get("nueva") == "si" or p.get("creado", "") >= ayer]
     hechos.append(reel_tema("reel-nuevas", elegir(nuevas, 12),
-        "Lo que salió\nhoy a la venta\nen Rosario y zona", datetime.date.today().strftime("%d/%m"),
-        "Todo en\nun mapa", "lo nuevo en venta hoy en rosario y zona 👀"))
+        "Recién salidas\na la venta en\nRosario y zona", datetime.date.today().strftime("%d/%m"),
+        "Todo en\nun mapa", "recién publicadas en rosario y zona 👀 ¿cuál te gusta más?"))
     return [h for h in hechos if h]
 
 def historia_img(p, foto):
