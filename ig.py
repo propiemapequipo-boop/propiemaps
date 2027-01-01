@@ -66,6 +66,66 @@ def limpiar(ps):
         if re.match(r"(?i)\s*(usd|us\$|u\$s|\$)", p.get("direccion", "")): p["direccion"] = ""
     return ps
 
+# ===== Control de datos: un aviso dudoso no se publica en Instagram =====
+DIAS_ALTA, DIAS_CAMBIO = 180, 45          # avisos cargados y actualizados hace poco
+VIVIENDA = ("Casa", "PH", "Departamento")
+NO_VIVIENDA = re.compile(r"\b(terrenos?|lotes?|local(es)?|oficinas?|galp[oó]n(es)?|terrazas?|industrial(es)?|baulera|dep[oó]sito|"
+                         r"fondo de comercio|(?<!club de )campo|pozo|fideicomiso|consultorios?)\b", re.I)
+OTRA_ZONA = re.compile(r"ca[nñ]?ada de g[oó]mez|san jer[oó]nimo|casilda|carcara[nñ]|villa constituci|gobernador g[aá]lvez|san nicol[aá]s|"
+                       r"c[oó]rdoba capital|carlos paz|buenos aires|mar del plata|totoras|las rosas|firmat|venado tuerto|victoria,? entre", re.I)
+NUMEROS = {"un": "1", "dos": "2", "tres": "3", "cuatro": "4", "cinco": "5", "seis": "6"}
+
+def numero(x):
+    try: return float(x or 0)
+    except ValueError: return 0.0
+
+def confiable(p, hoy=None):
+    """True solo si precio, tipo, zona, dormitorios, fecha y anunciante son coherentes entre sí."""
+    hoy = hoy or datetime.date.today()
+    dias = lambda n: (hoy - datetime.timedelta(days=n)).isoformat()
+    if p.get("creado") and p["creado"] < dias(DIAS_ALTA): return False
+    if p.get("lastmod") and p["lastmod"][:10] < dias(DIAS_CAMBIO): return False
+    if not p["ver_aviso"] or p["publica"].strip().lower() in ("", "inmobiliaria matriculada"): return False
+    n, venta = numero(p["precio_num"]), p["operacion"] == "Venta"
+    if n <= 0 or re.fullmatch(r"(\d)\1{4,}", str(int(n))): return False
+    nombre = p.get("nombre", "") + " " + p["ver_aviso"].rstrip("/").rsplit("/", 1)[-1].replace("-", " ")
+    if OTRA_ZONA.search(nombre + " " + p["direccion"]): return False
+    if venta and (p["moneda"] != "US$" or re.search(r"(?i)\balquiler\b", nombre)): return False
+    if not venta and (p["moneda"] != "AR$" or re.search(r"(?i)\bventa\b", nombre)): return False
+    if p["tipo"] in VIVIENDA:
+        if NO_VIVIENDA.search(nombre): return False
+        if re.search(r"(?i)propiedades iguales|cocheras? en (venta|alquiler)", nombre): return False
+        if p["tipo"] == "Casa" and re.search(r"(?i)\b(departamentos?|deptos?|ph)\b", nombre): return False
+        m = re.match(r"\s*([\d.]+)", p["m2"] or "")
+        m2 = numero(m.group(1).replace(".", "")) if m else 0
+        if not 18 <= m2 <= 2000: return False
+        if venta and not (15000 <= n <= 4000000 and 200 <= n / m2 <= 7000): return False
+        if not venta and not (150000 <= n <= 8000000 and 2500 <= n / m2 <= 60000): return False
+        dichos = {NUMEROS.get(x.lower(), x) for x in re.findall(r"(?i)\b(\d|un|dos|tres|cuatro|cinco|seis)\s+dorm", nombre)}
+        if dichos and p["dormitorios"] not in dichos: return False
+    elif p["tipo"] == "Cochera":
+        if venta and not 4000 <= n <= 60000: return False
+        if not venta and not 20000 <= n <= 500000: return False
+        if re.search(r"(?i)\b(terraza|baulera|local|departamento|casa)\b", nombre): return False
+    elif n < 5000: return False
+    return True
+
+def sigue_publicado(p):
+    """Abre el aviso original: tiene que existir y mostrar el mismo precio."""
+    try:
+        req = urllib.request.Request(p["ver_aviso"], headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            if r.status != 200: return False
+            html = r.read().decode("utf-8", "ignore")
+    except Exception:
+        return False
+    n = int(numero(p["precio_num"]))
+    return any(x in html for x in (str(n), f"{n:,}".replace(",", "."), f"{n:,}"))
+
+def foto_de(p):
+    """Foto del aviso, solo si el aviso sigue publicado con ese precio."""
+    return bajar_foto(p["foto"]) if p["foto"] and sigue_publicado(p) else None
+
 def datos(p):
     d = p["dormitorios"]
     dt = ("monoambiente" if p["tipo"] == "Departamento" else "") if d == "0" else (f"{d} dorm" if d else "")
@@ -156,7 +216,7 @@ def carrusel(nombre, titulo, ps, gancho, con_foto=False):
     carpeta = f"ig/hoy/{nombre}"; os.makedirs(carpeta, exist_ok=True)
     listos = []
     for p in ps:
-        foto = bajar_foto(p["foto"])
+        foto = foto_de(p)
         if foto: listos.append((p, foto))
         if len(listos) == 6: break
     if len(listos) < 3: return None
@@ -170,10 +230,10 @@ def carrusel(nombre, titulo, ps, gancho, con_foto=False):
     lineas = [gancho, ""]
     for i, (p, _) in enumerate(listos, 1):
         lineas.append(f"{i}. {p['precio']} · {datos(p)} · {p['direccion'] or p['barrio']} ({p['barrio']}) → {handle(p)}")
-    lineas += ["", "todas las propiedades de rosario y zona en un mapa, link en la bio",
+    lineas += ["", "propiedades de rosario y zona en un mapa: propiemaps.com.ar (link en la bio)",
                "los avisos son de cada inmobiliaria, consultales directo 🙌", "",
                "#rosario #propiedadesrosario #inmobiliariarosario " +
-               " ".join("#" + re.sub(r"\W", "", p["barrio"].lower()) for p, _ in listos[:3])]
+               " ".join(dict.fromkeys("#" + re.sub(r"\W", "", p["barrio"].lower()) for p, _ in listos[:3] if p["barrio"] != "Rosario"))]
     open(f"{carpeta}/texto.txt", "w", encoding="utf-8").write("\n".join(lineas))
     open(f"{carpeta}/etiquetar.txt", "w", encoding="utf-8").write(
         "\n".join(sorted({handle(p) for p, _ in listos if p["publica"] in IG})))
@@ -212,7 +272,7 @@ def reel_tema(nombre, ps, gancho, abajo, cierre_txt, caption, maximo=7):
     carpeta = f"ig/hoy/{nombre}"; os.makedirs(carpeta, exist_ok=True)
     listos = []
     for p in ps:
-        foto = bajar_foto(p["foto"]) if p["foto"] else None
+        foto = foto_de(p)
         if foto: listos.append((p, foto))
         if len(listos) == maximo: break
     if len(listos) < 4:
@@ -236,7 +296,7 @@ def reel_tema(nombre, ps, gancho, abajo, cierre_txt, caption, maximo=7):
     return carpeta
 
 def reels(props, num):
-    venta = [p for p in props if p["foto"] and p["operacion"] == "Venta" and p["moneda"] == "US$" and num(p) >= 8000]
+    venta = [p for p in props if p["foto"] and p["operacion"] == "Venta" and p["moneda"] == "US$"]
     hechos = []
     # 1) Las más baratas (precio real, sin mentir)
     viviendas = sorted([p for p in venta if p["tipo"] in ("Casa", "PH", "Departamento")], key=num)
@@ -252,7 +312,8 @@ def reels(props, num):
         "¿Querés empezar\na hacer\nflipping?", "mirá estas", "Comprá, reciclá,\nvendé",
         "casas y ph para reciclar en rosario por menos de 75 lucas 🔨 ideales para arrancar a hacer flipping"))
     # 3) Lo nuevo
-    nuevas = [p for p in venta if p.get("nueva") == "si"] or venta
+    ayer = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+    nuevas = [p for p in venta if p.get("nueva") == "si" or p.get("creado", "") >= ayer]
     hechos.append(reel_tema("reel-nuevas", elegir(nuevas, 12),
         "Lo que salió\nhoy a la venta\nen Rosario y zona", datetime.date.today().strftime("%d/%m"),
         "Todo en\nun mapa", "lo nuevo en venta hoy en rosario y zona 👀"))
@@ -278,7 +339,7 @@ def historias(props):
     nuevas = [p for p in props if p.get("nueva") == "si" and p["foto"] and p["precio_num"]]
     salida = []
     for p in elegir(nuevas, 20):
-        foto = bajar_foto(p["foto"])
+        foto = foto_de(p)
         if not foto: continue
         n = len(salida) + 1
         historia_img(p, foto).save(f"{carpeta}/{n:02d}.jpg", quality=90)
@@ -340,7 +401,7 @@ def portada(titulo, sub, n):
     return im
 
 def portada_foto(titulo, sub, foto, n):
-    """Portada del feed: SOLO la foto (pedido de Juan Manuel). Marca de agua mínima abajo a la derecha."""
+    """Portada del feed: SOLO la foto. Marca de agua mínima abajo a la derecha."""
     im = cubrir(foto, W, H).convert("RGB")
     capa = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
     d.text((W - 250, H - 70), "propiemaps", font=f(F_LOGO, 30), fill=(255, 255, 255, 150))
@@ -374,7 +435,27 @@ def cierre():
     flecha(d, W - 210, H - 110, ROJO)
     return im
 
-TOTAL = "miles de"
+TOTAL = "miles"
+
+ROTACION = ["foto-casas-premium", "alquileres-1dorm", "foto-deptos-premium", "casas-funes", "foto-a-estrenar", "deptos-centro"]
+PLACAS = [("1-como-encontrar", "cómo encontrar tu próxima casa en rosario y zona 🔎\n\nentrás al mapa, filtrás y tocás la que te gusta. gratis y sin registrarte 👉 propiemaps.com.ar"),
+          ("2-publica-gratis", "¿sos inmobiliaria o dueño? publicá gratis en propiemaps 📍\n\nescribinos por mensaje directo o a propiemap.equipo@gmail.com"),
+          ("3-que-es", "propiemaps: el mapa de las propiedades de rosario y zona 📍\n\ngratis y sin registrarte 👉 propiemaps.com.ar")]
+
+def posteo_del_dia(indice, hoy=None):
+    """Un posteo por día: seis de fotos y uno de placa roja, siempre con fecha para no repetir piezas viejas."""
+    hoy = hoy or datetime.date.today()
+    vuelta, paso = divmod(hoy.toordinal(), 7)
+    if paso == 6:
+        nombre, txt = PLACAS[vuelta % len(PLACAS)]
+        carpeta = f"ig/fijos/{nombre}"
+        txt += "\n\n#rosario #propiedadesrosario #inmobiliariarosario #funes #roldan"
+        return {"fecha": hoy.isoformat(), "carpeta": carpeta, "imagenes": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"], "texto": txt}
+    for nombre in ROTACION[paso:] + ROTACION[:paso]:
+        if nombre in indice:
+            return {"fecha": hoy.isoformat(), "carpeta": f"ig/hoy/{nombre}", "imagenes": indice[nombre],
+                    "texto": open(f"ig/hoy/{nombre}/texto.txt", encoding="utf-8").read()}
+    return {"fecha": hoy.isoformat(), "carpeta": None, "imagenes": [], "texto": ""}
 
 def main():
     global TOTAL
@@ -384,7 +465,11 @@ def main():
             with open(ruta, encoding="utf-8") as fh:
                 props += [p for p in csv.DictReader(fh)]
     props = limpiar(props)
-    TOTAL = miles_txt(len(props)) if len(props) > 100 else "miles de"
+    TOTAL = "miles"
+    leidos = len(props)
+    props = [p for p in props if confiable(p)]
+    print(f"avisos confiables: {len(props)} de {leidos}")
+    if not props: raise SystemExit("Sin avisos confiables: no se tocan las piezas anteriores")
     con_foto = [p for p in props if p["foto"]]
     num = lambda p: float(p["precio_num"] or 0)
     random.seed(datetime.date.today().toordinal())
@@ -392,7 +477,7 @@ def main():
     temas = [
         ("casas-funes", "Casas en venta\nen Funes",
          [p for p in con_foto if p["operacion"] == "Venta" and p["tipo"] == "Casa" and p["barrio"] == "Funes"],
-         "casas en venta en funes que salieron esta semana 🏡"),
+         "casas en venta en funes 🏡"),
         ("para-reciclar", "Casas para\nreciclar en\nRosario",
          [p for p in con_foto if p["operacion"] == "Venta" and p["tipo"] in ("Casa", "PH") and p["moneda"] == "US$"
           and 0 < num(p) <= 75000 and p["barrio"] in ROSARIO],
@@ -418,10 +503,10 @@ def main():
         ("foto-deptos-premium", "Deptos premium\nen venta", caros(("Departamento", "PH")), "deptos premium en venta en rosario 🏙️"),
         ("foto-a-estrenar", "A estrenar\ny recicladas", estrenar, "a estrenar y recicladas: listas para entrar a vivir 🔑"),
     ]:
-        c = carrusel(nombre, titulo, elegir(ps, 18), gancho, con_foto=True)
+        c = carrusel(nombre, titulo, elegir(ps, 30), gancho, con_foto=True)
         print(nombre, "->", c, f"({len(ps)} candidatas)")
     for nombre, titulo, ps, gancho in temas:
-        c = carrusel(nombre, titulo, elegir(ps, 12), gancho)
+        c = carrusel(nombre, titulo, elegir(ps, 30), gancho)
         print(nombre, "->", c, f"({len(ps)} candidatas)")
         if c: hechos.append(c)
     print("reels ->", reels(props, num))
@@ -435,6 +520,7 @@ def main():
             shutil.rmtree(ruta, ignore_errors=True); continue
         indice[d] = sorted(x for x in os.listdir(ruta) if x.endswith((".jpg", ".mp4")))
     json.dump(indice, open("ig/hoy/indice.json", "w"), indent=1)
+    json.dump(posteo_del_dia(indice), open("ig/hoy/posteo.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 if __name__ == "__main__":
     main()
