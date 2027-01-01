@@ -176,6 +176,26 @@ footer a{color:var(--ink)}
  .pr2{-webkit-line-clamp:3}
  #cerca{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:1001;box-shadow:0 4px 14px #000a;padding:9px 14px}
 }
+#atras{display:none;background:none;border:0;color:var(--mut);font-size:24px;line-height:1;width:34px;height:40px;margin-right:-10px;padding:0;flex:none}
+body.hayatras #atras{display:block}
+@media(max-width:820px){header{gap:8px 6px!important}header .logo{font-size:18px!important}header .pub{font-size:12px!important;padding:0 9px!important}}
+@media(max-width:389px){header{padding:8px 10px!important}header .logo{font-size:16px!important}header .pub{font-size:11.5px!important;padding:0 7px!important}}
+@media(max-width:365px){.pr0{display:none}}
+button.cred,button.hcred{background:none;border:0;padding:4px 0;font-family:inherit;text-decoration:underline;cursor:pointer;width:100%}
+#ayuda{position:fixed;inset:0;z-index:7000;background:#000b;display:none;align-items:center;justify-content:center;padding:16px}
+#ayuda.on{display:flex}
+#ayuda .cj{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:100%;max-width:520px;max-height:100%;overflow:auto;padding:16px 18px 20px}
+#ayuda .ct{display:flex;align-items:center;justify-content:space-between;min-height:36px}
+#ayuda .ct button{background:none;border:0;color:var(--mut);font-size:22px;width:40px;height:40px;padding:0}
+#ayuda h2{margin:4px 0 6px;font-size:22px;line-height:1.2}#ayuda p{margin:0 0 12px;color:var(--mut);font-size:14px}
+#ayuda .op{display:grid;gap:8px}
+#ayuda .op button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:700}
+#ayuda .op button:hover{border-color:var(--red)}#ayuda .op small{display:block;color:var(--mut);font-weight:400}
+#ayuda label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+#ayuda input,#ayuda textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px;line-height:1.4;font-family:inherit;padding:10px 12px}
+#ayuda textarea{min-height:104px;resize:vertical}#ayuda .hp{position:absolute;left:-9999px}
+#ayuda .ok{display:flex;width:100%;height:46px;justify-content:center;align-items:center;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
+#ayuda .ok:disabled{opacity:.6}#ayuda .nota{font-size:12px;margin:10px 0 0}
 .filters{scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
 </style>
 <style>
@@ -210,14 +230,15 @@ footer a{color:var(--ink)}
     </form>
     <div class="hzonas" id="hzonas"><span>Populares:</span></div>
     <button type="button" class="hmapa" id="hmapa">Ver todo en el mapa →</button>
-    <a class="hcred" href="mailto:propiemap.equipo@gmail.com?subject=Consulta%20por%20cr%C3%A9dito%20hipotecario">¿Necesitás crédito hipotecario? Asesorate gratis →</a>
+    <button type="button" class="hcred" data-ayuda="">¿Necesitás ayuda profesional? Escribinos →</button>
   </div>
 </section>
 <header>
+  <button type="button" id="atras" aria-label="Volver">‹</button>
   <a class="logo" href="./">propiemaps<sup>™</sup></a>
   <div class="slogan">Nunca fue tan fácil encontrar una propiedad</div>
   <div class="qbox"><input id="q" type="search" placeholder="Buscá lo que quieras: Maui, depto 2 dorm Pichincha hasta 100k…" aria-label="Buscar" autocomplete="off"><div id="sug"></div></div>
-  <a class="pub" id="credBtn" href="mailto:propiemap.equipo@gmail.com?subject=Consulta%20por%20cr%C3%A9dito%20hipotecario">Crédito<span class="xl">&nbsp;hipotecario</span></a>
+  <button type="button" class="pub" id="credBtn" data-ayuda="">Ayuda<span class="pr0">&nbsp;profesional</span></button>
   <a class="pub alt" href="mailto:propiemap.equipo@gmail.com?subject=Quiero%20publicar%20en%20Propiemaps">Publicá<span class="xl">&nbsp;gratis</span></a>
 </header>
 <div class="filters">
@@ -263,6 +284,21 @@ footer a{color:var(--ink)}
   </aside>
 </main>
 <button id="toggle" type="button">Ver lista</button>
+<div id="ayuda" role="dialog" aria-modal="true" aria-labelledby="ayT"><div class="cj">
+  <div class="ct"><button type="button" id="ayVolver" aria-label="Volver">‹</button><button type="button" id="ayCerrar" aria-label="Cerrar">✕</button></div>
+  <div id="ay1"><h2 id="ayT">¿En qué te ayudamos?</h2>
+    <p>Somos un equipo de arquitectos, corredores inmobiliarios e ingenieros que estamos atrás de esto para ayudar a la gente de Rosario y la zona a conseguir o vender una propiedad.</p>
+    <div class="op" id="ayOp"></div></div>
+  <form id="ay2" hidden><h2 id="ayQ"></h2><p id="ayPara"></p>
+    <label>Tu nombre<input name="nombre" autocomplete="name" required maxlength="80"></label>
+    <label>Tu mail<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+    <label>Tu WhatsApp (opcional)<input name="tel" type="tel" autocomplete="tel" maxlength="40"></label>
+    <label>Contanos qué necesitás<textarea name="mensaje" required maxlength="3000"></textarea></label>
+    <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="ok" id="ayEnviar">Enviar consulta</button>
+    <p class="nota">Le llega al equipo de Propiemaps, que te responde a tu mail. El envío se hace a través de FormSubmit.</p></form>
+  <div id="ay3" hidden><h2 id="ayR"></h2><p id="ayRt"></p><a class="ok" id="ayMail" hidden>Enviar desde mi mail</a><button type="button" class="ok" id="ayListo">Listo</button></div>
+</div></div>
 <footer>
   <span>Avisos de las inmobiliarias de Rosario y zona, tomados de sus webs y del portal Propia.com.ar (cada ficha dice de dónde sale). Se actualizan todos los días.</span>
   <span>¿Sos inmobiliaria? <a href="mailto:propiemap.equipo@gmail.com">propiemap.equipo@gmail.com</a></span>
@@ -406,12 +442,53 @@ function feat(p){const d=p.dormitorios||"";return [p.tipo,d===""?"":(d==="0"?(p.
 function photo(p,cls){return p.foto?`<img ${cls||""} src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
 
 
+// ===== Volver: el botón ‹, el "atrás" del teléfono y el gesto de deslizar deshacen el último paso =====
+const SES=String(Date.now());let pila=[],volverLista=false;
+try{history.replaceState({pm:0,s:SES},"")}catch(e){}
+const arriba=n=>pila.length&&pila[pila.length-1].n===n;
+const marcarAtras=()=>document.body.classList.toggle("hayatras",pila.length>0);
+function paso(n,cerrar){pila.push({n,cerrar});try{history.pushState({pm:pila.length,s:SES},"")}catch(e){}marcarAtras()}
+function volver(k=1){k=Math.min(k,pila.length);if(k>0)history.go(-k)}
+addEventListener("popstate",e=>{const x=e.state,d=x&&x.s===SES?x.pm:0;if(d>pila.length){history.go(pila.length-d);return}
+  while(pila.length>d)pila.pop().cerrar();marcarAtras()});
+$("atras").addEventListener("click",()=>volver());
+map.on("popupopen",()=>{if(!arriba("ficha"))paso("ficha",()=>{map.closePopup();if(volverLista){volverLista=false;document.body.classList.add("lista");tgl()}})});
+let tPop;map.on("popupclose",()=>{clearTimeout(tPop);tPop=setTimeout(()=>{if(arriba("ficha")&&!document.querySelector(".leaflet-popup:not([style*='opacity: 0'])"))volver()},500)});
+
+// ===== Ayuda profesional: se elige el tema, se escribe acá mismo y llega a la casilla de Propiemaps =====
+{const CASILLA="propiemap.equipo@gmail.com";
+ const AYUDAS=[["Quiero comprar una propiedad","Te orienta un corredor inmobiliario","Corredor inmobiliario"],["Quiero tasar mi propiedad","Con un corredor inmobiliario","Corredor inmobiliario"],
+  ["Quiero publicar o vender mi propiedad","Con un corredor inmobiliario","Corredor inmobiliario"],["Quiero que un arquitecto me ayude a elegir","Para mirar la propiedad antes de decidir","Arquitecto"],
+  ["Necesito un crédito hipotecario","Para saber por dónde empezar","Crédito hipotecario"],["Otra consulta","Contanos y te decimos quién te puede ayudar","Equipo"]];
+ let tema=null,prop="";const ver=n=>{for(const i of [1,2,3])$("ay"+i).hidden=i!==n;$("ayuda").querySelector(".cj").scrollTop=0};
+ $("ayOp").innerHTML=AYUDAS.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}<small>${a[1]}</small></button>`).join("");
+ const abrir=p=>{if(arriba("ayuda"))return;prop=p||"";ver(1);$("ayuda").classList.add("on");paso("ayuda",()=>$("ayuda").classList.remove("on"));$("ayCerrar").focus()};
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-ayuda]");if(b){e.preventDefault();abrir(b.dataset.prop)}});
+ $("ayOp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tema=AYUDAS[+b.dataset.i];$("ayQ").textContent=tema[0];
+  $("ayPara").textContent=prop?"Sobre: "+prop.split(" | ")[0]:tema[1]+".";ver(2);paso("ayuda2",()=>ver(1))});
+ const cerrarTodo=()=>volver(arriba("ayuda2")?2:1);
+ $("ayVolver").addEventListener("click",()=>$("ay3").hidden?volver():cerrarTodo());$("ayCerrar").addEventListener("click",cerrarTodo);$("ayListo").addEventListener("click",cerrarTodo);
+ $("ayuda").addEventListener("click",e=>{if(e.target===$("ayuda")&&!$("ay1").hidden)cerrarTodo()});
+ addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ayuda").classList.contains("on"))volver()});
+ $("ay2").addEventListener("submit",async e=>{e.preventDefault();const f=$("ay2"),v=k=>f.elements[k].value.trim();if(v("_honey"))return;
+  const asunto="["+tema[2]+"] "+tema[0]+" - "+v("nombre");const d={Para:tema[2],Consulta:tema[0],Nombre:v("nombre"),email:v("email"),WhatsApp:v("tel")||"-",Propiedad:prop||"-",Mensaje:v("mensaje")};
+  const b=$("ayEnviar");b.disabled=true;b.textContent="Enviando…";let bien=false;
+  const corte=new AbortController(),t=setTimeout(()=>corte.abort(),20000);
+  try{const r=await fetch("https://formsubmit.co/ajax/"+CASILLA,{method:"POST",signal:corte.signal,headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...d,_subject:asunto,_replyto:d.email,_template:"table",_captcha:"false"})});
+   const j=await r.json();bien=r.ok&&String(j.success)==="true"}catch(x){}
+  clearTimeout(t);b.disabled=false;b.textContent="Enviar consulta";if(!$("ayuda").classList.contains("on"))return;
+  $("ayR").textContent=bien?"¡Listo! Recibimos tu consulta":"No pudimos enviarla desde acá";
+  $("ayRt").textContent=bien?"Te respondemos a "+d.email+".":"Tocá el botón y se abre tu mail con todo lo que escribiste, listo para enviar.";
+  $("ayMail").hidden=bien;$("ayListo").hidden=!bien;
+  $("ayMail").href="mailto:"+CASILLA+"?subject="+encodeURIComponent(asunto)+"&body="+encodeURIComponent(Object.entries(d).map(([k,x])=>k+": "+x).join("\n"));
+  if(bien)f.reset();ver(3)})}
+
 // ===== Pantalla de inicio: primero qué buscás, después el mapa =====
 {let hop="Venta";
  document.querySelectorAll(".hops button").forEach(b=>b.addEventListener("click",()=>{hop=b.dataset.h;document.querySelectorAll(".hops button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
  const ir=(texto)=>{st.op=hop;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.op===hop));
    $("fMin").placeholder=hop==="Alquiler"?"Desde $":"Desde US$";$("fMax").placeholder=hop==="Alquiler"?"Hasta $":"Hasta US$";
-   st.tipo=$("hTipo").value;$("fTipo").value=st.tipo;$("home").classList.add("fuera");map.invalidateSize();
+   st.tipo=$("hTipo").value;$("fTipo").value=st.tipo;if(!$("home").classList.contains("fuera"))paso("mapa",()=>$("home").classList.remove("fuera"));$("home").classList.add("fuera");map.invalidateSize();
    $("q").value=texto||"";$("q").dispatchEvent(new Event("input"));if(!texto){st.shown=60;render(true)}};
  $("hform").addEventListener("submit",e=>{e.preventDefault();ir($("hq").value.trim())});
  $("hmapa").addEventListener("click",()=>ir(""));
@@ -422,7 +499,7 @@ function photo(p,cls){return p.foto?`<img ${cls||""} src="${esc(p.foto)}" alt=""
  $("hq").addEventListener("input",()=>{if(!$("hq").value.trim())hpop();else pintarSug($("hsug"),$("hq").value,v=>{$("hq").value=v})});
  document.addEventListener("click",e=>{if(!e.target.closest(".hqw"))$("hsug").style.display="none"});
  $("hTipo").innerHTML+=GRUPOS.map(g=>`<option>${esc(g[0])}</option>`).join("");
- document.querySelector(".logo").addEventListener("click",e=>{e.preventDefault();$("home").classList.remove("fuera")});
+ document.querySelector(".logo").addEventListener("click",e=>{e.preventDefault();volver(pila.length);$("home").classList.remove("fuera")});
 }
 
 // ===== Sugerencias mientras escribís (como Argenprop): zonas, barrios, ciudades, tipos y características =====
@@ -504,7 +581,7 @@ function popup(p){const fs=fotosDe(p),d=DET[p.ver_aviso]||{};
    <span class="ft">Publica: ${esc(p.publica)}${p.tambien?" · también: "+esc(p.tambien.join(", ")):""}</span>
    <span class="ft">Fuente: ${/propia\.com\.ar/.test(p.ver_aviso)?"Propia.com.ar (portal de inmobiliarias)":"web de la inmobiliaria"}</span>
    <a class="va" href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso completo ↗</a>
-   ${p.operacion==="Venta"?`<a class="cred" href="mailto:propiemap.equipo@gmail.com?subject=Consulta%20por%20cr%C3%A9dito%20hipotecario&body=${encodeURIComponent("Propiedad: "+p.ver_aviso)}">¿Necesitás crédito para comprarla? Asesorate gratis →</a>`:""}</div></div>`}
+   ${p.operacion==="Venta"?`<button type="button" class="cred" data-ayuda="" data-prop="${esc([p.direccion,p.barrio,p.precio].filter(Boolean).join(" · ")+" | "+p.ver_aviso)}">¿Necesitás ayuda con esta propiedad? Escribinos →</button>`:""}</div></div>`}
 document.addEventListener("click",e=>{const f=e.target.closest(".fav");if(f){e.preventDefault();e.stopPropagation();favToggle(f.dataset.fav);return}
   const g=e.target.closest(".gp,.gn");if(g){e.stopPropagation();const pop=g.closest(".pop"),ims=[...pop.querySelectorAll(".gal img")];if(!ims.length)return;
     let i=(+pop.dataset.i+ +g.dataset.d+ims.length)%ims.length;pop.dataset.i=i;ims.forEach((im,j)=>im.classList.toggle("on",j===i));pop.querySelector(".gc").textContent=(i+1)+"/"+ims.length}},true);
@@ -533,7 +610,7 @@ function select(id,fly){
   st.sel=id;const p=ALL.find(x=>x.id===id);if(!p)return;
   document.querySelectorAll(".card.on").forEach(c=>c.classList.remove("on"));
   const c=document.querySelector(`.card[data-id="${id}"]`);if(c){c.classList.add("on");if(!fly)c.scrollIntoView({block:"nearest",behavior:"smooth"})}
-  const m=marks[id];if(m&&fly){document.body.classList.remove("lista");tgl();map.invalidateSize();
+  const m=marks[id];if(m&&fly){if(document.body.classList.contains("lista"))volverLista=true;document.body.classList.remove("lista");tgl();map.invalidateSize();
     cluster.zoomToShowLayer(m,()=>m.openPopup())}
 }
 $("list").addEventListener("click",e=>{if(e.target.closest("a"))return;
@@ -584,7 +661,9 @@ $("btnFiltros").addEventListener("click",()=>{const r=$("btnFiltros").getBoundin
 map.on("click",()=>document.body.classList.remove("filtros"));
 const lejos=()=>$("map").classList.toggle("lejos",map.getZoom()<15);map.on("zoomend",lejos);lejos();
 let NR=0;function tgl(){$("toggle").textContent=document.body.classList.contains("lista")?"Ver mapa":"Ver lista · "+$("count").textContent.replace(" propiedades","").replace(" propiedad","")}
-$("toggle").addEventListener("click",()=>{const l=document.body.classList.toggle("lista");tgl();if(!l)map.invalidateSize()});
+$("toggle").addEventListener("click",()=>{const quitar=()=>{document.body.classList.remove("lista");tgl();map.invalidateSize()};
+  if(document.body.classList.contains("lista")){if(arriba("lista"))volver();else quitar();return}
+  volverLista=false;const k=pila.findIndex(x=>x.n==="lista");if(k<0)paso("lista",quitar);document.body.classList.add("lista");tgl()});
 
 function opts(id,vals){$(id).innerHTML=$(id).innerHTML+[...vals].sort((a,b)=>a.localeCompare(b,"es")).map(v=>`<option>${esc(v)}</option>`).join("")}
 const V="?v="+Math.floor(Date.now()/300000);
