@@ -298,7 +298,7 @@ button.cred,button.hcred{background:none;border:0;padding:4px 0;font-family:inhe
     <label>Contanos qué necesitás<textarea name="mensaje" required maxlength="3000"></textarea></label>
     <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="ok" id="ayEnviar">Enviar consulta</button>
-    <p class="nota">Le llega al equipo de Propiemaps, que te responde a tu mail. El envío se hace a través de FormSubmit.</p></form>
+    <p class="nota">Le llega al equipo de Propiemaps, que te responde a tu mail. El envío se hace con un formulario de Google.</p></form>
   <div id="ay3" hidden><h2 id="ayR"></h2><p id="ayRt"></p><a class="ok" id="ayMail" hidden>Enviar desde mi mail</a><button type="button" class="ok" id="ayListo">Listo</button></div>
 </div></div>
 <footer>
@@ -459,6 +459,9 @@ let tPop;map.on("popupclose",()=>{clearTimeout(tPop);tPop=setTimeout(()=>{if(arr
 
 // ===== Ayuda profesional: se elige el tema, se escribe acá mismo y llega a la casilla de Propiemaps =====
 {const CASILLA="propiemap.equipo@gmail.com";
+ // Formulario "Ayuda profesional de Propiemaps" de esa misma cuenta: avisa por mail cada respuesta nueva
+ const FORM="https://docs.google.com/forms/d/e/1FAIpQLSdcx3N9AEXtyu_LA0QnzXRo3vuIaAvF2eQ1g0MgPBUJXM_Jfw/formResponse",
+  CAMPOS={Para:1655446635,Consulta:180447558,Nombre:254184817,email:1695689795,WhatsApp:623455002,Propiedad:484829558,Mensaje:301961180};
  const AYUDAS=[["Quiero comprar una propiedad","Te orienta un corredor inmobiliario","Corredor inmobiliario"],["Quiero tasar mi propiedad","Con un corredor inmobiliario","Corredor inmobiliario"],
   ["Quiero publicar o vender mi propiedad","Con un corredor inmobiliario","Corredor inmobiliario"],["Quiero que un arquitecto me ayude a elegir","Para mirar la propiedad antes de decidir","Arquitecto"],
   ["Necesito un crédito hipotecario","Para saber por dónde empezar","Crédito hipotecario"],["Otra consulta","Contanos y te decimos quién te puede ayudar","Equipo"]];
@@ -476,8 +479,8 @@ let tPop;map.on("popupclose",()=>{clearTimeout(tPop);tPop=setTimeout(()=>{if(arr
   const asunto="["+tema[2]+"] "+tema[0]+" - "+v("nombre");const d={Para:tema[2],Consulta:tema[0],Nombre:v("nombre"),email:v("email"),WhatsApp:v("tel")||"-",Propiedad:prop||"-",Mensaje:v("mensaje")};
   const b=$("ayEnviar");b.disabled=true;b.textContent="Enviando…";let bien=false;
   const corte=new AbortController(),t=setTimeout(()=>corte.abort(),20000);
-  try{const r=await fetch("https://formsubmit.co/ajax/"+CASILLA,{method:"POST",signal:corte.signal,headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...d,_subject:asunto,_replyto:d.email,_template:"table",_captcha:"false"})});
-   const j=await r.json();bien=r.ok&&String(j.success)==="true"}catch(x){}
+  // Google no deja leer su respuesta desde otra página: si el pedido sale, se toma como enviado
+  try{await fetch(FORM,{method:"POST",mode:"no-cors",signal:corte.signal,body:new URLSearchParams(Object.entries(d).map(([k,x])=>["entry."+CAMPOS[k],x]))});bien=true}catch(x){}
   clearTimeout(t);b.disabled=false;b.textContent="Enviar consulta";if(!$("ayuda").classList.contains("on"))return;
   $("ayR").textContent=bien?"¡Listo! Recibimos tu consulta":"No pudimos enviarla desde acá";
   $("ayRt").textContent=bien?"Te respondemos a "+d.email+".":"Tocá el botón y se abre tu mail con todo lo que escribiste, listo para enviar.";
