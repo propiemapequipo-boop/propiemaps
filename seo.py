@@ -43,7 +43,7 @@ def grupo(t):
 
 def main():
     filas, vistos = [], set()
-    for p in leer("capa_propia.csv") + leer("capa_mapa.csv"):
+    for p in [p for i in range(4) for p in leer(f"capa_propia_{i}.txt")] + leer("capa_mapa.csv"):
         u = p.get("ver_aviso")
         k = (u, p.get("direccion"), p.get("precio"), p.get("m2"))
         if not u or k in vistos:
