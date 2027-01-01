@@ -12,6 +12,7 @@ Salida:
   capa_propia_resto.csv  -> avisos fuera de la zona o sin datos (para no volver a bajarlos)
 """
 import csv, json, re, time, datetime, urllib.request, urllib.error, os, html as H
+from publicar import leer_bajas, es_baja, publicar
 
 BASE = "https://propia.com.ar"
 UA = "PropiemapsBot/0.2 (+https://propiemapequipo-boop.github.io/propiemaps; propiemap.equipo@gmail.com)"
@@ -21,11 +22,11 @@ ZONA = (-33.40, -32.60, -61.30, -60.30)   # lat_min, lat_max, lng_min, lng_max
 RESTO = "capa_propia_resto.csv"
 SALIDA, N_SALIDA = "capa_propia_{}.txt", 4      # si cambian, cambiar también index.html
 DETALLE, N_DETALLE = "det/{:03d}.txt", 256
-VIEJOS = ["capa_propia.csv", "capa_detalle.csv"]   # formato anterior, un solo archivo
+SIN_NOMBRE = "Inmobiliaria matriculada"
 DET = ["ver_aviso", "fotos", "resumen", "banos", "cocheras", "cubierta", "expensas", "extras"]
 CAMPOS = ["nombre", "precio", "operacion", "tipo", "dormitorios", "m2", "direccion", "barrio", "publica",
           "ver_aviso", "destacada", "ubicacion", "lat", "lng", "exacta", "foto", "precio_num", "moneda",
-          "nueva", "lastmod", "creado", "claves", "autor", "tags", "ciudad", "v"]
+          "nueva", "lastmod", "creado", "claves", "autor", "tags", "ciudad", "v", "empresa"]
 INICIO = time.time()
 
 
@@ -144,7 +145,9 @@ def leer(url, lastmod):
     barrio = nombre_de(a, o, "location_neighborhood_id")
     barrio = barrio if ciudad == "Rosario" and barrio else (ciudad or barrio)
     comp = val(a, o.get("company_id")) or {}
-    publica = titulo_lindo(comp.get("name") if isinstance(comp, dict) else "") or "Inmobiliaria matriculada"
+    comp = comp if isinstance(comp, dict) else {}
+    empresa = str(comp.get("slug") or comp.get("id") or "-")   # "jesus-inmobiliaria-2043"
+    publica = (titulo_lindo(comp.get("name")) or re.sub(r"[-\s]*\d+$", "", empresa).replace("-", " ").strip().title() or SIN_NOMBRE)
     foto = re.search(r'<meta property="og:image" content="([^"]+)"', html)
     creado = (g("date_created") or "")[:10]
     hoy = datetime.date.today()
@@ -197,7 +200,7 @@ def leer(url, lastmod):
            "cubierta": num(g("covered_area") or 0), "expensas": num(g("expenses") or 0), "extras": " · ".join(nombres[:12])}
     return "ok", {
         **det,
-        "claves": claves, "autor": autor, "tags": tags, "ciudad": ciudad or "", "v": "3",
+        "claves": claves, "autor": autor, "tags": tags, "ciudad": ciudad or "", "v": "3", "empresa": empresa,
         "nombre": titulo_lindo(g("title") or "")[:90], "precio": precio, "operacion": op, "tipo": tipo,
         "dormitorios": dorm, "m2": m2, "direccion": titulo_lindo(g("address_to_show") or "")[:60],
         "barrio": barrio, "publica": publica, "ver_aviso": url, "destacada": "", "ubicacion": "",
@@ -220,8 +223,7 @@ def subir_parcial(n):
     import subprocess
     g = ["git", "-c", "user.name=propiemaps-bot", "-c", "user.email=propiemap.equipo@gmail.com"]
     try:
-        subprocess.run(g + ["rm", "-q", "--cached", "--ignore-unmatch"] + VIEJOS, check=True)
-        subprocess.run(g + ["add", RESTO, "det"] + [SALIDA.format(i) for i in range(N_SALIDA)], check=True)
+        subprocess.run(g + ["add", RESTO, "det", "capa_propia.csv", "capa_detalle.csv"] + [SALIDA.format(i) for i in range(N_SALIDA)], check=True)
         if subprocess.run(g + ["commit", "-m", f"Propia parcial ({n})"]).returncode == 0:
             subprocess.run(g + ["pull", "--rebase", "-X", "theirs"], check=True)
             subprocess.run(g + ["push"], check=True)
@@ -253,9 +255,7 @@ def parte(url, n):
     return h % n
 
 
-def cargar_partes(ruta, n, viejo):
-    if not os.path.exists(ruta.format(0)):
-        return cargar(viejo)
+def cargar_partes(ruta, n):
     filas = {}
     for i in range(n):
         filas.update(cargar(ruta.format(i)))
@@ -272,26 +272,24 @@ def guardar_partes(ruta, n, filas, campos):
 
 
 def guardar_todo(hechos, resto):
+    b = leer_bajas()
+    for u in [u for u, r in hechos.items() if es_baja(r, b)]:   # pidieron la baja: no se muestran ni se vuelven a bajar
+        resto[u] = {"ver_aviso": u, "lastmod": hechos.pop(u).get("lastmod", "")}
     guardar_partes(SALIDA, N_SALIDA, hechos.values(), CAMPOS)
     guardar_partes(DETALLE, N_DETALLE, hechos.values(), DET)
     guardar(RESTO, resto.values(), ["ver_aviso", "lastmod"])
-    for v in VIEJOS:
-        if os.path.exists(v):
-            os.remove(v)
+    publicar(hechos.values())
 
 
 def cargar_hechos():
-    hechos = cargar_partes(SALIDA, N_SALIDA, VIEJOS[0])
-    for u, d in cargar_partes(DETALLE, N_DETALLE, VIEJOS[1]).items():   # la ficha corta vive en otro archivo
+    hechos = cargar_partes(SALIDA, N_SALIDA)
+    for u, d in cargar_partes(DETALLE, N_DETALLE).items():   # la ficha corta vive en otro archivo
         if u in hechos:
             hechos[u].update({k: d.get(k, "") for k in DET[1:]})
     return hechos
 
 
 def main():
-    if any(os.path.exists(v) for v in VIEJOS):   # pasa a partes antes de nada, aunque el sitemap esté caído
-        guardar_todo(cargar_hechos(), cargar(RESTO))
-        subir_parcial(0)
     urls = sitemap()
     if len(urls) < 1000:
         print("Sitemap vacío o caído, no toco nada:", len(urls))
@@ -311,6 +309,7 @@ def main():
             r["nueva"] = ""
     pend = [(u, lm) for u, lm in urls.items()
             if (hechos.get(u) or resto.get(u) or {}).get("lastmod") != lm
+            or (u in hechos and hechos[u].get("publica") == SIN_NOMBRE and not hechos[u].get("empresa"))   # para saber de quién es
             or (u in hechos and hechos[u].get("v") != "3")]   # una vez: re-lee los viejos para sumar descripción/autor
     pend.sort(key=lambda x: x[1], reverse=True)   # primero lo más reciente
     print(f"sitemap {len(urls)} · en mapa {len(hechos)} · bajas {len(bajas)} · pendientes {len(pend)}")

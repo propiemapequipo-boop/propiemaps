@@ -6,7 +6,9 @@
 <title>Propiemaps · Propiedades en Rosario y zona en un mapa</title>
 <meta name="description" content="Todas las propiedades en venta y alquiler de las inmobiliarias de Rosario, Funes, Roldán y alrededores en un solo mapa. Gratis, actualizado todos los días.">
 <meta property="og:title" content="Propiemaps · Nunca fue tan fácil encontrar una propiedad">
-<meta property="og:description" content="Más de 1.000 propiedades de Rosario y zona en un mapa. Buscá por barrio, precio y dormitorios.">
+<meta property="og:description" content="Miles de propiedades de Rosario y zona en un mapa. Buscá por barrio, precio y dormitorios.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://propiemaps.com.ar/"><meta property="og:locale" content="es_AR"><link rel="canonical" href="https://propiemaps.com.ar/">
+<meta property="og:image" content="https://raw.githubusercontent.com/propiemapequipo-boop/propiemaps/main/compartir.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
@@ -195,7 +197,7 @@ button.cred,button.hcred{background:none;border:0;padding:4px 0;font-family:inhe
 #ayuda input,#ayuda textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px;line-height:1.4;font-family:inherit;padding:10px 12px}
 #ayuda textarea{min-height:104px;resize:vertical}#ayuda .hp{position:absolute;left:-9999px}
 #ayuda .ok{display:flex;width:100%;height:46px;justify-content:center;align-items:center;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
-#ayuda .ok:disabled{opacity:.6}#ayuda .nota{font-size:12px;margin:10px 0 0}
+#ayuda [hidden]{display:none!important}#ayuda .ok:disabled{opacity:.6}#ayuda .nota{font-size:12px;margin:10px 0 0}
 .filters{scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
 </style>
 <style>
@@ -316,7 +318,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const st={op:"Venta",tipo:"",dorm:"",min:"",max:"",barrio:"",inmo:"",foto:false,nueva:false,q:"",orden:"rec",sel:null,shown:60};
-let ALL=[],VOC=[];st.autor=false;st.cars=[];
+let ALL=[],VOC=null;st.autor=false;st.cars=[];
 // Viviendas y edificios de autor: lista curada (nombre de edificio/estudio o link del aviso) + lo que detecta el robot en la descripción
 const AUTOR=[];
 // ===== Buscador (modelo Argenprop/Zonaprop): entiende operación, tipo, zona, características, dormitorios y precio =====
@@ -439,7 +441,7 @@ let marks={};
 
 function short(p){if(!p.n)return"Consultar";const n=p.n;const m=p.moneda==="US$"?"US$":"$";return m+(n>=1e6?(n/1e6).toLocaleString("es-AR",{maximumFractionDigits:1})+"M":Math.round(n/1000)+"k")}
 function feat(p){const d=p.dormitorios||"";return [p.tipo,d===""?"":(d==="0"?(p.tipo==="Departamento"?"monoambiente":""):d+" dorm"),p.m2].filter(Boolean).join(" · ")}
-function photo(p,cls){return p.foto?`<img ${cls||""} src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
+function photo(p,cls){return p.foto&&p.foto!=="1"?`<img ${cls||""} src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
 
 
 // ===== Volver: el botón ‹, el "atrás" del teléfono y el gesto de deslizar deshacen el último paso =====
@@ -563,7 +565,7 @@ function cargarDet(u){if(!/propia\.com\.ar/.test(u))return Promise.resolve();con
     const pedir=b=>Papa.parse(b+"det/"+k+".txt"+V,{download:true,header:true,skipEmptyLines:true,error:()=>falla(b),
     complete:r=>{if(!(r.meta.fields||[]).includes("fotos"))return falla(b);for(const d of r.data)if(d.ver_aviso)DET[d.ver_aviso]=d;ok()}});pedir("")})}
 const faltaDet=()=>{const a=$("aviso");a.textContent="No se pudieron cargar las fotos extra y los detalles: por ahora se ve una foto.";a.hidden=false;setTimeout(()=>a.hidden=true,8000)};
-const fotosDe=p=>{const d=DET[p.ver_aviso];const f=d&&d.fotos?d.fotos.split("|"):[];if(p.foto&&!f.includes(p.foto))f.unshift(p.foto);return f.slice(0,6)};
+const fotosDe=p=>{const d=DET[p.ver_aviso];const f=d&&d.fotos?d.fotos.split("|"):[];if(p.foto&&p.foto!=="1"&&!f.includes(p.foto))f.unshift(p.foto);return f.slice(0,6)};
 const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem("pm_fav")||"[]")}catch(e){return []}})());
 const esFav=p=>FAV.has(p.ver_aviso);
 function favToggle(u){FAV.has(u)?FAV.delete(u):FAV.add(u);try{localStorage.setItem("pm_fav",JSON.stringify([...FAV]))}catch(e){}
@@ -624,7 +626,8 @@ let tq;$("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{s
     for(let k=Q.resto.length;k>=1&&!Q.zona;k--)for(let i=0;i+k<=Q.resto.length&&!Q.zona;i++){const t=Q.resto.slice(i,i+k).join(" "),b=barrioDe(t);
       if(b){Q.zona={nombre:b,zona:b};Q.resto.splice(i,k)}}}
   // palabras sueltas: si ningún aviso las tiene, se corrigen (errores de tipeo) o se buscan como lugar del mapa
-  {const quedan=[],libre=[];for(const t of Q.resto){const ts=t.length>4&&t.endsWith("s")?t.slice(0,-1):t;if(t.length<3||VOC.some(w=>w.includes(ts))){quedan.push(t);continue}
+  {const quedan=[],libre=[];if(!VOC&&Q.resto.length){const v=new Set();for(const p of ALL)for(const w of p.h.split(/[^a-z0-9ñ]+/))if(w.length>=3)v.add(w);VOC=[...v]}   // se arma la primera vez que hace falta
+   for(const t of Q.resto){const ts=t.length>4&&t.endsWith("s")?t.slice(0,-1):t;if(t.length<3||VOC.some(w=>w.includes(ts))){quedan.push(t);continue}
      const c=t.length>=5&&VOC.find(w=>w.length>=t.length-1&&lev(t,w.slice(0,t.length),t.length>=8?2:1)<=(t.length>=8?2:1));
      if(c)quedan.push(c.slice(0,Math.min(c.length,t.length)));else libre.push(t)}
    Q.resto=quedan;Q.libre=libre.join(" ")}
@@ -668,8 +671,20 @@ $("toggle").addEventListener("click",()=>{const quitar=()=>{document.body.classL
 function opts(id,vals){$(id).innerHTML=$(id).innerHTML+[...vals].sort((a,b)=>a.localeCompare(b,"es")).map(v=>`<option>${esc(v)}</option>`).join("")}
 const V="?v="+Math.floor(Date.now()/300000);
 const leer=u=>new Promise(ok=>Papa.parse(u+V,{download:true,header:true,skipEmptyLines:true,complete:r=>ok((r.meta.fields||[]).includes("ver_aviso")?r.data.filter(p=>p.ver_aviso&&p.lat):[]),error:()=>ok([])}));
+// los avisos de Propia vienen comprimidos (ver publicar.py): primero los datos, después las fotos, en el mismo orden
+const descomprimir=async u=>{const r=await fetch(u);const b=await r.arrayBuffer(),c=new Uint8Array(b);if(!r.ok||c[0]!==31||c[1]!==139)throw new Error(u);
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text()};
+let FOTOS=null;
+async function leerPropia(){try{const r=Papa.parse(await descomprimir("capa_propia.csv"),{header:true,skipEmptyLines:true}),sello=r.meta.fields[r.meta.fields.length-1];
+    if(!r.meta.fields.includes("ver_aviso"))throw 0;
+    r.data.forEach((p,i)=>{p.foto=p[sello];p.fila=i});FOTOS={sello,filas:r.data};return r.data.filter(p=>p.ver_aviso&&p.lat)}
+  catch(e){return (await Promise.all([0,1,2,3].map(i=>leer(RESP+`capa_propia_${i}.txt`)))).flat()}}   // navegador viejo o archivo caído
+async function ponerFotos(){if(!FOTOS)return;let f=[];for(const u of ["capa_detalle.csv","capa_detalle.csv?v="+FOTOS.sello]){try{f=(await descomprimir(u)).split("\n")}catch(e){f=[]}if(f[0]===FOTOS.sello)break}
+  const ok=f[0]===FOTOS.sello;for(const p of FOTOS.filas)p.foto=ok?f[p.fila+1]||"":"";FOTOS=null;
+  for(const a of document.querySelectorAll("#list .card")){const p=ALL[+a.dataset.id],h=a.querySelector(".ph");if(p&&p.foto&&!h.querySelector("img"))h.insertAdjacentHTML("beforeend",photo(p))}
+  const ab=document.querySelector(".leaflet-popup");if(ab){const m=marks[st.sel];if(m&&m.isPopupOpen())m.getPopup().update()}}
 const base=s=>norm(s).replace(/\b(propiedades|inmobiliaria|negocios|servicios|inmobiliarios|bienes raices|grupo|estudio)\b/g,"").replace(/[^a-z0-9]/g,"");
-Promise.all([Promise.all([0,1,2,3].map(i=>leer(`capa_propia_${i}.txt`).then(r=>r.length?r:leer(RESP+`capa_propia_${i}.txt`)))).then(r=>r.flat()),leer("capa_mapa.csv")]).then(([pr,ag])=>{
+Promise.all([leerPropia(),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   const ya=new Set(pr.map(p=>base(p.publica)));
   const data=pr.concat(ag.filter(p=>!ya.has(base(p.publica))));
   if(!data.length){$("count").textContent="No se pudieron cargar las propiedades.";return}
@@ -701,7 +716,6 @@ Promise.all([Promise.all([0,1,2,3].map(i=>leer(`capa_propia_${i}.txt`).then(r=>r
   const AU=AUTOR.map(norm);
   for(const p of ALL){p.au=p.autor==="si"||AU.some(k=>k&&(p.h.includes(k)||norm(p.ver_aviso)===k));if(p.au)p.h+=" de autor arquitectura "}
   $("lAutor").style.display=ALL.some(p=>p.au)?"":"none";   // se muestra recién cuando hay alguna
-  VOC=[...new Set(ALL.flatMap(p=>p.h.split(/[^a-z0-9ñ]+/)).filter(w=>w.length>=3))];
   $("fTipo").innerHTML+=GRUPOS.map(g=>g[0]).concat(["Otros"]).map(g=>`<option>${esc(g)}</option>`).join("");
   BARRIOS=[...new Set(ALL.map(p=>p.barrio).filter(Boolean))].map(v=>({v,n:norm(v)})).sort((a,b)=>b.n.length-a.n.length);
   {const cnt=(f)=>{const c={};for(const p of ALL)if(p.dupDe===undefined){const k=f(p);if(k)c[k]=(c[k]||0)+1}return Object.entries(c)};
@@ -715,7 +729,7 @@ Promise.all([Promise.all([0,1,2,3].map(i=>leer(`capa_propia_${i}.txt`).then(r=>r
   for(const cb of document.querySelectorAll("#fCars input")){const al=CAR[cb.value];const n=ALL.filter(p=>p.dupDe===undefined&&al.some(t=>p.h.includes(t))).length;
     cb.disabled=!n;cb.parentElement.style.display=n?"":"none";cb.parentElement.insertAdjacentHTML("beforeend",` <small style="color:var(--mut)">(${n.toLocaleString("es-AR")})</small>`)}
   $("hsub").textContent=`${ALL.filter(p=>p.dupDe===undefined).length.toLocaleString("es-AR")} propiedades de ${new Set(ALL.filter(p=>p.dupDe===undefined).map(p=>p.publica)).size} inmobiliarias de Rosario y zona, en un solo mapa. Gratis.`;
-  armarCands();render(true);favChip();
+  armarCands();if($("home").classList.contains("fuera"))render(true);favChip();ponerFotos();   // con el inicio a la vista, el mapa se arma recién al entrar
   {const uq=new URLSearchParams(location.search).get("q");if(uq){$("home").classList.add("fuera");map.invalidateSize();$("q").value=uq;$("q").dispatchEvent(new Event("input"))}}
   });
 }

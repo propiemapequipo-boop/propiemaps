@@ -337,6 +337,9 @@ def main():
             for r in csv.DictReader(f):
                 r["destacada"] = "si"; salida[r["link"]] = {k: r.get(k, "") for k in CAMPOS}
     except FileNotFoundError: pass
+    from publicar import leer_bajas, es_baja   # inmobiliarias que pidieron no estar
+    bajas = leer_bajas()
+    salida = {u: r for u, r in salida.items() if not es_baja(r, bajas)}
     filas = sorted(salida.values(), key=lambda r: (r["destacada"] != "si", r["visto_primera_vez"]), reverse=False)
     with open("propiedades.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=CAMPOS); w.writeheader(); w.writerows(filas)
