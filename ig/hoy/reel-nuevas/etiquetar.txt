@@ -1,3 +1,2 @@
 @expertias.propiedades
-@polaris_negociosinmobiliarios
-@preypropiedades
+@inmobiliaria.si
