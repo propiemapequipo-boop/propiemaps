@@ -379,7 +379,7 @@ TOTAL = "miles de"
 def main():
     global TOTAL
     props = []
-    for ruta in ("capa_propia.csv", "capa_mapa.csv"):
+    for ruta in (*[f"capa_propia_{i}.txt" for i in range(4)], "capa_mapa.csv"):
         if os.path.exists(ruta):
             with open(ruta, encoding="utf-8") as fh:
                 props += [p for p in csv.DictReader(fh)]
