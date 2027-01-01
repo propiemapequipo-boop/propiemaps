@@ -1,74 +1,74 @@
 [
  {
   "archivo": "01.jpg",
-  "link": "https://propia.com.ar/propiedad/ecopueblo-alvear-todos-los-servicios-terreno-comercial-sobre-avenida-6",
-  "mencion": "",
-  "publica": "O\\'Feely Negocios Inmobiliarios",
-  "operacion": "Venta",
-  "precio": "US$ 30.960",
-  "barrio": "Alvear"
- },
- {
-  "archivo": "02.jpg",
-  "link": "https://siinmobiliaria.com/propiedades/900000775-departamento-1-dorm-con-balcon-en-centro-rosario",
-  "mencion": "@inmobiliaria.si",
-  "publica": "SI Inmobiliaria",
-  "operacion": "Venta",
-  "precio": "US$ 79.000",
-  "barrio": "Centro"
- },
- {
-  "archivo": "03.jpg",
-  "link": "https://propia.com.ar/propiedad/venta-departamento-pasillo-nico-2-dormitorios-patio-y-terraza",
-  "mencion": "",
-  "publica": "Sidera Soluciones Inmobiliarias",
-  "operacion": "Venta",
-  "precio": "US$ 79.000",
-  "barrio": "España y Hospitales"
- },
- {
-  "archivo": "04.jpg",
-  "link": "https://propia.com.ar/propiedad/2-dormitorios-con-patio-y-cochera-estrenar",
-  "mencion": "",
-  "publica": "Luxor Negocios Inmobiliaria",
-  "operacion": "Alquiler",
-  "precio": "AR$ 1.100.000",
-  "barrio": "Antártida Argentina"
- },
- {
-  "archivo": "05.jpg",
-  "link": "https://propia.com.ar/propiedad/venta-terreno-aguadas-lake-funes-333788",
-  "mencion": "",
-  "publica": "Crestale Propiedades S.A.",
-  "operacion": "Venta",
-  "precio": "US$ 85.000",
-  "barrio": "Funes"
- },
- {
-  "archivo": "06.jpg",
-  "link": "https://www.expertias.com.ar/propiedad/venta-permuta-casa-3-dormitorios-con-cochera-y-patio-14526153",
+  "link": "https://www.expertias.com.ar/propiedad/venta-casa-pasillo-unica-remodelada-de-2-dormitorios-con-patio-en-bell-12842485",
   "mencion": "@expertias.propiedades",
   "publica": "Expertias",
   "operacion": "Venta",
-  "precio": "US$ 95.000",
+  "precio": "US$ 65.000",
   "barrio": "Rosario"
  },
  {
-  "archivo": "07.jpg",
-  "link": "https://propia.com.ar/propiedad/alquiler-amoblada-casa-en-cadaques-funes-hills-3",
+  "archivo": "02.jpg",
+  "link": "https://siinmobiliaria.com/propiedades/6638989-casa-en-venta-o-permuta-de-3-dormitorios-en-barrio-los-raigales-roldan",
+  "mencion": "@inmobiliaria.si",
+  "publica": "SI Inmobiliaria",
+  "operacion": "Venta",
+  "precio": "US$ 500.000",
+  "barrio": "Roldán"
+ },
+ {
+  "archivo": "03.jpg",
+  "link": "https://propia.com.ar/propiedad/departamento-en-echesortu-361255",
   "mencion": "",
-  "publica": "Ramírez Loy Propiedades",
+  "publica": "Expertia",
   "operacion": "Alquiler",
-  "precio": "US$ 3.000",
+  "precio": "AR$ 750.000",
+  "barrio": "Remedios de Escalada de San Martín"
+ },
+ {
+  "archivo": "04.jpg",
+  "link": "https://propia.com.ar/propiedad/casa-en-venta-3-dormitorios-funes-zona-centro",
+  "mencion": "",
+  "publica": "Carlos Pozzon Corredor Inmobiliario",
+  "operacion": "Venta",
+  "precio": "US$ 245.000",
   "barrio": "Funes"
  },
  {
-  "archivo": "08.jpg",
-  "link": "https://www.norteinmobiliaria.com.ar/p/7386029-Departamento-en-Venta-en-Granadero-Baigorria-San-Martin-1350-12A",
-  "mencion": "@norteinmobiliariagb",
-  "publica": "Norte Inmobiliaria",
+  "archivo": "05.jpg",
+  "link": "https://www.preypropiedades.com/propiedad/departamento-1-dormitorio-en-venta-condominios-ana-av-carballo-800-puerto-norte-rosario--10081280",
+  "mencion": "@preypropiedades",
+  "publica": "Prey Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 187.000",
-  "barrio": "Granadero Baigorria"
+  "precio": "AR$ 1.000",
+  "barrio": "Puerto Norte"
+ },
+ {
+  "archivo": "06.jpg",
+  "link": "https://propia.com.ar/propiedad/local-comercial-en-alquiler-en-el-centro-de-capitn-bermdez",
+  "mencion": "",
+  "publica": "Barona Propiedades Construyendo Legados",
+  "operacion": "Alquiler",
+  "precio": "AR$ 480.000",
+  "barrio": "Capitán Bermúdez "
+ },
+ {
+  "archivo": "07.jpg",
+  "link": "https://propia.com.ar/propiedad/local-comercial-a-la-venta-en-barrio-lourdes",
+  "mencion": "",
+  "publica": "O\\'Feely Negocios Inmobiliarios",
+  "operacion": "Venta",
+  "precio": "US$ 350.000",
+  "barrio": "Nuestra Sra. de Lourdes"
+ },
+ {
+  "archivo": "08.jpg",
+  "link": "https://propia.com.ar/propiedad/casa-en-venta-de-2-dormitorios-con-cochera-y-patio-en-maistegui-2800-funes",
+  "mencion": "",
+  "publica": "Prey",
+  "operacion": "Venta",
+  "precio": "US$ 155.000",
+  "barrio": "Funes"
  }
 ]
