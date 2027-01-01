@@ -280,15 +280,23 @@ def guardar_todo(hechos, resto):
             os.remove(v)
 
 
+def cargar_hechos():
+    hechos = cargar_partes(SALIDA, N_SALIDA, VIEJOS[0])
+    for u, d in cargar_partes(DETALLE, N_DETALLE, VIEJOS[1]).items():   # la ficha corta vive en otro archivo
+        if u in hechos:
+            hechos[u].update({k: d.get(k, "") for k in DET[1:]})
+    return hechos
+
+
 def main():
+    if any(os.path.exists(v) for v in VIEJOS):   # pasa a partes antes de nada, aunque el sitemap esté caído
+        guardar_todo(cargar_hechos(), cargar(RESTO))
+        subir_parcial(0)
     urls = sitemap()
     if len(urls) < 1000:
         print("Sitemap vacío o caído, no toco nada:", len(urls))
         return
-    hechos, resto = cargar_partes(SALIDA, N_SALIDA, VIEJOS[0]), cargar(RESTO)
-    for u, d in cargar_partes(DETALLE, N_DETALLE, VIEJOS[1]).items():   # la ficha corta vive en otro archivo (se carga aparte en la web)
-        if u in hechos:
-            hechos[u].update({k: d.get(k, "") for k in DET[1:]})
+    hechos, resto = cargar_hechos(), cargar(RESTO)
     # Lo que ya no está en el sitemap se dio de baja: sale del mapa.
     bajas = [u for u in hechos if u not in urls]
     for u in bajas:
@@ -306,9 +314,6 @@ def main():
             or (u in hechos and hechos[u].get("v") != "3")]   # una vez: re-lee los viejos para sumar descripción/autor
     pend.sort(key=lambda x: x[1], reverse=True)   # primero lo más reciente
     print(f"sitemap {len(urls)} · en mapa {len(hechos)} · bajas {len(bajas)} · pendientes {len(pend)}")
-    if any(os.path.exists(v) for v in VIEJOS):   # primera vez con partes: se publica enseguida
-        guardar_todo(hechos, resto)
-        subir_parcial(0)
     n = errores = 0
     for u, lm in pend:
         if time.time() - INICIO > TIEMPO_MAX:
