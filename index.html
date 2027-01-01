@@ -210,14 +210,14 @@ footer a{color:var(--ink)}
     </form>
     <div class="hzonas" id="hzonas"><span>Populares:</span></div>
     <button type="button" class="hmapa" id="hmapa">Ver todo en el mapa →</button>
-    <a class="hcred" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_home" target="_blank" rel="noopener">¿Necesitás crédito hipotecario? Asesorate gratis →</a>
+    <a class="hcred" href="mailto:propiemap.equipo@gmail.com?subject=Consulta%20por%20cr%C3%A9dito%20hipotecario">¿Necesitás crédito hipotecario? Asesorate gratis →</a>
   </div>
 </section>
 <header>
   <a class="logo" href="./">propiemaps<sup>™</sup></a>
   <div class="slogan">Nunca fue tan fácil encontrar una propiedad</div>
   <div class="qbox"><input id="q" type="search" placeholder="Buscá lo que quieras: Maui, depto 2 dorm Pichincha hasta 100k…" aria-label="Buscar" autocomplete="off"><div id="sug"></div></div>
-  <a class="pub" id="credBtn" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_header" target="_blank" rel="noopener">Crédito<span class="xl">&nbsp;hipotecario</span></a>
+  <a class="pub" id="credBtn" href="mailto:propiemap.equipo@gmail.com?subject=Consulta%20por%20cr%C3%A9dito%20hipotecario">Crédito<span class="xl">&nbsp;hipotecario</span></a>
   <a class="pub alt" href="mailto:propiemap.equipo@gmail.com?subject=Quiero%20publicar%20en%20Propiemaps">Publicá<span class="xl">&nbsp;gratis</span></a>
 </header>
 <div class="filters">
@@ -477,7 +477,13 @@ function filtered(){
   else r.sort((a,b)=>(!!b.foto-!!a.foto)||(b.exacta-a.exacta)||((b.creado||"").localeCompare(a.creado||"")));
   return r;
 }
-let DET={};   // fotos, resumen y datos de cada aviso (se carga aparte para que el mapa abra rápido)
+let DET={};   // fotos, resumen y datos de cada aviso: se baja solo la parte del aviso que se abre
+const parte=(u,n)=>{let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;return h%n};   // misma cuenta que propia.py
+const PDET={};
+function cargarDet(u){if(!/propia\.com\.ar/.test(u))return Promise.resolve();const k=String(parte(u,256)).padStart(3,"0");
+  return PDET[k]=PDET[k]||new Promise(ok=>Papa.parse("det/"+k+".txt"+V,{download:true,header:true,skipEmptyLines:true,error:()=>{faltaDet();delete PDET[k];ok()},
+    complete:r=>{if(!(r.meta.fields||[]).includes("fotos")){faltaDet();delete PDET[k];ok();return}for(const d of r.data)if(d.ver_aviso)DET[d.ver_aviso]=d;ok()}}))}
+const faltaDet=()=>{const a=$("aviso");a.textContent="No se pudieron cargar las fotos extra y los detalles: por ahora se ve una foto.";a.hidden=false;setTimeout(()=>a.hidden=true,8000)};
 const fotosDe=p=>{const d=DET[p.ver_aviso];const f=d&&d.fotos?d.fotos.split("|"):[];if(p.foto&&!f.includes(p.foto))f.unshift(p.foto);return f.slice(0,6)};
 const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem("pm_fav")||"[]")}catch(e){return []}})());
 const esFav=p=>FAV.has(p.ver_aviso);
@@ -496,7 +502,7 @@ function popup(p){const fs=fotosDe(p),d=DET[p.ver_aviso]||{};
    <span class="ft">Publica: ${esc(p.publica)}${p.tambien?" · también: "+esc(p.tambien.join(", ")):""}</span>
    <span class="ft">Fuente: ${/propia\.com\.ar/.test(p.ver_aviso)?"Propia.com.ar (portal de inmobiliarias)":"web de la inmobiliaria"}</span>
    <a class="va" href="${esc(p.ver_aviso)}" target="_blank" rel="noopener">Ver aviso completo ↗</a>
-   ${p.operacion==="Venta"?`<a class="cred" href="https://880estudio.ar/asesoria-credito-hipotecario/?utm_source=propiemaps&utm_campaign=credito_ficha&prop=${encodeURIComponent(p.ver_aviso)}" target="_blank" rel="noopener">¿Necesitás crédito para comprarla? Asesorate gratis →</a>`:""}</div></div>`}
+   ${p.operacion==="Venta"?`<a class="cred" href="mailto:propiemap.equipo@gmail.com?subject=Consulta%20por%20cr%C3%A9dito%20hipotecario&body=${encodeURIComponent("Propiedad: "+p.ver_aviso)}">¿Necesitás crédito para comprarla? Asesorate gratis →</a>`:""}</div></div>`}
 document.addEventListener("click",e=>{const f=e.target.closest(".fav");if(f){e.preventDefault();e.stopPropagation();favToggle(f.dataset.fav);return}
   const g=e.target.closest(".gp,.gn");if(g){e.stopPropagation();const pop=g.closest(".pop"),ims=[...pop.querySelectorAll(".gal img")];if(!ims.length)return;
     let i=(+pop.dataset.i+ +g.dataset.d+ims.length)%ims.length;pop.dataset.i=i;ims.forEach((im,j)=>im.classList.toggle("on",j===i));pop.querySelector(".gc").textContent=(i+1)+"/"+ims.length}},true);
@@ -507,7 +513,7 @@ function render(fit){
   const ms=[];
   let sinUb=0;for(const p of R){if(!p.exacta){sinUb++;continue}
     const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:"pw",html:`<span class="pin${p.operacion==="Alquiler"?" alq":""}${p.exacta?"":" aprox"}${p.au?" au":""}${st.sel===p.id?" on":""}">${esc(short(p))}</span>`,iconSize:null})});
-    m.bindPopup(()=>popup(p),{maxWidth:300,minWidth:280,autoPanPaddingTopLeft:[10,10],autoPanPaddingBottomRight:[10,110]});m.on("click",()=>select(p.id,false));marks[p.id]=m;ms.push(m)}
+    m.bindPopup(()=>popup(p),{maxWidth:300,minWidth:280,autoPanPaddingTopLeft:[10,10],autoPanPaddingBottomRight:[10,110]});m.on("click",()=>select(p.id,false));m.on("popupopen",()=>{if(!DET[p.ver_aviso])cargarDet(p.ver_aviso).then(()=>{if(DET[p.ver_aviso]&&m.isPopupOpen())m.getPopup().update()})});marks[p.id]=m;ms.push(m)}
   cluster.addLayers(ms);
   const txt=R.length.toLocaleString("es-AR")+(R.length===1?" propiedad":" propiedades");
   $("count").textContent=txt;$("count2").textContent=txt+(sinUb?` · ${sinUb.toLocaleString("es-AR")} sin ubicación exacta (solo en lista)`:"");tgl();
@@ -582,7 +588,7 @@ function opts(id,vals){$(id).innerHTML=$(id).innerHTML+[...vals].sort((a,b)=>a.l
 const V="?v="+Math.floor(Date.now()/300000);
 const leer=u=>new Promise(ok=>Papa.parse(u+V,{download:true,header:true,skipEmptyLines:true,complete:r=>ok((r.meta.fields||[]).includes("ver_aviso")?r.data.filter(p=>p.ver_aviso&&p.lat):[]),error:()=>ok([])}));
 const base=s=>norm(s).replace(/\b(propiedades|inmobiliaria|negocios|servicios|inmobiliarios|bienes raices|grupo|estudio)\b/g,"").replace(/[^a-z0-9]/g,"");
-Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
+Promise.all([Promise.all([0,1,2,3].map(i=>leer(`capa_propia_${i}.txt`))).then(r=>r.flat()),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   const ya=new Set(pr.map(p=>base(p.publica)));
   const data=pr.concat(ag.filter(p=>!ya.has(base(p.publica))));
   if(!data.length){$("count").textContent="No se pudieron cargar las propiedades.";return}
@@ -630,8 +636,6 @@ Promise.all([leer("capa_propia.csv"),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   $("hsub").textContent=`${ALL.filter(p=>p.dupDe===undefined).length.toLocaleString("es-AR")} propiedades de ${new Set(ALL.filter(p=>p.dupDe===undefined).map(p=>p.publica)).size} inmobiliarias de Rosario y zona, en un solo mapa. Gratis.`;
   armarCands();render(true);favChip();
   {const uq=new URLSearchParams(location.search).get("q");if(uq){$("home").classList.add("fuera");map.invalidateSize();$("q").value=uq;$("q").dispatchEvent(new Event("input"))}}
-  const faltaDet=()=>{const a=$("aviso");a.textContent="No se pudieron cargar las fotos extra y los detalles: por ahora se ve una foto por propiedad.";a.hidden=false;setTimeout(()=>a.hidden=true,8000)};
-  Papa.parse("capa_detalle.csv"+V,{download:true,header:true,skipEmptyLines:true,error:faltaDet,complete:r=>{if(!(r.meta.fields||[]).includes("fotos")){faltaDet();return}for(const d of r.data)if(d.ver_aviso)DET[d.ver_aviso]=d}});
   });
 }
 </script>
