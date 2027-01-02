@@ -1,74 +1,74 @@
 [
  {
   "archivo": "01.jpg",
-  "link": "https://propia.com.ar/propiedad/roldan-en-alquiler-comercial-apto-gastronoma",
+  "link": "https://www.cominipropiedades.com.ar/p/6655646-Casa-en-Venta-en-Tiro-Suizo-Moreno-5543",
   "mencion": "",
-  "publica": "Sofia Cicchitti Propiedades",
-  "operacion": "Alquiler",
-  "precio": "AR$ 590.000",
-  "barrio": "Roldán"
- },
- {
-  "archivo": "02.jpg",
-  "link": "https://www.expertias.com.ar/propiedad/departamento-2-dormitorios-en-venta-amenities-en-construccion-9479075",
-  "mencion": "@expertias.propiedades",
-  "publica": "Expertias",
+  "publica": "Comini Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 208.600",
-  "barrio": "Rosario"
- },
- {
-  "archivo": "03.jpg",
-  "link": "https://propia.com.ar/propiedad/casa-en-venta-3-dormitorios-funes-zona-centro",
-  "mencion": "",
-  "publica": "Carlos Pozzon Corredor Inmobiliario",
-  "operacion": "Venta",
-  "precio": "US$ 245.000",
+  "precio": "US$ 59.000",
   "barrio": "Funes"
  },
  {
+  "archivo": "02.jpg",
+  "link": "https://www.expertias.com.ar/propiedad/casa-en-centro-6391302",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
+  "operacion": "Venta",
+  "precio": "US$ 149.000",
+  "barrio": "Centro"
+ },
+ {
+  "archivo": "03.jpg",
+  "link": "https://dunod.com.ar/inmueble/balcarce-1511-08-02/",
+  "mencion": "@dunodpropiedades",
+  "publica": "Dunod Propiedades",
+  "operacion": "Venta",
+  "precio": "US$ 390.000",
+  "barrio": "Rosario"
+ },
+ {
   "archivo": "04.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-en-echesortu-361255",
-  "mencion": "",
-  "publica": "Expertia",
-  "operacion": "Alquiler",
-  "precio": "AR$ 750.000",
-  "barrio": "Remedios de Escalada de San Martín"
+  "link": "https://www.expertias.com.ar/propiedad/terreno-en-alvear-8408415",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
+  "operacion": "Venta",
+  "precio": "US$ 44.000",
+  "barrio": "Alvear"
  },
  {
   "archivo": "05.jpg",
-  "link": "https://propia.com.ar/propiedad/casa-en-barrio-abasto-de-3-dormitorios-divina-5",
-  "mencion": "",
-  "publica": "Imversor Negocios Inmobiliarios",
+  "link": "https://www.expertias.com.ar/propiedad/departamento-en-aldea-fisherton-8358296",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
   "operacion": "Venta",
-  "precio": "US$ 410.000",
-  "barrio": "Nuestra Sra. de Lourdes"
+  "precio": "US$ 178.000",
+  "barrio": "Fisherton"
  },
  {
   "archivo": "06.jpg",
-  "link": "https://propia.com.ar/propiedad/departamento-en-nuestra-seora-de-lourdes-652",
-  "mencion": "",
-  "publica": "Piazza Inmobiliaria",
-  "operacion": "Alquiler",
-  "precio": "AR$ 600.000",
-  "barrio": "Nuestra Sra. de Lourdes"
+  "link": "https://www.expertias.com.ar/propiedad/departamento-en-centro-11176229",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
+  "operacion": "Venta",
+  "precio": "US$ 52.600",
+  "barrio": "Centro"
  },
  {
   "archivo": "07.jpg",
-  "link": "https://www.polarisnegociosinmobiliarios.com.ar/p/13559550-Casa-en-Venta-en-Abasto-Mitre--al-2300",
-  "mencion": "@polaris_negociosinmobiliarios",
-  "publica": "Polaris",
+  "link": "https://www.cominipropiedades.com.ar/p/12034854-Terreno-en-Venta-en-Campo-Timbo-Zona-Suburbana-Oliveros",
+  "mencion": "",
+  "publica": "Comini Propiedades",
   "operacion": "Venta",
-  "precio": "US$ 420.000",
-  "barrio": "Abasto"
+  "precio": "US$ 15.000",
+  "barrio": "Funes"
  },
  {
   "archivo": "08.jpg",
-  "link": "https://propia.com.ar/propiedad/luminoso-y-amplio-departamento",
-  "mencion": "",
-  "publica": "Estudio Juridico E Inmobiliario Folla",
-  "operacion": "Alquiler",
-  "precio": "AR$ 780.000",
-  "barrio": "Centro"
+  "link": "https://www.expertias.com.ar/propiedad/terreno-en-venta-barrio-las-fincas-ibarlucea-455-m2-escriturado-7176367",
+  "mencion": "@expertias.propiedades",
+  "publica": "Expertias",
+  "operacion": "Venta",
+  "precio": "US$ 32.000",
+  "barrio": "Ibarlucea"
  }
 ]
