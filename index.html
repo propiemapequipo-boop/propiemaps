@@ -227,7 +227,7 @@ button.cred,button.hcred{background:none;border:0;padding:4px 0;font-family:inhe
   <div class="hw">
     <div class="hlogo">propiemaps<sup>™</sup></div>
     <h1>Nunca fue tan fácil encontrar una propiedad</h1>
-    <p class="hsub" id="hsub">Todas las propiedades de Rosario y zona, de todas las inmobiliarias, en un solo mapa. Gratis.</p>
+    <p class="hsub" id="hsub">Las propiedades de las inmobiliarias de Rosario y zona, en un solo mapa. Te ayudamos a encontrar la tuya, gratis.</p>
     <div class="hops" role="group" aria-label="¿Qué estás buscando?">
       <button type="button" data-h="Venta" aria-pressed="true">Comprar</button>
       <button type="button" data-h="Alquiler" aria-pressed="false">Alquilar</button>
@@ -316,7 +316,7 @@ button.cred,button.hcred{background:none;border:0;padding:4px 0;font-family:inhe
 </div></div>
 <footer>
   <span>Avisos de las inmobiliarias de Rosario y zona, tomados de sus webs y del portal Propia.com.ar (cada ficha dice de dónde sale). Se actualizan todos los días.</span>
-  <span>¿Sos inmobiliaria? <a href="mailto:propiemap.equipo@gmail.com">propiemap.equipo@gmail.com</a></span>
+  <span>¿Sos inmobiliaria? Te ayudamos a que más gente vea tus propiedades: <a href="mailto:propiemap.equipo@gmail.com">propiemap.equipo@gmail.com</a></span>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -773,7 +773,7 @@ Promise.all([leerPropia(),leer("capa_mapa.csv")]).then(([pr,ag])=>{
   // cuántas propiedades tiene cada característica; las que no tienen ninguna quedan apagadas
   for(const cb of document.querySelectorAll("#fCars input")){const al=CAR[cb.value];const n=ALL.filter(p=>p.dupDe===undefined&&al.some(t=>p.h.includes(t))).length;
     cb.disabled=!n;cb.parentElement.style.display=n?"":"none";cb.parentElement.insertAdjacentHTML("beforeend",` <small style="color:var(--mut)">(${n.toLocaleString("es-AR")})</small>`)}
-  $("hsub").textContent=`${ALL.filter(p=>p.dupDe===undefined).length.toLocaleString("es-AR")} propiedades de ${new Set(ALL.filter(p=>p.dupDe===undefined).map(p=>p.publica)).size} inmobiliarias de Rosario y zona, en un solo mapa. Gratis.`;
+  $("hsub").textContent=`${ALL.filter(p=>p.dupDe===undefined).length.toLocaleString("es-AR")} propiedades de ${new Set(ALL.filter(p=>p.dupDe===undefined).map(p=>p.publica)).size} inmobiliarias de Rosario y zona, en un solo mapa. Te ayudamos a encontrar la tuya, gratis.`;
   armarCands();if($("home").classList.contains("fuera"))render(true);favChip();ponerFotos();   // con el inicio a la vista, el mapa se arma recién al entrar
   {const uq=new URLSearchParams(location.search).get("q");if(uq){$("home").classList.add("fuera");map.invalidateSize();$("q").value=uq;$("q").dispatchEvent(new Event("input"))}}
   });
